@@ -123,13 +123,13 @@ Apps Tauri precisam do runtime do WebKitGTK 4.1: `libwebkit2gtk-4.1-0` (Debian/U
 
 ### Instalando o showcase
 
-Baixe o arquivo do seu sistema na [última release](https://github.com/oito2/oito2_uikit/releases/latest), junto com o `SHA256SUMS`, e [verifique-o](#verificando-um-download). As versões para Linux são para x86-64 e são compiladas no Ubuntu 22.04, o sistema mais antigo da base suportada.
+Baixe o arquivo do seu sistema na [última release](https://github.com/oito2/oito2_uikit/releases/latest), junto com o `SHA256SUMS`, e [verifique-o](#verificando-um-download). As versões para Linux são para x86-64. O `.deb` e o `.rpm` são compilados no Ubuntu 22.04, o sistema mais antigo da base suportada; o AppImage, que leva o próprio GTK, é compilado no Ubuntu 24.04 e precisa do glibc 2.39 ou posterior (Ubuntu 24.04+, Debian 13+, Linux Mint 22+, Zorin OS 18+, Fedora atual).
 
-| Arquivo                                           | Para                                            |
-| ------------------------------------------------- | ----------------------------------------------- |
-| `oito2-uikit-showcase-X.Y.Z-linux-amd64.deb`      | Debian, Ubuntu, Linux Mint, Zorin OS            |
-| `oito2-uikit-showcase-X.Y.Z-linux-x86_64.rpm`     | Fedora                                          |
-| `oito2-uikit-showcase-X.Y.Z-linux-amd64.AppImage` | Qualquer distribuição suportada, sem instalação |
+| Arquivo                                           | Para                                          |
+| ------------------------------------------------- | --------------------------------------------- |
+| `oito2-uikit-showcase-X.Y.Z-linux-amd64.deb`      | Debian, Ubuntu, Linux Mint, Zorin OS          |
+| `oito2-uikit-showcase-X.Y.Z-linux-x86_64.rpm`     | Fedora                                        |
+| `oito2-uikit-showcase-X.Y.Z-linux-amd64.AppImage` | Distribuições com glibc 2.39+, sem instalação |
 
 ```bash
 # Debian, Ubuntu, Linux Mint, Zorin OS

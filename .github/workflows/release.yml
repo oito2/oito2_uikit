@@ -99,10 +99,17 @@ jobs:
       matrix:
         include:
           # Ubuntu 22.04 is the oldest supported system: its glibc keeps the
-          # Linux packages installable on every distribution of the baseline.
+          # .deb and .rpm, which use the system GTK and WebKitGTK, installable
+          # on every distribution of the baseline.
           - name: linux
             os: ubuntu-22.04
-            args: --bundles deb,rpm,appimage
+            args: --bundles deb,rpm
+          # The AppImage carries its own GTK; the GTK 3.24.33 of Ubuntu 22.04
+          # aborts on GNOME Wayland while loading the cursor theme, so the
+          # AppImage is built on Ubuntu 24.04 (GTK 3.24.41, glibc 2.39).
+          - name: linux-appimage
+            os: ubuntu-24.04
+            args: --bundles appimage
           - name: windows
             os: windows-latest
             args: --bundles msi,nsis
@@ -155,6 +162,8 @@ jobs:
             linux)
               pick "target/release/bundle/deb/*.deb" "$base-linux-amd64.deb"
               pick "target/release/bundle/rpm/*.rpm" "$base-linux-x86_64.rpm"
+              ;;
+            linux-appimage)
               pick "target/release/bundle/appimage/*.AppImage" "$base-linux-amd64.AppImage"
               ;;
             windows)

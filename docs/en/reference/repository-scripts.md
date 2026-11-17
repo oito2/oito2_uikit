@@ -146,14 +146,14 @@ Triggers: every Monday at 06:00 UTC, manual run. Checks out `oito2/oito2_ui` int
 
 Trigger: push of a tag matching `v*.*.*`.
 
-| Job        | Needs             | Runner                                           | Steps                                                                                                                                                                      |
-| ---------- | ----------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `verify`   | —                 | `ubuntu-latest`                                  | `node tools/release/sync-versions.ts --check "$GITHUB_REF_NAME"`                                                                                                           |
-| `npm`      | `verify`          | `ubuntu-latest`, `release` environment           | Builds, then packs and publishes every non-private package whose version is not on npm yet, with provenance (OIDC, or `NPM_TOKEN` when set)                                |
-| `binaries` | `verify`          | `ubuntu-22.04`, `windows-latest`, `macos-latest` | Builds the packages, then `pnpm tauri build -- --locked` with the bundles of each system (the Tauri `beforeBuildCommand` builds the showcase), then renames the installers |
-| `release`  | `npm`, `binaries` | `ubuntu-latest`                                  | Writes `SHA256SUMS`, builds the notes from the version's section of every public package's `CHANGELOG.md`, and creates a **draft** GitHub Release with the files           |
+| Job        | Needs             | Runner                                                                                 | Steps                                                                                                                                                                      |
+| ---------- | ----------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `verify`   | —                 | `ubuntu-latest`                                                                        | `node tools/release/sync-versions.ts --check "$GITHUB_REF_NAME"`                                                                                                           |
+| `npm`      | `verify`          | `ubuntu-latest`, `release` environment                                                 | Builds, then packs and publishes every non-private package whose version is not on npm yet, with provenance (OIDC, or `NPM_TOKEN` when set)                                |
+| `binaries` | `verify`          | `ubuntu-22.04` (deb, rpm), `ubuntu-24.04` (AppImage), `windows-latest`, `macos-latest` | Builds the packages, then `pnpm tauri build -- --locked` with the bundles of each system (the Tauri `beforeBuildCommand` builds the showcase), then renames the installers |
+| `release`  | `npm`, `binaries` | `ubuntu-latest`                                                                        | Writes `SHA256SUMS`, builds the notes from the version's section of every public package's `CHANGELOG.md`, and creates a **draft** GitHub Release with the files           |
 
-The release files are `oito2-uikit-showcase-X.Y.Z-linux-amd64.deb`, `-linux-x86_64.rpm`, `-linux-amd64.AppImage`, `-windows-x64.msi`, `-windows-x64-setup.exe`, `-macos-universal.dmg` and `SHA256SUMS`. They are not code-signed. The Linux packages are built on Ubuntu 22.04, the oldest supported system.
+The release files are `oito2-uikit-showcase-X.Y.Z-linux-amd64.deb`, `-linux-x86_64.rpm`, `-linux-amd64.AppImage`, `-windows-x64.msi`, `-windows-x64-setup.exe`, `-macos-universal.dmg` and `SHA256SUMS`. They are not code-signed. The `.deb` and `.rpm` are built on Ubuntu 22.04, the oldest supported system; the AppImage is built on Ubuntu 24.04, because the GTK 3.24.33 it would carry from Ubuntu 22.04 aborts on GNOME Wayland.
 
 ## See also
 

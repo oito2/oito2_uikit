@@ -146,14 +146,14 @@ Gatilhos: toda segunda-feira às 06:00 UTC, execução manual. Faz checkout do `
 
 Gatilho: push de uma tag no formato `v*.*.*`.
 
-| Job        | Depende de        | Runner                                           | Etapas                                                                                                                                                                   |
-| ---------- | ----------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `verify`   | —                 | `ubuntu-latest`                                  | `node tools/release/sync-versions.ts --check "$GITHUB_REF_NAME"`                                                                                                         |
-| `npm`      | `verify`          | `ubuntu-latest`, ambiente `release`              | Gera, depois empacota e publica cada pacote não privado cuja versão ainda não está no npm, com proveniência (OIDC, ou `NPM_TOKEN` quando definido)                       |
-| `binaries` | `verify`          | `ubuntu-22.04`, `windows-latest`, `macos-latest` | Gera os pacotes, depois `pnpm tauri build -- --locked` com os bundles de cada sistema (o `beforeBuildCommand` do Tauri gera o showcase), depois renomeia os instaladores |
-| `release`  | `npm`, `binaries` | `ubuntu-latest`                                  | Grava `SHA256SUMS`, monta as notas a partir da seção da versão do `CHANGELOG.md` de cada pacote público e cria um **rascunho** de GitHub Release com os arquivos         |
+| Job        | Depende de        | Runner                                                                                 | Etapas                                                                                                                                                                   |
+| ---------- | ----------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `verify`   | —                 | `ubuntu-latest`                                                                        | `node tools/release/sync-versions.ts --check "$GITHUB_REF_NAME"`                                                                                                         |
+| `npm`      | `verify`          | `ubuntu-latest`, ambiente `release`                                                    | Gera, depois empacota e publica cada pacote não privado cuja versão ainda não está no npm, com proveniência (OIDC, ou `NPM_TOKEN` quando definido)                       |
+| `binaries` | `verify`          | `ubuntu-22.04` (deb, rpm), `ubuntu-24.04` (AppImage), `windows-latest`, `macos-latest` | Gera os pacotes, depois `pnpm tauri build -- --locked` com os bundles de cada sistema (o `beforeBuildCommand` do Tauri gera o showcase), depois renomeia os instaladores |
+| `release`  | `npm`, `binaries` | `ubuntu-latest`                                                                        | Grava `SHA256SUMS`, monta as notas a partir da seção da versão do `CHANGELOG.md` de cada pacote público e cria um **rascunho** de GitHub Release com os arquivos         |
 
-Os arquivos do release são `oito2-uikit-showcase-X.Y.Z-linux-amd64.deb`, `-linux-x86_64.rpm`, `-linux-amd64.AppImage`, `-windows-x64.msi`, `-windows-x64-setup.exe`, `-macos-universal.dmg` e `SHA256SUMS`. Eles não têm assinatura de código. Os pacotes Linux são gerados no Ubuntu 22.04, o sistema suportado mais antigo.
+Os arquivos do release são `oito2-uikit-showcase-X.Y.Z-linux-amd64.deb`, `-linux-x86_64.rpm`, `-linux-amd64.AppImage`, `-windows-x64.msi`, `-windows-x64-setup.exe`, `-macos-universal.dmg` e `SHA256SUMS`. Eles não têm assinatura de código. O `.deb` e o `.rpm` são gerados no Ubuntu 22.04, o sistema suportado mais antigo; o AppImage é gerado no Ubuntu 24.04, porque o GTK 3.24.33 que ele levaria do Ubuntu 22.04 aborta no GNOME Wayland.
 
 ## Veja também
 
