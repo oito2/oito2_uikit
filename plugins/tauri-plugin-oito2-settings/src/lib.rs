@@ -113,7 +113,11 @@ mod tests {
         assert_eq!(json["systemHighContrast"], false);
         assert_eq!(json["colorScheme"], "dark");
         // The fields @oito2/ui-settings composes reduced motion, text scale and cursor size from.
-        for key in ["xdgSessionType", "systemReduceMotion", "systemTextScaleFactor"] {
+        for key in [
+            "xdgSessionType",
+            "systemReduceMotion",
+            "systemTextScaleFactor",
+        ] {
             assert_eq!(json[key], serde_json::Value::Null, "{key}");
         }
         for key in [
