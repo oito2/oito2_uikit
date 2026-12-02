@@ -28,6 +28,10 @@
   matching label. Enter or a double click calls `onActivate`. Disabled items can't be
   selected or activated.
 
+  With `onReorder`, the user reorders the items by dragging a row (or its grip, with
+  `dragHandle`) or with Alt+Up and Alt+Down on the active row; each move is announced and
+  disabled items don't move. The list doesn't change `collection`: the app moves the item.
+
   Without children it renders every item, under its group heading when grouped, with
   `item` as the content of each row, and `empty` when there are no items. Every row is
   rendered, so it suits lists of up to a few hundred items; use `TreeView` for more.
@@ -36,7 +40,9 @@
 	import { untrack, type Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { ListCollection } from '../../../collections/list-collection.js';
+	import { ListReorder } from '../../../internal/list-reorder.svelte.js';
 	import { mergeProps } from '../../../internal/merge-props.js';
+	import { useLocale } from '../../../l10n/locale.js';
 	import {
 		SelectionController,
 		type SelectionMode
@@ -59,6 +65,14 @@
 		onValuesChange?: (values: readonly string[]) => void;
 		/** Called on Enter or a double click on an enabled item. */
 		onActivate?: (item: T) => void;
+		/**
+		 * Called when the user moves an item, with its index in `collection.items` and the
+		 * index it ends at once taken out of its place: moving the first of three items to the
+		 * end reports `(0, 2)`. The items can't be reordered when left out.
+		 */
+		onReorder?: (from: number, to: number) => void;
+		/** Whether only a grip at the start of each row drags it, with `onReorder`. Defaults to false. */
+		dragHandle?: boolean;
 		/** The content of a row of the default rendering, given the item and whether it is selected. */
 		item?: Snippet<[T, boolean]>;
 		/** What the default rendering shows when there are no items. */
@@ -76,6 +90,8 @@
 		defaultValues,
 		onValuesChange,
 		onActivate,
+		onReorder,
+		dragHandle = false,
 		item,
 		empty,
 		children,
@@ -113,6 +129,24 @@
 			onActivate: () => onActivate
 		})
 	);
+	list.reorder = new ListReorder<T>({
+		collection: () => collection,
+		onReorder: () => onReorder,
+		rows: () => ref,
+		scroller: () => ref,
+		activate: (value) => {
+			list.active = value;
+			ref?.focus({ preventScroll: true });
+		},
+		reveal: (value) =>
+			document
+				.getElementById(list.optionId(value))
+				?.scrollIntoView({ block: 'nearest', inline: 'nearest' }),
+		locale: useLocale()
+	});
+	$effect.pre(() => {
+		list.dragHandle = dragHandle;
+	});
 </script>
 
 <div
@@ -125,9 +159,11 @@
 		: undefined}
 	class={['oito2-list-box', className]}
 	data-keyboard={list.keyboard ? '' : undefined}
+	data-reordering={list.reorder?.dragging ? '' : undefined}
 	{...mergeProps(rest, {
 		onkeydown: (event: KeyboardEvent) => {
-			if (list.keydown(event)) event.preventDefault();
+			if (list.reorder?.keydown(event, list.active) || list.keydown(event))
+				event.preventDefault();
 		},
 		onfocus: (event: FocusEvent) =>
 			list.focus((event.currentTarget as HTMLElement).matches(':focus-visible')),
@@ -169,6 +205,11 @@
 
 <style>
 	@layer oito2 {
+		.oito2-list-box[data-reordering],
+		.oito2-list-box[data-reordering] :global(.oito2-list-box-item) {
+			cursor: grabbing;
+		}
+
 		.oito2-list-box {
 			display: flex;
 			flex-direction: column;

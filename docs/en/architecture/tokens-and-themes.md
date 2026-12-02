@@ -88,6 +88,8 @@ Both functions finish in the same assembly step, which raises colors until they 
 | `outline`                                         | 3:1                          | 4.5:1         |
 | Adjacent chrome surfaces                          | 1.04:1 (`chromeMinimumStep`) | 1.04:1        |
 
+Syntax colors also meet their target on a highlighted code line: `highlightedLineOf(primary, surfaceContainer)`, the primary color at `highlightedLineOpacity` (14%) over the code background, as `CodeBlock` and `CodeEditor` draw it.
+
 Results are cached by their inputs. The contrast helpers (`contrastRatio`, `ensureContrastColor`, `foregroundColorFor`, `Contrast`) are exported from `@oito2/ui/theme`, which has no Svelte dependency, for build scripts and theme packages.
 
 ### From scheme to CSS (`theme/css.ts`)

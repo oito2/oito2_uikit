@@ -13,7 +13,7 @@ As bibliotecas não instalam nada fora do seu projeto. Desfaça os passos da [In
 1. **Pacotes npm** — remova os que você adicionou:
 
    ```bash
-   pnpm remove @oito2/ui @oito2/ui-themes @oito2/ui-syntax @oito2/ui-extras @oito2/ui-files @oito2/ui-window @oito2/ui-settings
+   pnpm remove @oito2/ui @oito2/ui-themes @oito2/ui-syntax @oito2/ui-code-editor @oito2/ui-extras @oito2/ui-files @oito2/ui-window @oito2/ui-settings
    ```
 
    Depois, apague dos seus fontes as importações de módulos e folhas de estilo `@oito2/*` (`@oito2/ui/styles.css`, `@oito2/ui-syntax/fonts.css`).

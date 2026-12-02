@@ -38,7 +38,10 @@ describe('fallbackSystemSettings matches oito2_ui', () => {
 					},
 					accentColor: settings.accentColor,
 					colorScheme: settings.colorScheme,
-					highContrast: settings.highContrast
+					highContrast: settings.highContrast,
+					reduceMotion: settings.reduceMotion,
+					textScaleFactor: settings.textScaleFactor,
+					cursorSize: settings.cursorSize
 				},
 				`${os} web=${isWeb} ${desktopEnvironment}`
 			).toEqual(result);

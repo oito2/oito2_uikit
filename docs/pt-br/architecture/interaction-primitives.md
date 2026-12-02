@@ -26,7 +26,11 @@ As primitivas internas **não são exportadas** pelo pacote: podem mudar sem uma
 | `controllable.svelte.ts`     | `Controllable`                                                            | Classe               | Estado controlado ou não controlado: `current` lê a prop quando dada e o valor próprio caso contrário; atribuir chama `onChange`                                                                                                                                                        |
 | `merge-props.ts`             | `mergeProps(a, b)`                                                        | Função               | Combina as props do consumidor com as do componente num elemento: handlers de mesmo nome rodam os dois, o do consumidor primeiro, e o do componente é pulado quando o consumidor chamou `preventDefault()`; `class`, `style` e `aria-describedby`/`aria-labelledby` são concatenados    |
 | `ids.ts`                     | `uniqueId`, `partId`                                                      | Funções              | Ids para elementos criados por script e para as partes de um componente (alvos de `aria-labelledby`); fora isso, os componentes usam `$props.id()`                                                                                                                                      |
-| `sets.ts`                    | `snapshotSet`                                                             | Função               | Snapshots imutáveis de conjuntos que as classes reativas trocam inteiros, para que as leituras acompanhem cada mudança                                                                                                                                                                  |
+| `sets.ts`                    | `snapshotSet`, `snapshotMap`, `plainMap`                                  | Funções              | Snapshots imutáveis de conjuntos e mapas que as classes reativas substituem por inteiro, para que as leituras acompanhem cada mudança, e mapas comuns para controles internos que nada lê de forma reativa                                                                              |
+| `virtualizer.svelte.ts`      | `Virtualizer`                                                             | Classe               | A geometria de uma lista que renderiza só as linhas visíveis: deslocamentos de linhas fixas ou medidas, o trecho visível com folga, o tamanho de página do Page Up e Page Down e a rolagem de uma linha para a vista abaixo de um cabeçalho fixo                                        |
+| `pointer-drag.ts`            | `pointerDrag(options)`                                                    | Attachment           | Arrasta com pointer events, nunca com o arrastar e soltar do HTML: após alguns pixels no mouse ou um toque longo no toque (qualquer ponteiro numa garra), com o ponteiro capturado, Escape para cancelar e rolagem nas bordas de um elemento rolável                                    |
+| `list-reorder.svelte.ts`     | `ListReorder`                                                             | Classe               | Reordena as linhas de uma lista: arrasto de linha com linha de soltura, Alt+Cima e Alt+Baixo, `onReorder(from, to)` e o anúncio de cada movimento                                                                                                                                       |
+| `motion.svelte.ts`           | `prefersReducedMotion(node)`, `useReducedMotion()`                        | Funções              | Se o movimento é reduzido: a consulta do navegador ou um `ThemeProvider` cujas configurações do sistema pedem isso (`data-oito2-reduce-motion`)                                                                                                                                         |
 | `ResizeHandle.svelte`        | `ResizeHandle`                                                            | Componente           | Um divisor focável de 8 px que redimensiona os painéis ao lado por arraste, setas e tecnologias assistivas                                                                                                                                                                              |
 
 ### Como os componentes as combinam
@@ -50,20 +54,24 @@ Um overlay ancorado como `Popover.Content` coloca várias primitivas em um eleme
 </Portal>
 ```
 
-| Família de componentes                                               | Primitivas                                                                                                 |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `Dialog`, `Sheet`                                                    | `Portal`, `focusScope` (armadilha; no sheet só quando modal), `dismissableLayer`, `lockScroll`, `Presence` |
-| `Popover`, `Menu` (e `ContextMenu`, `Select` pelo painel de menu)    | `Portal`, `floating`, `dismissableLayer`, `focusScope`, `Presence`                                         |
-| `Combobox`                                                           | `Portal`, `floating`, `dismissableLayer`, `announce`                                                       |
-| `Tooltip`                                                            | `Portal`, `floating`, `Presence`                                                                           |
-| `Tour`                                                               | `Portal`, `floating`, `focusScope`                                                                         |
-| `CommandPalette`                                                     | `Portal`, `dismissableLayer`, `focusScope`, `Presence`                                                     |
-| `Tabs.List`, `RadioGroup`, `SegmentGroup`, `ToggleGroup`             | `rovingFocus`                                                                                              |
-| `Menu`, `ListBox`                                                    | `Typeahead`                                                                                                |
-| `CopyButton`                                                         | `announce`                                                                                                 |
-| `PanedView`, `Splitter`, `MasterDetail`                              | `ResizeHandle`                                                                                             |
-| Componentes com estado `value`/`open`/`checked`                      | `Controllable`                                                                                             |
-| Gatilhos e partes que acrescentam handlers ao elemento do consumidor | `mergeProps`                                                                                               |
+| Família de componentes                                                                        | Primitivas                                                                                                 |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `Dialog`, `Sheet`                                                                             | `Portal`, `focusScope` (armadilha; no sheet só quando modal), `dismissableLayer`, `lockScroll`, `Presence` |
+| `Popover`, `Menu` (e `ContextMenu`, `Select` pelo painel de menu)                             | `Portal`, `floating`, `dismissableLayer`, `focusScope`, `Presence`                                         |
+| `Combobox`                                                                                    | `Portal`, `floating`, `dismissableLayer`, `announce`                                                       |
+| `Tooltip`                                                                                     | `Portal`, `floating`, `Presence`                                                                           |
+| `Tour`                                                                                        | `Portal`, `floating`, `focusScope`                                                                         |
+| `CommandPalette`                                                                              | `Portal`, `dismissableLayer`, `focusScope`, `Presence`                                                     |
+| `Tabs.List`, `RadioGroup`, `SegmentGroup`, `ToggleGroup`                                      | `rovingFocus`                                                                                              |
+| `Menu`, `ListBox`, `VirtualList`, `DataTable`                                                 | `Typeahead`                                                                                                |
+| `TreeView`, `VirtualList`, `DataTable`                                                        | `Virtualizer`                                                                                              |
+| `ListBox`, `VirtualList`, `DataTable` (linhas)                                                | `ListReorder`, `pointerDrag`                                                                               |
+| `TreeView` (movimentos), cabeçalhos de `DataTable` e `TreeView` (arrasto de colunas)          | `pointerDrag`                                                                                              |
+| Componentes que animam por script                                                             | `prefersReducedMotion`, `useReducedMotion`                                                                 |
+| `CopyButton`                                                                                  | `announce`                                                                                                 |
+| `PanedView`, `Splitter`, `MasterDetail` e os cabeçalhos de coluna de `DataTable` e `TreeView` | `ResizeHandle`                                                                                             |
+| Componentes com estado `value`/`open`/`checked`                                               | `Controllable`                                                                                             |
+| Gatilhos e partes que acrescentam handlers ao elemento do consumidor                          | `mergeProps`                                                                                               |
 
 O conjunto exato de cada componente está no seu código em `packages/ui/src/lib/components/`.
 
@@ -71,24 +79,24 @@ O conjunto exato de cada componente está no seu código em `packages/ui/src/lib
 
 Quatro comportamentos também são exportados para os apps:
 
-| Attachment    | O que faz                                                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `focusBorder` | Um anel de 2 px na cor primária segura para texto enquanto o elemento, ou um elemento dentro dele, tem foco de teclado               |
-| `edgeFocus`   | Move o foco com as setas pela posição na tela dentro de um grupo (grades de cards, barras de ferramentas mistas), parando nas bordas |
-| `draggable`   | Move um elemento dentro do contêiner posicionado com o ponteiro ou as setas                                                          |
-| `undershoot`  | Sombras esmaecidas no estilo GTK nas bordas de um elemento rolável enquanto há mais conteúdo além delas                              |
+| Attachment    | O que faz                                                                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `focusBorder` | Um anel de 2 px na cor primária segura para texto enquanto o elemento, ou um elemento dentro dele, tem foco de teclado                  |
+| `edgeFocus`   | Move o foco com as setas pela posição na tela dentro de um grupo (grades de cards, barras de ferramentas mistas), parando nas bordas    |
+| `draggable`   | Move um elemento dentro do contêiner posicionado com o ponteiro ou as setas, parando nas bordas dele, salvo com `boundedByParent` falso |
+| `undershoot`  | Sombras esmaecidas no estilo GTK nas bordas de um elemento rolável enquanto há mais conteúdo além delas                                 |
 
 `focusBorder` e `undershoot` precisam do `base.css` (incluído no `styles.css`).
 
 ## Coleções e seleção (`collections/`)
 
-| Export                | Finalidade                                                                                                                                                             |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ListCollection`      | Uma lista imutável com acessores de valor, rótulo, desabilitado e grupo; a navegação pula itens desabilitados. Usada por `Select`, `Combobox`, `ListBox`, `TagsField`. |
-| `TreeCollection`      | Uma árvore imutável de nós com valores únicos, com buscas e edições para árvores e menus aninhados                                                                     |
-| `SelectionController` | Modos de seleção `none`, `single`, `multiple` com os gestos de desktop: clique, Control/Command+clique para alternar e Shift+clique para um intervalo                  |
-| `AsyncListController` | Carrega uma lista página a página com texto de filtro e ordenação; uma carga mais nova substitui a que está em andamento e aborta seu `signal`                         |
-| `foldText` (interno)  | Comparação sem diferenciar maiúsculas nem acentos (`Pêra` → `pera`), com offsets de volta ao texto original para destacar                                              |
+| Export                | Finalidade                                                                                                                                                                                                                                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ListCollection`      | Uma lista imutável com acessores de valor, rótulo, desabilitado e grupo; a navegação pula itens desabilitados. Com o acessor de grupo, os itens de cada grupo ficam juntos, os grupos na ordem em que aparecem pela primeira vez, e o teclado segue a ordem mostrada. Usada por `Select`, `Combobox`, `ListBox`, `VirtualList`, `DataTable`, `TagsField`. |
+| `TreeCollection`      | Uma árvore imutável de nós com valores únicos, com buscas e edições para árvores e menus aninhados                                                                                                                                                                                                                                                        |
+| `SelectionController` | Modos de seleção `none`, `single`, `multiple` com os gestos de desktop: clique, Control/Command+clique para alternar e Shift+clique para um intervalo                                                                                                                                                                                                     |
+| `AsyncListController` | Carrega uma lista página a página com texto de filtro e ordenação; uma carga mais nova substitui a que está em andamento e aborta seu `signal`                                                                                                                                                                                                            |
+| `foldText` (interno)  | Comparação sem diferenciar maiúsculas nem acentos (`Pêra` → `pera`), com offsets de volta ao texto original para destacar                                                                                                                                                                                                                                 |
 
 Os controladores são classes `.svelte.ts` com estado reativo que só muda quando o valor muda de fato.
 

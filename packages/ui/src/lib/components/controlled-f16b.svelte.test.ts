@@ -106,7 +106,7 @@ describe('Default values of uncontrolled components', () => {
 		await expect
 			.element(page.getByRole('button', { name: 'Accent: #E62D42' }))
 			.toBeInTheDocument();
-		await expect.element(page.getByRole('button', { name: 'Due: 11/4/2026' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Due: 11/04/2026' })).toBeVisible();
 		await expect
 			.element(page.getByRole('button', { name: 'Thursday, November 12, 2026' }))
 			.toHaveAttribute('data-selected', '');

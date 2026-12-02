@@ -300,5 +300,11 @@
 				animation: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .toast,
+		:global([data-oito2-reduce-motion]) .toast[data-state='closed'] {
+			animation: none;
+		}
 	}
 </style>

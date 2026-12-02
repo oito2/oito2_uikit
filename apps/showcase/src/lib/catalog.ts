@@ -23,6 +23,9 @@ import BoldIcon from '@lucide/svelte/icons/bold';
 import BracesIcon from '@lucide/svelte/icons/braces';
 import CalendarIcon from '@lucide/svelte/icons/calendar';
 import CalendarClockIcon from '@lucide/svelte/icons/calendar-clock';
+import CalendarRangeIcon from '@lucide/svelte/icons/calendar-range';
+import ChartSplineIcon from '@lucide/svelte/icons/chart-spline';
+import ChevronsRightIcon from '@lucide/svelte/icons/chevrons-right';
 import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
 import CircleIcon from '@lucide/svelte/icons/circle';
 import CircleDotIcon from '@lucide/svelte/icons/circle-dot';
@@ -39,11 +42,13 @@ import DropletIcon from '@lucide/svelte/icons/droplet';
 import EllipsisIcon from '@lucide/svelte/icons/ellipsis';
 import EllipsisVerticalIcon from '@lucide/svelte/icons/ellipsis-vertical';
 import FileCodeIcon from '@lucide/svelte/icons/file-code';
+import FileQuestionMarkIcon from '@lucide/svelte/icons/file-question-mark';
 import FileUpIcon from '@lucide/svelte/icons/file-up';
 import FolderTreeIcon from '@lucide/svelte/icons/folder-tree';
 import FoldersIcon from '@lucide/svelte/icons/folders';
 import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
 import Grid3x3Icon from '@lucide/svelte/icons/grid-3x3';
+import HardDriveIcon from '@lucide/svelte/icons/hard-drive';
 import HashIcon from '@lucide/svelte/icons/hash';
 import HighlighterIcon from '@lucide/svelte/icons/highlighter';
 import IdCardIcon from '@lucide/svelte/icons/id-card';
@@ -59,6 +64,7 @@ import ListCollapseIcon from '@lucide/svelte/icons/list-collapse';
 import ListOrderedIcon from '@lucide/svelte/icons/list-ordered';
 import ListTreeIcon from '@lucide/svelte/icons/list-tree';
 import LoaderIcon from '@lucide/svelte/icons/loader';
+import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 import MapIcon from '@lucide/svelte/icons/map';
 import MenuIcon from '@lucide/svelte/icons/menu';
 import MessageCircleIcon from '@lucide/svelte/icons/message-circle';
@@ -79,8 +85,12 @@ import PencilLineIcon from '@lucide/svelte/icons/pencil-line';
 import PictureInPicture2Icon from '@lucide/svelte/icons/picture-in-picture-2';
 import PipetteIcon from '@lucide/svelte/icons/pipette';
 import QrCodeIcon from '@lucide/svelte/icons/qr-code';
+import RectangleEllipsisIcon from '@lucide/svelte/icons/rectangle-ellipsis';
 import RepeatIcon from '@lucide/svelte/icons/repeat';
 import Rows3Icon from '@lucide/svelte/icons/rows-3';
+import Rows4Icon from '@lucide/svelte/icons/rows-4';
+import ClipboardCheckIcon from '@lucide/svelte/icons/clipboard-check';
+import TableIcon from '@lucide/svelte/icons/table';
 import RulerIcon from '@lucide/svelte/icons/ruler';
 import ScanIcon from '@lucide/svelte/icons/scan';
 import ScrollIcon from '@lucide/svelte/icons/scroll';
@@ -94,11 +104,13 @@ import SplitIcon from '@lucide/svelte/icons/split';
 import SquareIcon from '@lucide/svelte/icons/square';
 import SquareCheckIcon from '@lucide/svelte/icons/square-check';
 import SquareCheckBigIcon from '@lucide/svelte/icons/square-check-big';
+import SquareCodeIcon from '@lucide/svelte/icons/square-code';
 import SquareDashedMousePointerIcon from '@lucide/svelte/icons/square-dashed-mouse-pointer';
 import SquareMousePointerIcon from '@lucide/svelte/icons/square-mouse-pointer';
 import SquareTerminalIcon from '@lucide/svelte/icons/square-terminal';
 import StarIcon from '@lucide/svelte/icons/star';
 import TableOfContentsIcon from '@lucide/svelte/icons/table-of-contents';
+import TablePropertiesIcon from '@lucide/svelte/icons/table-properties';
 import TagIcon from '@lucide/svelte/icons/tag';
 import TagsIcon from '@lucide/svelte/icons/tags';
 import TextCursorInputIcon from '@lucide/svelte/icons/text-cursor-input';
@@ -106,8 +118,10 @@ import TextSearchIcon from '@lucide/svelte/icons/text-search';
 import TimerIcon from '@lucide/svelte/icons/timer';
 import ToggleLeftIcon from '@lucide/svelte/icons/toggle-left';
 import ToggleRightIcon from '@lucide/svelte/icons/toggle-right';
+import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 import TriangleRightIcon from '@lucide/svelte/icons/triangle-right';
 import TypeIcon from '@lucide/svelte/icons/type';
+import UsersIcon from '@lucide/svelte/icons/users';
 import type { IconComponent } from '@oito2/ui';
 import type { Component } from 'svelte';
 
@@ -133,6 +147,83 @@ const icon = (component: unknown) => component as IconComponent;
 /** The pages, listed by title within each group. */
 export const showcasePages: readonly ShowcasePage[] = (
 	[
+		{
+			slug: 'alert',
+			title: 'Alert',
+			group: 'Components',
+			icon: icon(TriangleAlertIcon),
+			api: ['Alert', 'AlertStack']
+		},
+		{
+			slug: 'property-list',
+			title: 'Property list',
+			group: 'Components',
+			icon: icon(TablePropertiesIcon),
+			api: ['PropertyList']
+		},
+		{
+			slug: 'status-pill',
+			title: 'Status pill',
+			group: 'Components',
+			icon: icon(CircleDotIcon),
+			api: ['StatusPill']
+		},
+		{
+			slug: 'skeleton',
+			title: 'Skeleton',
+			group: 'Components',
+			icon: icon(RectangleEllipsisIcon),
+			api: ['Skeleton', 'SkeletonSwitcher']
+		},
+		{
+			slug: 'status-page',
+			title: 'Status page',
+			group: 'Components',
+			icon: icon(FileQuestionMarkIcon),
+			api: ['StatusPage']
+		},
+		{
+			slug: 'busy-button',
+			title: 'Busy button',
+			group: 'Components',
+			icon: icon(LoaderCircleIcon),
+			api: ['Button', 'IconButton']
+		},
+		{
+			slug: 'usage-bar',
+			title: 'Usage bar',
+			group: 'Components',
+			icon: icon(HardDriveIcon),
+			api: ['UsageBar']
+		},
+		{
+			slug: 'account-switcher',
+			title: 'Account switcher',
+			group: 'Components',
+			icon: icon(UsersIcon),
+			api: ['AccountSwitcher']
+		},
+		{
+			slug: 'sparkline',
+			title: 'Sparkline',
+			group: 'Components',
+			icon: icon(ChartSplineIcon),
+			api: ['Sparkline']
+		},
+		{
+			slug: 'breadcrumb',
+			title: 'Breadcrumb',
+			group: 'Components',
+			icon: icon(ChevronsRightIcon),
+			api: ['Breadcrumb']
+		},
+		{
+			slug: 'week-schedule-grid',
+			title: 'Week schedule grid',
+			group: 'Components',
+			icon: icon(CalendarRangeIcon),
+			api: ['WeekScheduleGrid']
+		},
 		{
 			slug: 'accordion',
 			title: 'Accordion',
@@ -257,6 +348,13 @@ export const showcasePages: readonly ShowcasePage[] = (
 			]
 		},
 		{
+			slug: 'code-editor',
+			title: 'Code editor',
+			group: 'Components',
+			icon: icon(SquareCodeIcon),
+			api: ['@oito2/ui-code-editor:CodeEditor', '@oito2/ui-code-editor:LineMarker']
+		},
+		{
 			slug: 'collections',
 			title: 'Collections',
 			group: 'Components',
@@ -304,6 +402,13 @@ export const showcasePages: readonly ShowcasePage[] = (
 			group: 'Components',
 			icon: icon(CopyIcon),
 			api: ['CopyButton', 'CopyField']
+		},
+		{
+			slug: 'data-table',
+			title: 'Data table',
+			group: 'Components',
+			icon: icon(TableIcon),
+			api: ['DataTable']
 		},
 		{
 			slug: 'date-time-entry',
@@ -431,6 +536,19 @@ export const showcasePages: readonly ShowcasePage[] = (
 			group: 'Components',
 			icon: icon(InfoIcon),
 			api: ['InfoBox', 'InfoBadge']
+		},
+		{
+			slug: 'form',
+			title: 'Form',
+			group: 'Components',
+			icon: icon(ClipboardCheckIcon),
+			api: [
+				'Form',
+				'FormErrorSummary',
+				'FormController',
+				'UnsavedChangesGuard',
+				'UnsavedChangesScope'
+			]
 		},
 		{
 			slug: 'json-tree-view',
@@ -805,6 +923,13 @@ export const showcasePages: readonly ShowcasePage[] = (
 			api: ['TreeView', 'TreeController']
 		},
 		{
+			slug: 'virtual-list',
+			title: 'Virtual list',
+			group: 'Components',
+			icon: icon(Rows4Icon),
+			api: ['VirtualList']
+		},
+		{
 			slug: 'watermark',
 			title: 'Watermark',
 			group: 'Components',
@@ -817,6 +942,13 @@ export const showcasePages: readonly ShowcasePage[] = (
 			group: 'Theme',
 			icon: icon(PaletteIcon),
 			api: ['ThemeProvider']
+		},
+		{
+			slug: 'adaptive-layout',
+			title: 'Adaptive layout',
+			group: 'Theme',
+			icon: icon(LayoutPanelLeftIcon),
+			api: ['NavigationPage', 'MasterDetail', 'PanedView', 'Splitter', 'DataTable']
 		},
 		{
 			slug: 'foundation',

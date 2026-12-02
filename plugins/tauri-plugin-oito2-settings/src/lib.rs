@@ -83,11 +83,9 @@ mod tests {
 
     #[test]
     fn serializes_for_the_webview() {
-        let mut raw = RawSettings {
-            xdg_current_desktop: Some("GNOME".into()),
-            color_scheme: Some(ColorScheme::Dark),
-            ..Default::default()
-        };
+        let mut raw = RawSettings::default();
+        raw.xdg_current_desktop = Some("GNOME".into());
+        raw.color_scheme = Some(ColorScheme::Dark);
         raw.gsettings.insert(
             "org.gnome.desktop.a11y.interface/high-contrast".into(),
             SettingValue::Flag(true),
@@ -114,6 +112,21 @@ mod tests {
         assert_eq!(json["systemAccent"], serde_json::Value::Null);
         assert_eq!(json["systemHighContrast"], false);
         assert_eq!(json["colorScheme"], "dark");
+        // The fields @oito2/ui-settings composes reduced motion, text scale and cursor size from.
+        for key in ["xdgSessionType", "systemReduceMotion", "systemTextScaleFactor"] {
+            assert_eq!(json[key], serde_json::Value::Null, "{key}");
+        }
+        for key in [
+            "kdeAnimationDurationFactor",
+            "kdeForceFontDpi",
+            "kdeCursorSize",
+            "xfceDpi",
+            "xfceCursorSize",
+            "cosmicCursorSize",
+            "lxqtCursorSize",
+        ] {
+            assert!(json["config"].get(key).is_some(), "{key}");
+        }
     }
 
     #[test]

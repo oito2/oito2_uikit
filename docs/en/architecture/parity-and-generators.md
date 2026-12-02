@@ -28,15 +28,19 @@ pnpm parity:check   # copy nothing; exit with an error when a fixture differs
 
 `--from <dir>` reads another checkout. `tools/parity/source.json` records the oito2_ui repository, the commit that was copied and the content of its `manifest.json`; `--check` compares only the fixtures, so a new oito2_ui commit that leaves them unchanged does not fail it. A fixture that oito2_ui exports but no package tests against is reported as a warning.
 
-| oito2_ui exporter             | Fixture                                              | Contents                                                                                |
-| ----------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `export_test.dart`            | `packages/ui/src/fixtures/parity/tokens.json`        | `radius`, `spacing`, `sizes`, `accents`, `neutrals`, `status`, `typography`             |
-| `export_schemes_test.dart`    | `packages/ui/src/fixtures/parity/schemes.json`       | `base` schemes, preset source `palettes` and resolved `presets`                         |
-| `export_foundation_test.dart` | `packages/ui/src/fixtures/parity/foundation.json`    | `contrast`, `desktopEnvironments`, `platforms`, `systemSettings`, `windowButtonLayouts` |
-| `export_l10n_test.dart`       | `packages/ui/src/fixtures/parity/l10n.json`          | The English and Brazilian Portuguese strings                                            |
-| `export_format_test.dart`     | `packages/ui/src/fixtures/parity/format.json`        | Number, date and byte formatting samples per locale (including an unsupported one)      |
-| `export_syntax_test.dart`     | `packages/ui-syntax/src/fixtures/parity/syntax.json` | `languages`, `samples`, `scopeRoles`                                                    |
-| `export_extras_test.dart`     | `packages/ui-extras/src/fixtures/parity/qr.json`     | QR `codes` and the `tooLong` case                                                       |
+| oito2_ui exporter             | Fixture                                                  | Contents                                                                                                         |
+| ----------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `export_test.dart`            | `packages/ui/src/fixtures/parity/tokens.json`            | `radius`, `spacing`, `sizes`, `accents`, `neutrals`, `status`, `typography`                                      |
+| `export_schemes_test.dart`    | `packages/ui/src/fixtures/parity/schemes.json`           | `base` schemes, preset source `palettes` and resolved `presets`                                                  |
+| `export_foundation_test.dart` | `packages/ui/src/fixtures/parity/foundation.json`        | `contrast`, `desktopEnvironments`, `platforms`, `systemSettings`, `windowButtonLayouts`                          |
+| `export_l10n_test.dart`       | `packages/ui/src/fixtures/parity/l10n.json`              | The English and Brazilian Portuguese strings                                                                     |
+| `export_format_test.dart`     | `packages/ui/src/fixtures/parity/format.json`            | Number, date and byte formatting samples per locale (including an unsupported one)                               |
+| `export_syntax_test.dart`     | `packages/ui-syntax/src/fixtures/parity/syntax.json`     | `languages`, `samples`, `scopeRoles`                                                                             |
+| `export_extras_test.dart`     | `packages/ui-extras/src/fixtures/parity/qr.json`         | QR `codes` and the `tooLong` case                                                                                |
+| `export_password_test.dart`   | `packages/ui/src/fixtures/parity/password_strength.json` | Password strength `hints` and the level and hints of each `samples` password                                     |
+| `export_mime_icons_test.dart` | `packages/ui/src/fixtures/parity/mime_icons.json`        | The freedesktop icon `forMimeType` picks for each MIME type                                                      |
+| `export_widgets_test.dart`    | `packages/ui/src/fixtures/parity/widgets.json`           | `infoSeverity`, `alertStack`, `sortCycle`, `usageBar`, `columnWidths`, `breadcrumb`, `weekSchedule`, `sparkline` |
+| `export_gitignore_test.dart`  | `packages/ui-syntax/src/fixtures/parity/gitignore.json`  | `trimTrailingSpaces` and the gitignore `ruleSets` with the result of each sample path                            |
 
 Colors are written as `#RRGGBB` (`#RRGGBBAA` when not opaque) and the JSON is tab-indented. Prettier ignores the copies, so they stay identical to oito2_ui.
 

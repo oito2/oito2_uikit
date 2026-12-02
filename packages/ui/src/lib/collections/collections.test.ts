@@ -45,6 +45,7 @@ describe('foldText', () => {
 	it('lower-cases and strips accents', () => {
 		expect(foldText('Pêra Ação')).toBe('pera acao');
 		expect(foldText('Straße')).toBe('strasse');
+		expect(foldText('ąăđĺľőŕşșţțű')).toBe('aadllorssttu');
 		// A decomposed accent is dropped as a combining mark.
 		expect(foldText('Pêra')).toBe('pera');
 	});
@@ -57,9 +58,10 @@ describe('foldText', () => {
 describe('ListCollection', () => {
 	it('looks items up by value', () => {
 		expect(fruits.length).toBe(5);
-		expect(fruits.values).toEqual(['apple', 'banana', 'cherry', 'pear', 'plum']);
+		// The items of each group come together, groups in the order they first appear.
+		expect(fruits.values).toEqual(['apple', 'pear', 'banana', 'cherry', 'plum']);
 		expect(fruits.find('cherry')?.name).toBe('Cherry');
-		expect(fruits.indexOf('pear')).toBe(3);
+		expect(fruits.indexOf('pear')).toBe(1);
 		expect(fruits.has('kiwi')).toBe(false);
 		expect(fruits.getLabel(fruits.items[0] as Fruit)).toBe('Apple');
 		expect(fruits.isEnabled('banana')).toBe(false);
@@ -74,8 +76,9 @@ describe('ListCollection', () => {
 	it('skips disabled items when navigating', () => {
 		expect(fruits.firstValue).toBe('apple');
 		expect(fruits.lastValue).toBe('plum');
-		expect(fruits.nextValue('apple')).toBe('cherry');
-		expect(fruits.previousValue('cherry')).toBe('apple');
+		expect(fruits.nextValue('apple')).toBe('pear');
+		expect(fruits.nextValue('pear')).toBe('cherry');
+		expect(fruits.previousValue('cherry')).toBe('pear');
 		expect(fruits.nextValue('plum')).toBeNull();
 		expect(fruits.nextValue('plum', { loop: true })).toBe('apple');
 		expect(fruits.previousValue('apple', { loop: true })).toBe('plum');
@@ -89,14 +92,26 @@ describe('ListCollection', () => {
 		expect(fruits.search('b')).toBeNull();
 	});
 
+	it('keeps the items of each group together, in their relative order', () => {
+		const mixed = new ListCollection(['a1', 'b1', 'a2', 'n', 'b2'], {
+			getGroup: (item) => (item === 'n' ? null : item[0])
+		});
+		expect(mixed.values).toEqual(['a1', 'a2', 'b1', 'b2', 'n']);
+		expect(mixed.nextValue('a2')).toBe('b1');
+		expect(mixed.groups.map((g) => g.group)).toEqual(['a', 'b', null]);
+	});
+
 	it('keeps groups in the order they first appear', () => {
 		expect(fruits.groups.map((g) => g.group)).toEqual(['Pome', 'Berry', 'Drupe']);
 		expect(fruits.groups[0]?.items.map((f) => f.id)).toEqual(['apple', 'pear']);
 	});
 
 	it('filters and reorders into new collections', () => {
-		expect(fruits.filter('er').values).toEqual(['cherry', 'pear']);
-		expect(fruits.reorder(0, 4).values).toEqual(['banana', 'cherry', 'pear', 'plum', 'apple']);
+		expect(fruits.filter('er').values).toEqual(['pear', 'cherry']);
+		// A moved item stays with its group: the order is grouped again.
+		expect(fruits.reorder(0, 4).values).toEqual(['pear', 'apple', 'banana', 'cherry', 'plum']);
+		const plain = new ListCollection(['a', 'b', 'c']);
+		expect(plain.reorder(0, 2).values).toEqual(['b', 'c', 'a']);
 		expect(fruits.values[0]).toBe('apple');
 	});
 

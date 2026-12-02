@@ -109,10 +109,34 @@
 		opacity: 1;
 	}
 
+	/*
+	 * A touch target: a hit area of at least --oito2-target-min (48 pixels in the touch
+	 * density), centered on the element, that leaves its look as it is.
+	 */
+	:where([data-oito2-touch-target]) {
+		position: relative;
+	}
+
+	[data-oito2-touch-target]::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: max(100%, var(--oito2-target-min));
+		height: max(100%, var(--oito2-target-min));
+		transform: translate(-50%, -50%);
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		[data-oito2-undershoot]::before,
 		[data-oito2-undershoot]::after {
 			transition: none;
 		}
+	}
+
+	/* The same, inside a theme whose system settings ask for reduced motion. */
+	[data-oito2-reduce-motion] [data-oito2-undershoot]::before,
+	[data-oito2-reduce-motion] [data-oito2-undershoot]::after {
+		transition: none;
 	}
 }

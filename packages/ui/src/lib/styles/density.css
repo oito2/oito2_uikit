@@ -25,6 +25,8 @@
 	[data-oito2-density='pointer'] {
 		--oito2-control-height: var(--oito2-size-button-height);
 		--oito2-target-min: var(--oito2-size-min-pointer-target);
+		/* The width of the drag area of dividers and grips beyond their own band; none for a pointer. */
+		--oito2-drag-target: 0px;
 		--oito2-icon-size: var(--oito2-size-icon);
 		--oito2-toggle-size: 20px;
 		--oito2-toggle-target: var(--oito2-size-button-height);
@@ -38,6 +40,7 @@
 		:root:not([data-oito2-density='pointer']) {
 			--oito2-control-height: var(--oito2-size-touch-button-height);
 			--oito2-target-min: var(--oito2-size-min-touch-target);
+			--oito2-drag-target: var(--oito2-size-min-touch-target);
 			--oito2-icon-size: 24px;
 			--oito2-toggle-size: 24px;
 			--oito2-toggle-target: var(--oito2-size-min-touch-target);
@@ -51,6 +54,7 @@
 	[data-oito2-density='touch'] {
 		--oito2-control-height: var(--oito2-size-touch-button-height);
 		--oito2-target-min: var(--oito2-size-min-touch-target);
+		--oito2-drag-target: var(--oito2-size-min-touch-target);
 		--oito2-icon-size: 24px;
 		--oito2-toggle-size: 24px;
 		--oito2-toggle-target: var(--oito2-size-min-touch-target);

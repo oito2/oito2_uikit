@@ -22,6 +22,7 @@ export {
 	extensionsForMimeType,
 	fileMatchesTypes,
 	isPreviewableImage,
+	maxPreviewFileSize,
 	mimeTypeOf,
 	webFile,
 	type FileTypeGroup,

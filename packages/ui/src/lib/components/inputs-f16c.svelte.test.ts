@@ -74,7 +74,7 @@ describe('DateEntry', () => {
 		const props = $state({ show: 'date' as const, locale: 'en' });
 		render(InputsF16cHarness, props);
 		const input = page.getByRole('textbox', { name: 'Due' });
-		await expect.element(input).toHaveValue('2/3/2026');
+		await expect.element(input).toHaveValue('02/03/2026');
 		props.locale = 'pt-BR';
 		await expect.element(input).toHaveValue('03/02/2026');
 	});

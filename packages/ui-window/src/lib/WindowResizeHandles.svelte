@@ -18,7 +18,9 @@
 <!--
   @component
   Invisible handles along the edges and corners of an undecorated Linux window, which
-  resize it when dragged. They show only while the window has no system frame and isn't
+  resize it when dragged: bands `thickness` pixels thick on each side, and L-shaped corners
+  that reach 16 pixels along both sides they join, so the content in a corner keeps its
+  clicks. They show only while the window has no system frame and isn't
   maximized or full screen; GTK client-side decorations and the other platforms resize
   the window themselves.
 -->
@@ -37,6 +39,9 @@
 	}
 
 	let { controller, thickness = 6 }: Props = $props();
+
+	/** How far a corner reaches along each side it joins, in pixels. */
+	const cornerSize = 16;
 
 	const handles: { direction: ResizeDirection; edge: string }[] = [
 		{ direction: 'North', edge: 'n' },
@@ -81,6 +86,7 @@
 			class="oito2-resize-handle"
 			data-edge={handle.edge}
 			style:--thickness="{thickness}px"
+			style:--corner="{cornerSize}px"
 			aria-hidden="true"
 			{@attach attach(handle.direction)}
 		></div>
@@ -96,8 +102,8 @@
 
 		[data-edge='n'],
 		[data-edge='s'] {
-			right: calc(var(--thickness) * 2);
-			left: calc(var(--thickness) * 2);
+			right: var(--corner);
+			left: var(--corner);
 			height: var(--thickness);
 			cursor: ns-resize;
 		}
@@ -112,8 +118,8 @@
 
 		[data-edge='e'],
 		[data-edge='w'] {
-			top: calc(var(--thickness) * 2);
-			bottom: calc(var(--thickness) * 2);
+			top: var(--corner);
+			bottom: var(--corner);
 			width: var(--thickness);
 			cursor: ew-resize;
 		}
@@ -130,8 +136,53 @@
 		[data-edge='nw'],
 		[data-edge='se'],
 		[data-edge='sw'] {
-			width: calc(var(--thickness) * 2);
-			height: calc(var(--thickness) * 2);
+			width: var(--corner);
+			height: var(--corner);
+		}
+
+		/* Each corner is an L along the two sides it joins, as thick as the edges. */
+		[data-edge='nw'] {
+			clip-path: polygon(
+				0 0,
+				100% 0,
+				100% var(--thickness),
+				var(--thickness) var(--thickness),
+				var(--thickness) 100%,
+				0 100%
+			);
+		}
+
+		[data-edge='ne'] {
+			clip-path: polygon(
+				0 0,
+				100% 0,
+				100% 100%,
+				calc(100% - var(--thickness)) 100%,
+				calc(100% - var(--thickness)) var(--thickness),
+				0 var(--thickness)
+			);
+		}
+
+		[data-edge='sw'] {
+			clip-path: polygon(
+				0 0,
+				var(--thickness) 0,
+				var(--thickness) calc(100% - var(--thickness)),
+				100% calc(100% - var(--thickness)),
+				100% 100%,
+				0 100%
+			);
+		}
+
+		[data-edge='se'] {
+			clip-path: polygon(
+				calc(100% - var(--thickness)) 0,
+				100% 0,
+				100% 100%,
+				0 100%,
+				0 calc(100% - var(--thickness)),
+				calc(100% - var(--thickness)) calc(100% - var(--thickness))
+			);
 		}
 
 		[data-edge='ne'] {

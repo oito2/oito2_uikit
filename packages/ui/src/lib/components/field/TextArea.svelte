@@ -59,6 +59,17 @@
 	let isInvalid = $derived(invalid ?? field?.invalid ?? false);
 	let isDisabled = $derived(disabled ?? field?.disabled ?? false);
 
+	// Reports the text to the enclosing field, which checks it; spaces alone count as empty.
+	$effect(() => {
+		if (!field) return;
+		return field.report({
+			value: () => value ?? '',
+			empty: () => (value ?? '').trim() === '',
+			element: () => ref,
+			restore: (text) => (value = text)
+		});
+	});
+
 	/** Sizes the box to its text where `field-sizing` is unavailable. */
 	function grow(node: HTMLTextAreaElement) {
 		if (!autoGrow || CSS.supports('field-sizing', 'content')) return;
@@ -89,6 +100,7 @@
 	data-auto-grow={autoGrow ? '' : undefined}
 	style:--oito2-text-area-max-rows={maxRows}
 	{@attach grow}
+	onblur={() => field?.touch()}
 	{...rest}></textarea>
 
 <style>

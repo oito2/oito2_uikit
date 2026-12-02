@@ -19,7 +19,8 @@
   @component
   A file upload: a `FileDropZone` that adds files to `controller`, the files refused by the
   last addition with the reasons, and the list of accepted files with their size, a
-  preview of images and a remove button.
+  preview of images and a remove button. Directories the controller accepts are listed with
+  a folder icon and their path, or "Folder" on the web, where the path isn't known.
 
   The zone hint defaults to the accepted types and the size limit of the controller; the
   zone is disabled once the controller holds its largest number of files.
@@ -115,6 +116,7 @@
 		hint={hint ?? defaultHint}
 		{adapter}
 		minHeight={zoneMinHeight}
+		acceptDirectories={controller.acceptDirectories}
 	/>
 	{#if controller.rejected.length > 0}
 		<InfoBox type="danger">

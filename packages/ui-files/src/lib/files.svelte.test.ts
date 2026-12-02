@@ -22,7 +22,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import FilesHarness from '../tests/FilesHarness.svelte';
 import type { FilesAdapter } from './adapters/adapter.js';
-import { tauriFilesAdapter } from './adapters/tauri.js';
+import { isDropHit, tauriFilesAdapter } from './adapters/tauri.js';
 import { webFilesAdapter } from './adapters/web.js';
 import { webFile, type PickedFile } from './files.js';
 import { FileUploadController } from './upload-controller.svelte.js';
@@ -258,6 +258,53 @@ describe('Tauri adapter', () => {
 		stop();
 		element.remove();
 	});
+
+	it('gives a drop to the topmost element only, so a covered zone gets nothing', async () => {
+		const calls: string[] = [];
+		mockTauri(calls);
+		const element = document.createElement('div');
+		element.style.cssText = 'position: fixed; left: 0; top: 0; width: 200px; height: 100px';
+		const inner = document.createElement('span');
+		inner.style.cssText = 'display: block; width: 50px; height: 50px';
+		element.append(inner);
+		const cover = document.createElement('div');
+		cover.style.cssText = 'position: fixed; left: 100px; top: 0; width: 100px; height: 100px';
+		document.body.append(element, cover);
+		const hovers: boolean[] = [];
+		const drops: PickedFile[][] = [];
+		const stop = tauriFilesAdapter().dropTarget(element, {
+			onHover: (dragging) => hovers.push(dragging),
+			onDrop: (files) => drops.push(files)
+		});
+		await expect
+			.poll(async () => {
+				await emit('tauri://drag-over', { position: { x: 20, y: 20 } });
+				return hovers.length;
+			})
+			.toBe(1);
+		await emit('tauri://drag-over', { position: { x: 150, y: 50 } });
+		await emit('tauri://drag-drop', { paths: ['/tmp/a.png'], position: { x: 150, y: 50 } });
+		await emit('tauri://drag-drop', { paths: ['/tmp/b.png'], position: { x: 70, y: 80 } });
+		await expect.poll(() => drops.length).toBe(1);
+		expect(drops[0]?.map((file) => file.name)).toEqual(['b.png']);
+		expect(hovers).toEqual([true, false]);
+		stop();
+		element.remove();
+		cover.remove();
+	});
+
+	it('finds the drop target inside a shadow root', () => {
+		const host = document.createElement('div');
+		const root = host.attachShadow({ mode: 'open' });
+		const zone = document.createElement('div');
+		const child = document.createElement('span');
+		zone.append(child);
+		root.append(zone);
+		expect(isDropHit(zone, child)).toBe(true);
+		expect(isDropHit(host, child)).toBe(true);
+		expect(isDropHit(zone, host)).toBe(false);
+		expect(isDropHit(zone, null)).toBe(false);
+	});
 });
 
 describe('FileUpload', () => {
@@ -304,10 +351,50 @@ describe('FileUpload', () => {
 		const adapter = fakeAdapter([unreadable, webFile(browserFile('kept.txt', 'hello'))]);
 		render(FilesHarness, { show: 'upload', controller, adapter });
 		await page.getByRole('button', { name: 'Drop files here' }).click();
-		await expect.element(page.getByText("gone.png: this file can't be read")).toBeVisible();
+		await expect.element(page.getByText('gone.png: the file could not be read')).toBeVisible();
 		await expect.element(page.getByText('kept.txt')).toBeVisible();
 		expect(controller.files.map((file) => file.name)).toEqual(['kept.txt']);
 		expect(controller.rejected.map((r) => r.reason)).toEqual(['unreadable']);
+	});
+
+	it('lists accepted folders with a folder icon and invites them in the zone title', async () => {
+		const controller = new FileUploadController({ acceptDirectories: true, maxFileSize: 10 });
+		const folder = webFile(browserFile('photos', ''), { isDirectory: true });
+		const adapter = fakeAdapter([
+			folder,
+			{ ...folder, name: 'music', path: '/home/ana/music', file: undefined }
+		]);
+		render(FilesHarness, { show: 'upload', controller, adapter });
+		const zone = page.getByRole('button', { name: 'Drop files or folders here' });
+		await zone.click();
+		await expect.element(page.getByText('photos')).toBeVisible();
+		await expect.element(page.getByText('Folder', { exact: true })).toBeVisible();
+		await expect.element(page.getByText('/home/ana/music')).toBeVisible();
+		expect(controller.rejected).toEqual([]);
+		expect(document.querySelectorAll('li img')).toHaveLength(0);
+		expect(document.querySelectorAll('li svg.lucide-folder')).toHaveLength(2);
+	});
+
+	it('reads no image larger than 20 MiB for its thumbnail', async () => {
+		const reads: string[] = [];
+		const image = (name: string, size: number): PickedFile => ({
+			name,
+			path: `/tmp/${name}`,
+			mimeType: 'image/png',
+			isDirectory: false,
+			size: () => Promise.resolve(size),
+			bytes: () => {
+				reads.push(name);
+				return Promise.resolve(png);
+			}
+		});
+		const controller = new FileUploadController();
+		await controller.add([image('small.png', 70), image('huge.png', 20 * 1024 * 1024 + 1)]);
+		render(FilesHarness, { show: 'upload', controller, adapter: fakeAdapter([]) });
+		await expect.poll(() => document.querySelectorAll('li img[src^="blob:"]').length).toBe(1);
+		await wait(100);
+		expect(reads).toEqual(['small.png']);
+		expect(document.querySelectorAll('li img')).toHaveLength(1);
 	});
 
 	it('drops the preview when showPreviews turns off and rebuilds it when it turns on', async () => {

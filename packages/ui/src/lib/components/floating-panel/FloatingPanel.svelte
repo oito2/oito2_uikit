@@ -317,5 +317,16 @@
 			cursor: nwse-resize;
 			touch-action: none;
 		}
+
+		/* The drag area of the touch density: a touch target centered on the grip's corner. */
+		.grip::after {
+			content: '';
+			position: absolute;
+			right: 50%;
+			bottom: 50%;
+			width: max(100%, var(--oito2-drag-target, 0px));
+			height: max(100%, var(--oito2-drag-target, 0px));
+			transform: translate(50%, 50%);
+		}
 	}
 </style>

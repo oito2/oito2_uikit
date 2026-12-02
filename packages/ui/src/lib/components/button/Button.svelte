@@ -20,12 +20,16 @@
   A button with the five Material 3 emphasis levels: `filled` (the default, for the main
   action), `tonal`, `outlined`, `text` and `elevated`. It is 34 pixels high with a pointer
   and 40 with touch, with an optional leading `icon` and `trailing` content. With `href` it
-  renders a link that looks like a button.
+  renders a link that looks like a button. While `busy`, a spinner takes the place of the
+  icon, or of the label without one, at the same width; the button keeps its look and focus,
+  ignores clicks and key activation, reports `aria-busy` and is described as "Loading".
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
+	import { useLocale } from '../../l10n/locale.js';
 	import type { IconComponent } from '../icon.js';
+	import CircularProgress from '../progress/CircularProgress.svelte';
 
 	/** The emphasis of a button. */
 	type Variant = 'filled' | 'tonal' | 'outlined' | 'text' | 'elevated';
@@ -43,6 +47,8 @@
 		target?: HTMLAnchorAttributes['target'];
 		/** The relationship of a link. With `target="_blank"` it defaults to `noopener`. */
 		rel?: HTMLAnchorAttributes['rel'];
+		/** Whether the action of the button is running, shown by a spinner while clicks are ignored. */
+		busy?: boolean;
 		/** The button or link element. */
 		ref?: HTMLElement | null;
 		/** The label. */
@@ -56,19 +62,51 @@
 		href,
 		target,
 		rel = target === '_blank' ? 'noopener' : undefined,
+		busy = false,
 		ref = $bindable(null),
 		disabled = false,
 		type = 'button',
 		class: className,
 		children,
+		onclickcapture,
+		'aria-describedby': describedBy,
 		...rest
 	}: Props = $props();
+
+	const locale = useLocale();
+	const id = $props.id();
+	let busyDescribedBy = $derived(
+		busy ? [describedBy, `${id}-busy`].filter(Boolean).join(' ') : describedBy
+	);
+
+	/** Cancels a click, and so key activation, while busy; otherwise runs `onclickcapture`. */
+	function guard(event: MouseEvent) {
+		if (busy) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			return;
+		}
+		onclickcapture?.(event as Parameters<NonNullable<typeof onclickcapture>>[0]);
+	}
 </script>
 
+{#snippet spinner()}
+	<CircularProgress class="oito2-button-spinner" size={16} strokeWidth={2} aria-hidden="true" />
+{/snippet}
+
 {#snippet content()}
-	{#if Icon}<Icon size={20} aria-hidden="true" class="oito2-button-icon" />{/if}
+	{#if Icon && busy}
+		<span class="oito2-button-busy-icon">
+			<Icon size={20} aria-hidden="true" class="oito2-button-icon" />
+			{@render spinner()}
+		</span>
+	{:else if Icon}
+		<Icon size={20} aria-hidden="true" class="oito2-button-icon" />
+	{/if}
 	{#if children}<span class="oito2-button-label">{@render children()}</span>{/if}
+	{#if busy && !Icon}{@render spinner()}{/if}
 	{@render trailing?.()}
+	{#if busy}<span id="{id}-busy" hidden>{locale.strings.loading}</span>{/if}
 {/snippet}
 
 {#if href !== undefined && !disabled}
@@ -77,9 +115,14 @@
 		{href}
 		{target}
 		{rel}
+		aria-busy={busy || undefined}
+		aria-describedby={busyDescribedBy}
 		class={['oito2-button', className]}
+		data-oito2-touch-target=""
 		data-variant={variant}
+		data-busy={busy ? (Icon ? 'icon' : 'label') : undefined}
 		{...rest as HTMLAnchorAttributes}
+		onclickcapture={guard}
 	>
 		{@render content()}
 	</a>
@@ -89,9 +132,14 @@
 		{type}
 		{disabled}
 		class={['oito2-button', className]}
+		data-oito2-touch-target=""
+		aria-busy={busy || undefined}
+		aria-describedby={busyDescribedBy}
 		data-variant={variant}
 		data-disabled={disabled ? '' : undefined}
+		data-busy={busy ? (Icon ? 'icon' : 'label') : undefined}
 		{...rest}
+		onclickcapture={guard}
 	>
 		{@render content()}
 	</button>
@@ -199,6 +247,37 @@
 
 		[data-variant='outlined']:disabled {
 			border-color: color-mix(in srgb, var(--oito2-color-on-surface) 12%, transparent);
+		}
+
+		.oito2-button[data-busy] {
+			cursor: progress;
+		}
+
+		/* While busy, the icon, or the label without one, stays laid out but hidden, so the
+		   button keeps its width, and the spinner shows centered in its place. */
+		.oito2-button-busy-icon {
+			position: relative;
+			display: inline-flex;
+			flex: none;
+		}
+
+		.oito2-button-busy-icon :global(.oito2-button-icon) {
+			opacity: 0;
+		}
+
+		[data-busy='label'] .oito2-button-label {
+			opacity: 0;
+		}
+
+		.oito2-button :global(.oito2-button-spinner) {
+			position: absolute;
+			inset: 0;
+			margin: auto;
+		}
+
+		/* The spinner turns in the text color of the button. */
+		.oito2-button :global(.oito2-button-spinner .arc) {
+			stroke: currentColor;
 		}
 	}
 </style>

@@ -24,6 +24,11 @@
   follows the changes the plugin reports (Linux) and reads them again whenever the window
   regains focus (after the user changed them in the system settings). In a browser it
   keeps the defaults.
+
+  A `ThemeProvider` inside turns animations off when the settings ask for reduced motion.
+  With `applyTextScale`, it also scales its text by the desktop text scale on the desktops
+  whose text scale the webview doesn't follow (KDE Plasma, Xfce, Cinnamon, MATE, COSMIC and
+  LXQt); the factor replaces the scale instead of multiplying it.
 -->
 <script lang="ts">
 	import { Platform, SystemScope, fallbackSystemSettings, type SystemSettings } from '@oito2/ui';
@@ -42,6 +47,11 @@
 		platform?: Platform;
 		/** Called with the settings after each change. */
 		onSettingsChange?: (settings: SystemSettings) => void;
+		/**
+		 * Whether a `ThemeProvider` inside scales its text by the desktop text scale where the
+		 * webview doesn't follow it. Defaults to false.
+		 */
+		applyTextScale?: boolean;
 		/** The content that reads the settings. */
 		children: Snippet;
 	}
@@ -51,6 +61,7 @@
 		source = isTauri() ? tauriSettingsSource : null,
 		platform = Platform.current(),
 		onSettingsChange,
+		applyTextScale = false,
 		children
 	}: Props = $props();
 
@@ -123,4 +134,4 @@
 	});
 </script>
 
-<SystemScope {settings}>{@render children()}</SystemScope>
+<SystemScope {settings} {applyTextScale}>{@render children()}</SystemScope>

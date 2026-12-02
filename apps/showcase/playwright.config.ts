@@ -19,7 +19,8 @@ const ci = !!process.env.CI;
 
 /**
  * End-to-end tests of the built showcase: every catalogue page and the shell, in Chromium
- * (for WebView2) and WebKit (for WebKitGTK and WKWebView). Run `pnpm build` first; the
+ * (for WebView2) and WebKit (for WebKitGTK and WKWebView), and the touch targets on a touch
+ * screen. Run `pnpm build` first; the
  * tests serve the build with `vite preview`.
  */
 export default defineConfig({
@@ -45,11 +46,19 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
+			testIgnore: 'touch-targets.spec.ts',
 			use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 860 } }
 		},
 		{
 			name: 'webkit',
+			testIgnore: 'touch-targets.spec.ts',
 			use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 860 } }
+		},
+		{
+			// A touch screen: the coarse pointer turns on the touch density.
+			name: 'touch',
+			testMatch: 'touch-targets.spec.ts',
+			use: { ...devices['Pixel 7'], viewport: { width: 1024, height: 860 } }
 		}
 	]
 });

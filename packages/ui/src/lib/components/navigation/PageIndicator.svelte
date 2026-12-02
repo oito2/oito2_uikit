@@ -239,5 +239,11 @@
 				transition: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .box,
+		:global([data-oito2-reduce-motion]) .dot {
+			transition: none;
+		}
 	}
 </style>

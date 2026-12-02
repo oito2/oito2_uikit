@@ -22,6 +22,10 @@
   `new-password` for a field that sets a new password. Inside a `Field.Root` it takes the
   field's label, description and error. Bind `value`, or set `defaultValue` and listen
   to `onValueChange`; likewise `visible`, `defaultVisible` and `onVisibleChange`.
+  With `showStrength`, a meter below the field rates the password while it isn't empty:
+  four segments tinted from the danger to the success tone, the level name and the first
+  suggestion that would make it stronger. Assistive technologies hear the level when it
+  changes, not on every key.
 -->
 <script lang="ts">
 	import Eye from '@lucide/svelte/icons/eye';
@@ -33,6 +37,12 @@
 	import IconButton from '../button/IconButton.svelte';
 	import TextField from '../field/TextField.svelte';
 	import type { IconComponent } from '../icon.js';
+	import {
+		estimatePasswordStrength,
+		type PasswordHint,
+		type PasswordStrength,
+		type PasswordStrengthOptions
+	} from './password-strength.js';
 
 	interface Props extends Omit<
 		HTMLInputAttributes,
@@ -52,6 +62,18 @@
 		onVisibleChange?: (visible: boolean) => void;
 		/** Whether a warning shows below the focused field while Caps Lock is on. Defaults to true. */
 		capsLockWarning?: boolean;
+		/** Whether a strength meter shows below the field while it isn't empty. Defaults to false. */
+		showStrength?: boolean;
+		/**
+		 * Rates the password for the strength meter, given `strengthUserInputs` as
+		 * `userInputs`. Defaults to `estimatePasswordStrength`.
+		 */
+		strengthEstimator?: (
+			password: string,
+			options: PasswordStrengthOptions
+		) => PasswordStrength;
+		/** Words the estimator treats as easy to guess, such as the user's name and email. */
+		strengthUserInputs?: readonly string[];
 		/** Whether the value is invalid. */
 		invalid?: boolean;
 		/** The input element. */
@@ -66,6 +88,9 @@
 		defaultVisible = false,
 		onVisibleChange,
 		capsLockWarning = true,
+		showStrength = false,
+		strengthEstimator = estimatePasswordStrength,
+		strengthUserInputs = [],
 		autocomplete = 'current-password',
 		disabled,
 		ref = $bindable(null),
@@ -99,6 +124,47 @@
 	let capsLock = $state(false);
 	let warning = $derived(capsLockWarning && capsLock);
 
+	let strength = $derived(
+		showStrength && text.current.length > 0
+			? strengthEstimator(text.current, { userInputs: strengthUserInputs })
+			: null
+	);
+	let levelName = $derived.by(() => {
+		if (!strength) return '';
+		const strings = locale.strings;
+		return [
+			strings.passwordVeryWeak,
+			strings.passwordWeak,
+			strings.passwordFair,
+			strings.passwordGood,
+			strings.passwordStrong
+		][strength.level];
+	});
+	let hint = $derived(strength?.hints[0] ? hintText(strength.hints[0]) : null);
+
+	/** Returns the localized suggestion of `hint`. */
+	function hintText(hint: PasswordHint): string {
+		const strings = locale.strings;
+		switch (hint) {
+			case 'avoidCommon':
+				return strings.passwordAvoidCommon;
+			case 'avoidPersonalInfo':
+				return strings.passwordAvoidPersonalInfo;
+			case 'avoidWords':
+				return strings.passwordAvoidWords;
+			case 'avoidDates':
+				return strings.passwordAvoidDates;
+			case 'avoidSequences':
+				return strings.passwordAvoidSequences;
+			case 'avoidRepeats':
+				return strings.passwordAvoidRepeats;
+			case 'addLength':
+				return strings.passwordAddLength;
+			case 'mixCharacters':
+				return strings.passwordMixCharacters;
+		}
+	}
+
 	/** Reads Caps Lock from a key event. */
 	function check(event: KeyboardEvent) {
 		capsLock = event.getModifierState?.('CapsLock') ?? false;
@@ -119,6 +185,7 @@
 	<TextField
 		bind:ref
 		bind:value={() => text.current, (next) => (text.current = String(next ?? ''))}
+		trimForRequired={false}
 		type={shown.current ? 'text' : 'password'}
 		{autocomplete}
 		autocapitalize="off"
@@ -147,6 +214,39 @@
 			<TriangleAlert size={14} aria-hidden="true" />{locale.strings.capsLockOn}
 		{/if}
 	</span>
+	{#if showStrength}
+		<div class="strength">
+			{#if strength}
+				<div
+					class="meter"
+					role="meter"
+					aria-label={locale.strings.passwordStrength}
+					aria-valuemin={0}
+					aria-valuemax={4}
+					aria-valuenow={strength.level}
+					aria-valuetext={levelName}
+					data-level={strength.level}
+				>
+					{#each [1, 2, 3, 4] as segment (segment)}
+						<span
+							class="segment"
+							data-filled={segment <= Math.max(1, strength.level) ? '' : undefined}
+						></span>
+					{/each}
+				</div>
+			{/if}
+			<div class="strength-texts">
+				<!-- Only the level is a live region, so it speaks when the level changes, not on every key. -->
+				<span class="level" role="status" data-level={strength?.level}>
+					{#if strength}
+						<span class="visually-hidden">{locale.strings.passwordStrength}:</span>
+						<span>{levelName}</span>
+					{/if}
+				</span>
+				{#if hint}<span class="hint">{hint}</span>{/if}
+			</div>
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -169,6 +269,91 @@
 
 		.caps:empty {
 			display: none;
+		}
+
+		.strength {
+			display: flex;
+			flex-direction: column;
+			gap: var(--oito2-space-xs);
+		}
+
+		.meter {
+			--oito2-password-tone: var(--oito2-color-error-text);
+			display: flex;
+			margin-block-start: var(--oito2-space-xs);
+			gap: var(--oito2-space-xs);
+		}
+
+		.meter[data-level='2'] {
+			--oito2-password-tone: var(--oito2-color-warning);
+		}
+
+		.meter[data-level='3'],
+		.meter[data-level='4'] {
+			--oito2-password-tone: var(--oito2-color-success);
+		}
+
+		.segment {
+			flex: 1;
+			height: 4px;
+			border-radius: 2px;
+			background: var(--oito2-color-surface-container-highest);
+			transition: background-color 150ms;
+		}
+
+		.segment[data-filled] {
+			background: var(--oito2-password-tone);
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.segment {
+				transition: none;
+			}
+		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .segment {
+			transition: none;
+		}
+
+		.strength-texts {
+			display: flex;
+			align-items: flex-start;
+			gap: var(--oito2-space-sm);
+		}
+
+		.level {
+			flex: none;
+			color: var(--oito2-color-info-box-text-danger);
+			font: var(--oito2-type-label-medium);
+			font-weight: 600;
+			letter-spacing: var(--oito2-type-label-medium-tracking);
+		}
+
+		.level[data-level='2'] {
+			color: var(--oito2-color-info-box-text-warning);
+		}
+
+		.level[data-level='3'],
+		.level[data-level='4'] {
+			color: var(--oito2-color-info-box-text-success);
+		}
+
+		.hint {
+			flex: 1;
+			min-width: 0;
+			color: var(--oito2-color-on-surface-variant);
+			font: var(--oito2-type-body-small);
+			letter-spacing: var(--oito2-type-body-small-tracking);
+		}
+
+		.visually-hidden {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 	}
 </style>

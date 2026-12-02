@@ -73,6 +73,7 @@
 		aria-label={label ?? windowControlLabel(type, locale.strings, labels)}
 		{disabled}
 		class={['oito2-window-control', className]}
+		data-oito2-touch-target=""
 		data-control-style={controlStyle}
 		data-type={type}
 		data-inactive={active ? undefined : ''}

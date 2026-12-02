@@ -76,7 +76,9 @@ interface WindowController {
 
 `canShowMenu` is true on Linux and Windows. By default the controller mirrors the state on the root element as `data-oito2-window-maximized`-style attributes and `data-oito2-decorations`, so app CSS can react to it.
 
-The window actions use Tauri core permissions (`core:window:allow-minimize`, `allow-toggle-maximize`, `allow-close`, `allow-start-dragging`, `allow-start-resize-dragging`); the `initWindow` options need their own (`allow-set-title`, `allow-set-size`, `allow-set-min-size`, `allow-center`, `allow-show`, `allow-set-focus`).
+`NativeWindowController` is also a `WindowCloseGuard` (`isWindowCloseGuard`): `addCloseHandler(handler)` adds a handler asked before the window closes, such as the one of an `UnsavedChangesGuard` with unsaved changes. While handlers are added, a close request from the title bar, the keyboard or the window manager waits for them, the last added first, and the window closes only when every one resolves to true; a handler that throws keeps the window open. `destroy()` closes the window without asking.
+
+The window actions use Tauri core permissions (`core:window:allow-minimize`, `allow-toggle-maximize`, `allow-close`, `allow-destroy` for a guarded close, `allow-start-dragging`, `allow-start-resize-dragging`); the `initWindow` options need their own (`allow-set-title`, `allow-set-size`, `allow-set-min-size`, `allow-center`, `allow-show`, `allow-set-focus`).
 
 ## `tauri-plugin-oito2-window`
 

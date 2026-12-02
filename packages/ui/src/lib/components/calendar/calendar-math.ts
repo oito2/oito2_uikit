@@ -52,18 +52,45 @@ export function sameDay(a: Date | null | undefined, b: Date | null | undefined):
 
 /**
  * Returns the first day of the week of `locale`, from 0 (Sunday) to 6 (Saturday): Sunday
- * for English and Portuguese, as Flutter's Material calendar has it, else the engine's
- * week info for the locale when it has one, else Monday.
+ * for English and Portuguese without a region (and for the United States and Brazil), else
+ * the engine's week info for the locale when it has one (Monday for `en-GB`), else Sunday
+ * for English and Portuguese and Monday for the other languages.
  */
 export function firstDayOfWeek(locale: string): number {
 	const intl = new Intl.Locale(locale.replace('_', '-'));
-	if (intl.language === 'en' || intl.language === 'pt') return 0;
+	const sundayFirst = intl.language === 'en' || intl.language === 'pt';
+	if (sundayFirst && (!intl.region || intl.region === 'US' || intl.region === 'BR')) return 0;
 	type WithWeekInfo = Intl.Locale & {
 		getWeekInfo?: () => { firstDay: number };
 		weekInfo?: { firstDay: number };
 	};
 	const info = (intl as WithWeekInfo).getWeekInfo?.() ?? (intl as WithWeekInfo).weekInfo;
-	return info ? info.firstDay % 7 : 1;
+	if (info) return info.firstDay % 7;
+	return sundayFirst ? 0 : 1;
+}
+
+/**
+ * Returns the names of the seven weekdays of `locale` in `width` (`narrow`, such as `S`, or
+ * `long`, such as `Sunday`), starting on `weekStart` (0 is Sunday).
+ */
+export function weekdayNames(
+	locale: string,
+	weekStart: number,
+	width: 'narrow' | 'long' = 'narrow'
+): string[] {
+	const format = new Intl.DateTimeFormat(locale.replace('_', '-'), { weekday: width });
+	// 2023-01-01 was a Sunday.
+	return Array.from({ length: 7 }, (_, i) =>
+		format.format(new Date(2023, 0, 1 + ((weekStart + i) % 7)))
+	);
+}
+
+/** Formats the month of `date` with its year, as a calendar titles it: `January 2026`. */
+export function formatMonthYear(date: Date, locale: string): string {
+	return new Intl.DateTimeFormat(locale.replace('_', '-'), {
+		month: 'long',
+		year: 'numeric'
+	}).format(date);
 }
 
 /**

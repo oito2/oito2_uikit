@@ -41,9 +41,11 @@
 		addDays,
 		addMonths,
 		firstDayOfWeek,
+		formatMonthYear,
 		isoWeekNumber,
 		monthWeeks,
 		sameDay,
+		weekdayNames,
 		type DateRange
 	} from './calendar-math.js';
 
@@ -156,17 +158,11 @@
 	);
 	let weeks = $derived(monthWeeks(month, weekStart));
 	let weekdays = $derived.by(() => {
-		const narrow = new Intl.DateTimeFormat(intl, { weekday: 'narrow' });
-		const long = new Intl.DateTimeFormat(intl, { weekday: 'long' });
-		// 2023-01-01 was a Sunday.
-		return Array.from({ length: 7 }, (_, i) => {
-			const day = new Date(2023, 0, 1 + ((weekStart + i) % 7));
-			return { narrow: narrow.format(day), long: long.format(day) };
-		});
+		const narrow = weekdayNames(intl, weekStart, 'narrow');
+		const long = weekdayNames(intl, weekStart, 'long');
+		return narrow.map((name, i) => ({ narrow: name, long: long[i] ?? name }));
 	});
-	let title = $derived(
-		new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric' }).format(month)
-	);
+	let title = $derived(formatMonthYear(month, intl));
 	let fullDate = $derived(new Intl.DateTimeFormat(intl, { dateStyle: 'full' }));
 
 	/** Moves the focused day to `day`, kept within the limits, and focuses it. */

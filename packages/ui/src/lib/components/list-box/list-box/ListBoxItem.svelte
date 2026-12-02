@@ -23,6 +23,8 @@
 -->
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
+	import GripVertical from '@lucide/svelte/icons/grip-vertical';
+	import { reorderValueAttribute } from '../../../internal/list-reorder.svelte.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { useListBox } from '../list-box-state.svelte.js';
@@ -57,10 +59,23 @@
 	data-selected={selected ? '' : undefined}
 	data-active={list.focused && list.active === value ? '' : undefined}
 	data-disabled={disabled ? '' : undefined}
+	data-drop={list.reorder?.dropSide(value)}
+	data-dragging={list.reorder?.dragging === value ? '' : undefined}
+	{...{ [reorderValueAttribute]: list.reorder?.enabled ? value : undefined }}
+	{@attach list.dragHandle ? undefined : list.reorder?.rowDrag(value)}
 	onclick={(event) => list.click(value, event)}
 	ondblclick={() => list.activateItem(value)}
 	{...rest}
 >
+	{#if list.reorder?.enabled && list.dragHandle}
+		<span
+			class="oito2-list-box-item-grip"
+			data-oito2-touch-target=""
+			aria-hidden="true"
+			data-disabled={disabled ? '' : undefined}
+			{@attach list.reorder.rowDrag(value, true)}><GripVertical /></span
+		>
+	{/if}
 	<span class="oito2-list-box-item-content">
 		{#if children}{@render children()}{:else}{text}{/if}
 	</span>
@@ -77,7 +92,8 @@
 			align-items: center;
 			gap: var(--oito2-space-sm);
 			box-sizing: border-box;
-			min-height: 32px;
+			/* At least a touch target tall in the touch density. */
+			min-height: max(32px, var(--oito2-target-min));
 			padding: var(--oito2-space-xs) var(--oito2-space-sm);
 			border-radius: var(--oito2-radius-small);
 			cursor: pointer;
@@ -102,6 +118,51 @@
 		:global(.oito2-list-box[data-keyboard]) .oito2-list-box-item[data-active] {
 			outline: 2px solid var(--oito2-color-primary-text);
 			outline-offset: -2px;
+		}
+
+		.oito2-list-box-item {
+			position: relative;
+		}
+
+		.oito2-list-box-item[data-dragging] {
+			opacity: 0.6;
+		}
+
+		/* The drop line, on the edge of the row where the dragged item would go. */
+		.oito2-list-box-item[data-drop]::after {
+			content: '';
+			position: absolute;
+			inset-inline: 0;
+			height: 2px;
+			border-radius: 1px;
+			background: var(--oito2-color-primary-text);
+			pointer-events: none;
+		}
+
+		.oito2-list-box-item[data-drop='before']::after {
+			top: -2px;
+		}
+
+		.oito2-list-box-item[data-drop='after']::after {
+			bottom: -2px;
+		}
+
+		.oito2-list-box-item-grip {
+			display: inline-flex;
+			flex: none;
+			color: var(--oito2-color-on-surface-variant);
+			cursor: grab;
+			touch-action: none;
+		}
+
+		.oito2-list-box-item-grip[data-disabled] {
+			cursor: default;
+			opacity: 0.38;
+		}
+
+		.oito2-list-box-item-grip :global(svg) {
+			width: 16px;
+			height: 16px;
 		}
 
 		.oito2-list-box-item-content {

@@ -19,7 +19,9 @@
   @component
   Internal: a focusable divider that resizes the panes beside it by dragging, the arrow
   keys and assistive technologies. It is 8 pixels thick across `axis` and fills the
-  other direction; its line is highlighted while hovered or focused and thicker while
+  other direction; in the touch density a drag can start anywhere in a 48-pixel band
+  centered on it, while a tap outside the middle 8 pixels goes to the element under it and
+  a double click counts only in the middle; its line is highlighted while hovered or focused and thicker while
   focused. Movements are reported in screen coordinates: positive toward the right for a
   horizontal axis and toward the bottom for a vertical one, whatever the text direction.
 -->
@@ -31,6 +33,8 @@
 		axis: 'horizontal' | 'vertical';
 		/** Called with each movement along `axis`, from a drag or an arrow key. */
 		onMove: (delta: number) => void;
+		/** Called when a drag ends and after each arrow key movement. */
+		onMoveEnd?: () => void;
 		/** The movement of one arrow key press, in pixels. */
 		keyboardStep: number;
 		/** The accessible name. */
@@ -52,6 +56,7 @@
 	let {
 		axis,
 		onMove,
+		onMoveEnd,
 		keyboardStep,
 		label,
 		value,
@@ -67,6 +72,15 @@
 	let horizontal = $derived(axis === 'horizontal');
 	let dragging = $state(false);
 	let last = 0;
+	/** Where the pointer went down, and whether it moved since, to tell a tap from a drag. */
+	let pressed = { x: 0, y: 0 };
+	let moved = false;
+
+	/** Whether the point is inside the handle's own band, not only its touch area. */
+	function inBand(element: HTMLElement, x: number, y: number): boolean {
+		const box = element.getBoundingClientRect();
+		return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+	}
 
 	function onpointerdown(event: PointerEvent & { currentTarget: HTMLDivElement }) {
 		if (event.button !== 0) return;
@@ -74,6 +88,8 @@
 		event.currentTarget.focus();
 		event.currentTarget.setPointerCapture(event.pointerId);
 		dragging = true;
+		moved = false;
+		pressed = { x: event.clientX, y: event.clientY };
 		last = horizontal ? event.clientX : event.clientY;
 	}
 
@@ -82,6 +98,7 @@
 		const position = horizontal ? event.clientX : event.clientY;
 		const delta = position - last;
 		last = position;
+		if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 4) moved = true;
 		if (delta !== 0) onMove(delta);
 	}
 
@@ -90,6 +107,16 @@
 		dragging = false;
 		if (event.currentTarget.hasPointerCapture(event.pointerId))
 			event.currentTarget.releasePointerCapture(event.pointerId);
+		const element = event.currentTarget;
+		// A tap on the touch area beside the band goes to the element under it.
+		if (!moved && !inBand(element, event.clientX, event.clientY)) {
+			element.style.pointerEvents = 'none';
+			const below = element.ownerDocument.elementFromPoint(event.clientX, event.clientY);
+			element.style.pointerEvents = '';
+			if (below instanceof HTMLElement) below.click();
+			return;
+		}
+		onMoveEnd?.();
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -99,9 +126,10 @@
 		}
 		const forward = horizontal ? 'ArrowRight' : 'ArrowDown';
 		const backward = horizontal ? 'ArrowLeft' : 'ArrowUp';
-		if (event.key === forward) onMove(keyboardStep);
-		else if (event.key === backward) onMove(-keyboardStep);
-		else if (onToggle && (event.key === 'Enter' || event.key === ' ')) onToggle();
+		if (event.key === forward || event.key === backward) {
+			onMove(event.key === forward ? keyboardStep : -keyboardStep);
+			onMoveEnd?.();
+		} else if (onToggle && (event.key === 'Enter' || event.key === ' ')) onToggle();
 		else return;
 		event.preventDefault();
 	}
@@ -125,7 +153,9 @@
 	{onpointermove}
 	{onpointerup}
 	onpointercancel={onpointerup}
-	ondblclick={onToggle}
+	ondblclick={(event) => {
+		if (inBand(event.currentTarget, event.clientX, event.clientY)) onToggle?.();
+	}}
 	{onkeydown}
 	{...rest}
 ></div>
@@ -154,6 +184,28 @@
 			left: 0;
 			height: var(--oito2-space-sm);
 			cursor: row-resize;
+		}
+
+		/* The drag area of the touch density: a touch target wide band centered on the line. */
+		.oito2-resize-handle::after {
+			content: '';
+			position: absolute;
+		}
+
+		[data-axis='horizontal']::after {
+			top: 0;
+			bottom: 0;
+			left: 50%;
+			width: max(100%, var(--oito2-drag-target, 0px));
+			transform: translateX(-50%);
+		}
+
+		[data-axis='vertical']::after {
+			left: 0;
+			right: 0;
+			top: 50%;
+			height: max(100%, var(--oito2-drag-target, 0px));
+			transform: translateY(-50%);
 		}
 
 		.oito2-resize-handle::before {

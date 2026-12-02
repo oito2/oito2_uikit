@@ -111,18 +111,23 @@ No `fs:scope` entry is needed: the paths the user chooses in a dialog, and the p
 <Button variant="tonal" disabled={images.files.length === 0} onclick={send}>Send</Button>
 ```
 
-| Controller option | Effect                                                                           |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `accept`          | `FileTypeGroup[]` (`label`, `extensions`, `mimeTypes`); empty accepts everything |
+| Controller option   | Effect                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `accept`            | `FileTypeGroup[]` (`label`, `extensions`, `mimeTypes`); empty accepts everything                           |
+| `maxFiles`          | Largest number of files; `FileUpload` disables its zone once it is reached                                 |
+| `maxFileSize`       | Largest size in bytes                                                                                      |
+| `acceptDirectories` | Accept dropped folders as items (default `false`): no type or size check, but they count toward `maxFiles` |
+| `files`             | Initial files                                                                                              |
 
 In Tauri a file has no MIME type of its own: `fileMatchesTypes` and the previews derive it from the extension through a built-in table of common types, and the native file chooser only filters by extension. A group accepted only by `mimeTypes` therefore matches fewer files in Tauri than in a browser (which reports the system's MIME type). List the extensions you expect in `extensions` as well, as the example does; `dialogFilters` maps `image/*`-style patterns to the extensions of the table.
-| `maxFiles` | Largest number of files; `FileUpload` disables its zone once it is reached |
-| `maxFileSize` | Largest size in bytes |
-| `files` | Initial files |
 
 The controller is reactive: read `files`, `rejected` (each with a `reason`: `type`, `size`, `count`, `directory` or `unreadable`, the last one for a file whose size could not be read, such as a path that no longer exists) and `canAddMore`; call `add`, `remove`, `clear` and `clearRejected`. Every `PickedFile` has `name`, `path` (Tauri only, else `null`), `mimeType`, `isDirectory`, `file` (the browser `File`, web only), `size()` and `bytes()`.
 
 `FileUpload` props: `controller`, `hint` (string or snippet, replaces the default line of accepted types and size limit), `showPreviews` (default `true`), `enabled`, `adapter`, `zoneMinHeight` (default 160). The messages come from the active locale (see [Localization](./localization.md)).
+
+Image previews are read only for files up to 20 MiB (`maxPreviewFileSize`); larger images, and images whose size can't be read, show the file icon without being read. With `acceptDirectories`, the zone title becomes "Drop files or folders here" and each accepted folder is listed with a folder icon and its path — or "Folder" on the web, where the path isn't known. The file chooser still picks files only.
+
+In a browser, a dropped file is read only when asked: its name, type and size come from the `File` metadata, so the controller refuses files by type, size and count before loading any content.
 
 ## A bare drop zone
 
@@ -144,7 +149,7 @@ The controller is reactive: read `files`, `rejected` (each with a `reason`: `typ
 </ul>
 ```
 
-Props: `onFiles`, `accept` (filters the chooser), `multiple` (default `true`; drops always pass every dropped file), `enabled`, `hint`, `adapter`, `minHeight` (default 160) and a bindable `ref`.
+Props: `onFiles`, `accept` (filters the chooser), `multiple` (default `true`; drops always pass every dropped file), `enabled`, `hint`, `adapter`, `minHeight` (default 160), `acceptDirectories` (default `false`; only changes the title to "Drop files or folders here") and a bindable `ref`.
 
 ## Saving files
 
@@ -190,22 +195,22 @@ if (Downloads.isSupported()) {
 
 Every component takes an optional `adapter` prop. Without it, `defaultFilesAdapter()` picks one once, with `isTauri()`:
 
-| Behavior       | `tauriFilesAdapter()`                                                 | `webFilesAdapter()`                                           |
-| -------------- | --------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Choosing files | `open()` of the dialog plugin, filtered with `dialogFilters(accept)`  | A hidden `<input type="file">` with `acceptAttribute(accept)` |
-| Saving         | `save()` of the dialog plugin, then `writeFile()` of the fs plugin    | A blob URL and a temporary `<a download>` link                |
-| Dropping       | The webview's `onDragDropEvent`, matched against the zone's rectangle | HTML drag and drop events on the zone                         |
-| File contents  | `stat()` and `readFile()` of the fs plugin, on demand (`pathFile`)    | The `File` object (`webFile`)                                 |
+| Behavior       | `tauriFilesAdapter()`                                                | `webFilesAdapter()`                                           |
+| -------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Choosing files | `open()` of the dialog plugin, filtered with `dialogFilters(accept)` | A hidden `<input type="file">` with `acceptAttribute(accept)` |
+| Saving         | `save()` of the dialog plugin, then `writeFile()` of the fs plugin   | A blob URL and a temporary `<a download>` link                |
+| Dropping       | The webview's `onDragDropEvent`, hit-tested with `elementFromPoint`  | HTML drag and drop events on the zone                         |
+| File contents  | `stat()` and `readFile()` of the fs plugin, on demand (`pathFile`)   | The `File` object (`webFile`)                                 |
 
 A custom adapter implements the `FilesAdapter` interface (`canDropFiles`, `canSaveFiles`, `openFiles`, `saveFile`, `dropTarget`), for tests or another platform.
 
 ## Drag and drop and the fs scope
 
-In Tauri, files dropped on the window arrive as **paths**, not file objects. The Tauri adapter listens to the webview's drag-and-drop events, highlights the zone while the pointer is over it, and on a drop keeps only the paths dropped inside the zone's rectangle. It then calls `stat()` on each path to mark folders, and skips paths it cannot stat.
+In Tauri, files dropped on the window arrive as **paths**, not file objects. The Tauri adapter listens to the webview's drag-and-drop events, highlights the zone while the pointer is over it, and on a drop keeps the paths only when the topmost element under the pointer is the zone or inside it — a zone covered by a dialog or another element gets nothing. It then calls `stat()` on each path to mark folders, and skips paths it cannot stat.
 
 Reading those paths works without a configured scope because the fs plugin adds every dropped path to its runtime scope (files, and folders recursively). That is the fs plugin's `scopeDroppedPaths` option, which defaults to `true`; it applies to every webview that has an fs permission. If you set `plugins.fs.scopeDroppedPaths` to `false` in `tauri.conf.json`, dropped files can no longer be read and you must grant an `fs:scope` yourself. Paths chosen in the dialog plugin's file chooser and "Save as" dialog are likewise added to the scope by the dialog plugin.
 
-The scope grows before the components see the drop: a folder dropped on the window enters the read and write scope of the webview with its whole tree, for the rest of the session, even though `FileUploadController` refuses folders and even when the drop lands outside the zone. Nothing in the components can narrow that. An app that never accepts folders, or that renders untrusted content, should set `plugins.fs.scopeDroppedPaths` to `false` and grant the directories it needs through an explicit `fs:scope`.
+The scope grows before the components see the drop: a folder dropped on the window enters the read and write scope of the webview with its whole tree, for the rest of the session, even when `FileUploadController` refuses folders (its default) and even when the drop lands outside the zone. A controller with `acceptDirectories` relies on this to read inside the folder. Nothing in the components can narrow that. An app that never accepts folders, or that renders untrusted content, should set `plugins.fs.scopeDroppedPaths` to `false` and grant the directories it needs through an explicit `fs:scope`.
 
 ## Helpers
 
@@ -217,6 +222,7 @@ The scope grows before the components see the drop: a folder dropped on the wind
 | `extensionsForMimeType(pattern)`                          | The known extensions of a MIME type or `type/*` pattern                    |
 | `mimeTypeOf(name)`, `extensionOf(name)`, `baseName(path)` | Name and path helpers                                                      |
 | `isPreviewableImage(file)`                                | Whether `FileUpload` shows a preview (images except SVG)                   |
+| `maxPreviewFileSize`                                      | The largest image `FileUpload` reads for its preview: 20 MiB               |
 | `webFile(file)`, `pathFile(path)`                         | Wrap a browser `File` or a Tauri path as a `PickedFile`                    |
 
 ## See also

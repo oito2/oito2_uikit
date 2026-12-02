@@ -59,6 +59,8 @@ Wrap the app content in `SystemSettingsScope`, outside the `ThemeProvider`, so t
 </SystemSettingsScope>
 ```
 
+Inside it, a `ThemeProvider` turns animations off when the system asks for reduced motion. With `applyTextScale`, it also scales the text by the desktop text scale on KDE Plasma, Xfce, Cinnamon, MATE, COSMIC and LXQt, whose text scale the webview doesn't follow (off by default).
+
 The scope reads the settings once mounted, follows the changes the plugin reports and reads them again whenever the window regains focus. Its props are all optional: `initialSettings`, `source`, `platform` and an `onSettingsChange` callback. When a read or the subscription fails (for example without the plugin or its permission), the scope keeps the current settings and logs one `console.warn` with the cause per instance.
 
 Components read the result with `useSystemSettings()` from `@oito2/ui`:

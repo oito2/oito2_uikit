@@ -98,5 +98,10 @@
 				animation: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) [data-state='indeterminate'] .bar {
+			animation: none;
+		}
 	}
 </style>

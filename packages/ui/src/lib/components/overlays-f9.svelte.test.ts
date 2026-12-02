@@ -144,7 +144,7 @@ describe('Calendar and DatePicker', () => {
 			.toHaveFocus();
 		await userEvent.keyboard('{ArrowRight}{Enter}');
 		expect(props.date).toEqual(new Date(2026, 10, 5));
-		await expect.element(page.getByRole('textbox', { name: 'Due' })).toHaveValue('11/5/2026');
+		await expect.element(page.getByRole('textbox', { name: 'Due' })).toHaveValue('11/05/2026');
 		await expect.element(page.getByRole('grid')).not.toBeInTheDocument();
 	});
 });

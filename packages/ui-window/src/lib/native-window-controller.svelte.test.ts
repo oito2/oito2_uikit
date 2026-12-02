@@ -171,4 +171,77 @@ describe('NativeWindowController', () => {
 		expect(controller.state.isActive).toBe(true);
 		controller.dispose();
 	});
+	it('asks the close handlers, the last added first, before the window closes', async () => {
+		const calls = mockWindow({ maximized: false, fullscreen: false, focused: true });
+		const controller = await NativeWindowController.attach(getCurrentWindow(), {
+			canShowMenu: false,
+			decorations: 'undecorated'
+		});
+		const asked: string[] = [];
+		const answers = { first: true, second: false };
+		const removeFirst = controller.addCloseHandler(async () => {
+			asked.push('first');
+			return answers.first;
+		});
+		const removeSecond = controller.addCloseHandler(async () => {
+			asked.push('second');
+			return answers.second;
+		});
+		const destroyed = () => calls.filter((call) => call.cmd === 'plugin:window|destroy').length;
+		// The listener starts asynchronously; a request is sent until a handler is asked.
+		await expect
+			.poll(async () => {
+				await emit('tauri://close-requested');
+				return asked.length;
+			})
+			.toBeGreaterThan(0);
+		expect(asked[0]).toBe('second');
+		expect(asked).not.toContain('first');
+		expect(destroyed()).toBe(0);
+
+		asked.length = 0;
+		answers.second = true;
+		await emit('tauri://close-requested');
+		await expect.poll(() => destroyed()).toBe(1);
+		expect(asked).toEqual(['second', 'first']);
+
+		removeSecond();
+		asked.length = 0;
+		await (async () => {
+			removeFirst();
+		})();
+		expect(asked).toEqual([]);
+
+		const throwing = controller.addCloseHandler(async () => {
+			throw new Error('broken');
+		});
+		const errors: unknown[] = [];
+		const consoleError = console.error;
+		console.error = (...args: unknown[]) => errors.push(args);
+		try {
+			await expect
+				.poll(async () => {
+					await emit('tauri://close-requested');
+					return errors.length;
+				})
+				.toBeGreaterThan(0);
+			expect(destroyed()).toBe(1);
+		} finally {
+			console.error = consoleError;
+			throwing();
+			controller.dispose();
+		}
+	});
+
+	it('destroys the window without asking', async () => {
+		const calls = mockWindow({ maximized: false, fullscreen: false, focused: true });
+		const controller = await NativeWindowController.attach(getCurrentWindow(), {
+			canShowMenu: false,
+			decorations: 'undecorated'
+		});
+		calls.length = 0;
+		await controller.destroy();
+		expect(calls.map((call) => call.cmd)).toEqual(['plugin:window|destroy']);
+		controller.dispose();
+	});
 });

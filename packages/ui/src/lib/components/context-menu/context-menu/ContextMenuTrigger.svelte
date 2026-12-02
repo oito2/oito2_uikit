@@ -18,7 +18,7 @@
 <!--
   @component
   The area a context menu belongs to. The browser's own menu doesn't open over it unless
-  `disabled`.
+  `disabled`. In nested areas, the innermost one opens its menu.
 -->
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
@@ -28,6 +28,7 @@
 	import { mergeProps } from '../../../internal/merge-props.js';
 	import { menuItems } from '../../menu/menu-list.js';
 	import { useMenu } from '../../menu/menu-state.svelte.js';
+	import { useContextMenuController } from '../context-menu-controller.svelte.js';
 
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
 		/** Whether the menu can't open; the browser's menu shows instead. */
@@ -47,13 +48,15 @@
 	}: Props = $props();
 
 	const menu = useMenu();
+	const controller = useContextMenuController();
 	let point = $state<{ x: number; y: number } | null>(null);
 
 	/**
-	 * Opens the menu at `at`, or over the middle of the area from the keyboard. A menu
-	 * already open moves to the new point and takes focus again.
+	 * Opens the menu at `at`, or over the middle of the area; `focusFirst` focuses its first
+	 * item, as from the keyboard. A menu already open moves to the new point and takes focus
+	 * again.
 	 */
-	function open(at: { x: number; y: number } | null) {
+	function open(at: { x: number; y: number } | null, focusFirst = at === null) {
 		if (disabled || !ref) return;
 		const reopen = menu.open;
 		if (reopen) menu.hide();
@@ -69,14 +72,27 @@
 			const box = ref.getBoundingClientRect();
 			point = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 		}
-		menu.show(at ? 'none' : 'first');
+		menu.show(focusFirst ? 'first' : 'none');
 		// The panel stays mounted, so its initial focus is applied again by hand.
 		if (reopen)
 			void tick().then(() => {
 				const content = menu.content;
-				if (content) focusElement(at ? content : (menuItems(content)[0] ?? content));
+				if (content)
+					focusElement(focusFirst ? (menuItems(content)[0] ?? content) : content);
 			});
 	}
+
+	// Lets the root's controller open and close the menu while the trigger is enabled.
+	$effect(() => {
+		if (!controller || disabled) return;
+		return controller.attach({
+			open,
+			close: () => menu.hide(),
+			get isOpen() {
+				return menu.open;
+			}
+		});
+	});
 </script>
 
 <div
@@ -88,12 +104,17 @@
 	{...mergeProps(rest, {
 		oncontextmenu: (event: MouseEvent) => {
 			if (disabled) return;
+			// The innermost area opens its menu; the areas around it don't.
 			event.preventDefault();
+			event.stopPropagation();
 			open({ x: event.clientX, y: event.clientY });
 		},
 		onkeydown: (event: KeyboardEvent) => {
+			// A disabled area lets the keys through, so the browser or an outer area handles them.
+			if (disabled) return;
 			if ((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu') {
 				event.preventDefault();
+				event.stopPropagation();
 				open(null);
 			}
 		}

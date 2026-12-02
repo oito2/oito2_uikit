@@ -17,6 +17,21 @@ import { getContext, hasContext, setContext } from 'svelte';
 
 const key = Symbol('oito2.field');
 
+/**
+ * What a control tells its `Field.Root` about its value, so the field can check it: read
+ * through functions, so they stay current.
+ */
+export interface FieldControlReport {
+	/** The value as text. */
+	value(): string;
+	/** Whether the value counts as empty for `required`. */
+	empty(): boolean;
+	/** The element the form focuses to lead the user to the field. */
+	element(): HTMLElement | null;
+	/** Puts `value`, an earlier `value()`, back in the control. */
+	restore(value: string): void;
+}
+
 /** What a `Field.Root` tells the label, the control and the messages inside it. */
 export interface FieldContext {
 	/** The id of the control, which the label points at. */
@@ -35,6 +50,12 @@ export interface FieldContext {
 	hasHelper: boolean;
 	/** Whether an error message is rendered. */
 	hasError: boolean;
+	/** The message of the failed `required` or `validator` check while it shows, or `null`. */
+	readonly validationMessage: string | null;
+	/** Called by the control with its value; returns a function that stops reporting. */
+	report(control: FieldControlReport): () => void;
+	/** Called by the control when it loses the focus, after which its error shows. */
+	touch(): void;
 }
 
 /** Publishes the field context to the parts of a `Field.Root`. */

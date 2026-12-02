@@ -85,7 +85,8 @@
 			justify-content: center;
 			gap: var(--oito2-space-sm);
 			min-width: 0;
-			height: var(--oito2-control-height);
+			/* At least a touch target tall in the touch density. */
+			height: max(var(--oito2-control-height), var(--oito2-target-min));
 			margin: 0;
 			padding: 0 var(--oito2-space-md);
 			border: none;

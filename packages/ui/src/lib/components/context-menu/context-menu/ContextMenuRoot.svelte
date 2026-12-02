@@ -20,24 +20,34 @@
   A menu that opens over a `ContextMenu.Trigger` on a secondary click, a long press,
   Shift+F10 or the menu key. Its `ContextMenu.Content` holds the items of `Menu`
   (`Menu.Item`, `Menu.CheckboxItem`, `Menu.Sub`…). It opens where the pointer is, or over
-  the middle of the trigger from the keyboard, with the first item focused.
+  the middle of the trigger from the keyboard, with the first item focused. A
+  `ContextMenuController` given as `controller` opens it from code, at any point.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { MenuState, setMenu } from '../../menu/menu-state.svelte.js';
+	import {
+		setContextMenuController,
+		type ContextMenuController
+	} from '../context-menu-controller.svelte.js';
 
 	interface Props {
 		/** Whether the menu is open. */
 		open?: boolean;
 		/** Called when the menu opens or closes. */
 		onOpenChange?: (open: boolean) => void;
+		/** Opens and closes the menu from code. */
+		controller?: ContextMenuController;
 		/** The trigger and the content. */
 		children: Snippet;
 	}
 
-	let { open = $bindable(), onOpenChange, children }: Props = $props();
+	let { open = $bindable(), onOpenChange, controller, children }: Props = $props();
 
 	const id = $props.id();
+	// The controller is read once: the trigger connects to the one the root starts with.
+	// svelte-ignore state_referenced_locally
+	setContextMenuController(controller);
 	setMenu(
 		new MenuState({
 			open: () => open,

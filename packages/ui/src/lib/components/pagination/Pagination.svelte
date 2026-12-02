@@ -122,6 +122,7 @@
 	<div class="pages">
 		<IconButton
 			class="oito2-pagination-arrow"
+			data-oito2-touch-target=""
 			icon={ChevronLeft as IconComponent}
 			label={material.previousPage}
 			disabled={disabled || current <= 1}
@@ -137,6 +138,7 @@
 					<button
 						type="button"
 						class="page"
+						data-oito2-touch-target=""
 						aria-label={locale.strings.pageNumber(item)}
 						aria-current={item === current ? 'page' : undefined}
 						data-state={item === current ? 'active' : undefined}
@@ -150,6 +152,7 @@
 		{/if}
 		<IconButton
 			class="oito2-pagination-arrow"
+			data-oito2-touch-target=""
 			icon={ChevronRight as IconComponent}
 			label={material.nextPage}
 			disabled={disabled || current >= count}

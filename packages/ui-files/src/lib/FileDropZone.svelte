@@ -22,7 +22,8 @@
 
   The chosen or dropped files go to `onFiles` unchecked; a `FileUploadController` checks
   them against its limits. `accept` filters the file chooser. Drops pass every dropped file
-  even when `multiple` is off.
+  even when `multiple` is off, and dropped folders too, marked by `PickedFile.isDirectory`;
+  `acceptDirectories` only changes the title to invite them.
 -->
 <script lang="ts">
 	import Upload from '@lucide/svelte/icons/upload';
@@ -47,6 +48,8 @@
 		adapter?: FilesAdapter;
 		/** The smallest height in pixels. Defaults to 160. */
 		minHeight?: number;
+		/** Whether the title invites folders too: "Drop files or folders here". Defaults to false. */
+		acceptDirectories?: boolean;
 		/** The element. */
 		ref?: HTMLButtonElement | null;
 	}
@@ -59,6 +62,7 @@
 		hint,
 		adapter: adapterProp,
 		minHeight = 160,
+		acceptDirectories = false,
 		ref = $bindable(null),
 		class: className,
 		...rest
@@ -102,7 +106,11 @@
 >
 	<span class="oito2-file-drop-zone-icon" aria-hidden="true"><Upload /></span>
 	<span class="oito2-file-drop-zone-title">
-		{adapter.canDropFiles ? locale.strings.dropFilesHere : choose}
+		{adapter.canDropFiles
+			? acceptDirectories
+				? locale.strings.dropFilesOrFoldersHere
+				: locale.strings.dropFilesHere
+			: choose}
 	</span>
 	{#if hint}
 		<!-- The hint is the button's description, so it stays out of its name. -->
@@ -210,6 +218,11 @@
 			.oito2-file-drop-zone {
 				transition: none;
 			}
+		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-file-drop-zone {
+			transition: none;
 		}
 	}
 </style>

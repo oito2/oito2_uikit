@@ -73,7 +73,7 @@
 				onkeydown?.(event);
 				if (!event.defaultPrevented && event.key === 'ArrowDown') {
 					event.preventDefault();
-					menu.show(value(), true);
+					menu.focus(value());
 				}
 			}}
 		>
@@ -132,6 +132,11 @@
 			.oito2-navigation-menu-chevron {
 				transition: none;
 			}
+		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-navigation-menu-chevron {
+			transition: none;
 		}
 	}
 </style>

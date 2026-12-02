@@ -16,22 +16,23 @@
 -->
 
 <script module lang="ts">
-	/**
-	 * The ids of the enabled commands of the scopes a key event has passed through, which
-	 * replace the commands of the same id in the scopes it reaches next. A disabled command
-	 * overrides nothing, as in the command palette.
-	 */
-	const overriddenIds = new WeakMap<Event, Set<string>>();
+	/** The key events a scope already matched, which the scopes around it leave alone. */
+	const handled = new WeakSet<Event>();
 </script>
 
 <!--
   @component
   A command scope: runs its commands when their keyboard shortcuts are pressed while the
   focus is inside it (or anywhere in the window with `global`), and offers them to
-  `useCommands()` and the command palette. Enabled commands of inner scopes override outer
-  commands with the same id; a disabled one leaves the outer command in place. Shortcuts
-  without Control, Alt or Meta are ignored while typing in a text field, and the chords of
-  a sequence must follow each other within `sequenceTimeout`.
+  `useCommands()`, the command palette and the shortcuts help. Enabled commands of inner
+  scopes override outer commands with the same id; a disabled one leaves the outer command
+  in place.
+
+  Only the innermost scope around the focus matches a key, against the commands of every
+  scope around it, so an inner `G H` doesn't hide an outer `G` or `G J`. Shortcuts without
+  Control, Alt or Meta are ignored while typing in a text field, except those of function
+  keys (F1 to F24); the chords of a sequence must follow each other within
+  `sequenceTimeout`.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -40,9 +41,10 @@
 	import { useSystemSettings } from '../foundation/system-scope.js';
 	import { isEditableTarget } from '../internal/keyboard.js';
 	import {
-		isCommandEnabled,
+		availableCommands,
 		setCommandScope,
 		shortcutConflicts,
+		shortcutsOf,
 		type Command
 	} from './commands.js';
 	import { KeyChord, Shortcut } from './shortcut.js';
@@ -62,7 +64,7 @@
 
 	let { commands, sequenceTimeout = 1000, global = false, platform, children }: Props = $props();
 
-	setCommandScope(() => commands);
+	const scope = setCommandScope(() => commands);
 	const system = useSystemSettings();
 	let os = $derived(platform ?? system.current.platform.os);
 
@@ -89,22 +91,30 @@
 	 * Runs the command whose shortcut the pending chords plus `chord` complete, or keeps
 	 * `chord` pending when it continues a longer shortcut. Returns whether it used the key.
 	 */
-	function match(chord: KeyChord, typing: boolean, overridden: ReadonlySet<string>): boolean {
+	function match(chord: KeyChord, typing: boolean): boolean {
 		const sequence = new Shortcut([...pending, chord]);
-		const own = commands.filter(
-			(command) =>
-				isCommandEnabled(command) &&
-				!overridden.has(command.id) &&
-				command.shortcut &&
-				(!typing || command.shortcut.chords[0]?.hasCommandModifier)
+		/** Whether `shortcut` can run while the focus is where the key was pressed. */
+		const usable = (shortcut: Shortcut) => {
+			const first = shortcut.chords[0];
+			return !typing || !!first?.hasCommandModifier || (!!first && isFunctionKey(first.key));
+		};
+		const chain = availableCommands(scope).map((command) => ({
+			command,
+			shortcuts: shortcutsOf(command).filter(usable)
+		}));
+		const done = chain.find(({ shortcuts }) =>
+			shortcuts.some((shortcut) => shortcut.matches(sequence, os))
 		);
-		const done = own.find((command) => command.shortcut?.matches(sequence, os));
 		if (done) {
 			reset();
-			done.onInvoke();
+			done.command.onInvoke();
 			return true;
 		}
-		if (own.some((command) => command.shortcut?.startsWith(sequence, os))) {
+		if (
+			chain.some(({ shortcuts }) =>
+				shortcuts.some((shortcut) => shortcut.startsWith(sequence, os))
+			)
+		) {
 			pending.push(chord);
 			clearTimeout(timer);
 			timer = setTimeout(reset, sequenceTimeout);
@@ -113,22 +123,24 @@
 		return false;
 	}
 
+	/** Whether `key` is a function key, F1 to F24. */
+	function isFunctionKey(key: string): boolean {
+		return /^F(?:[1-9]|1[0-9]|2[0-4])$/.test(key);
+	}
+
 	function onkeydown(event: KeyboardEvent) {
-		const overridden = overriddenIds.get(event) ?? new Set<string>();
-		const ids = new Set([
-			...overridden,
-			...commands.filter(isCommandEnabled).map((command) => command.id)
-		]);
-		overriddenIds.set(event, ids);
+		// The innermost scope around the focus matches the key for the whole chain.
+		if (handled.has(event)) return;
+		handled.add(event);
 		if (event.defaultPrevented || event.isComposing || KeyChord.isModifierKey(event.key))
 			return;
 		const chord = KeyChord.fromEvent(event);
 		const typing = isEditableTarget(event.target);
-		let used = match(chord, typing, overridden);
+		let used = match(chord, typing);
 		if (!used && pending.length > 0) {
 			// The pending sequence doesn't continue with this key; it may start a new one.
 			reset();
-			used = match(chord, typing, overridden);
+			used = match(chord, typing);
 		}
 		if (used) event.preventDefault();
 	}

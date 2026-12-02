@@ -4,7 +4,7 @@
 
 # Components
 
-Every page of the showcase catalogue ([`apps/showcase/src/lib/catalog.ts`](../../../apps/showcase/src/lib/catalog.ts)), grouped as in the showcase: 94 pages under **Components** and 4 under **Theme**. Each row links to the live page, which has examples, the source of the page and the API reference of the exports listed here.
+Every page of the showcase catalogue ([`apps/showcase/src/lib/catalog.ts`](../../../apps/showcase/src/lib/catalog.ts)), grouped as in the showcase: 109 pages under **Components** and 5 under **Theme**. Each row links to the live page, which has examples, the source of the page and the API reference of the exports listed here.
 
 The **full prop tables** are in the API reference of each showcase page, generated from the TSDoc of the packages (`pnpm docs:generate` writes [`apps/showcase/src/lib/api/api.json`](../../../apps/showcase/src/lib/api/api.json)). This page only lists what exists and where it comes from.
 
@@ -19,6 +19,8 @@ How to read the exports:
 | Page                                                                             | Package                         | Exports                                                                                                                 |
 | -------------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | [Accordion](https://oito2.github.io/oito2_uikit/accordion)                       | `@oito2/ui`                     | `Accordion`, `ExpansionPanel`                                                                                           |
+| [Account switcher](https://oito2.github.io/oito2_uikit/account-switcher)         | `@oito2/ui`                     | `AccountSwitcher`, `describeAccount`                                                                                    |
+| [Alert](https://oito2.github.io/oito2_uikit/alert)                               | `@oito2/ui`                     | `Alert`, `AlertStack`, `arrangeAlerts`                                                                                  |
 | [Alert dialog](https://oito2.github.io/oito2_uikit/alert-dialog)                 | `@oito2/ui`                     | `AlertDialog`                                                                                                           |
 | [Angle slider](https://oito2.github.io/oito2_uikit/angle-slider)                 | `@oito2/ui`                     | `AngleSlider`                                                                                                           |
 | [Animated icon](https://oito2.github.io/oito2_uikit/animated-icon)               | `@oito2/ui`                     | `AnimatedIcon`, `animatedIcons`                                                                                         |
@@ -26,6 +28,8 @@ How to read the exports:
 | [Badge](https://oito2.github.io/oito2_uikit/badge)                               | `@oito2/ui`                     | `Badge`                                                                                                                 |
 | [Banner](https://oito2.github.io/oito2_uikit/banner)                             | `@oito2/ui`                     | `Banner`                                                                                                                |
 | [Border container](https://oito2.github.io/oito2_uikit/border-container)         | `@oito2/ui`                     | `BorderContainer`                                                                                                       |
+| [Breadcrumb](https://oito2.github.io/oito2_uikit/breadcrumb)                     | `@oito2/ui`                     | `Breadcrumb`, `breadcrumbPath`, `collapseBreadcrumb`                                                                    |
+| [Busy button](https://oito2.github.io/oito2_uikit/busy-button)                   | `@oito2/ui`                     | `Button`, `IconButton` (`busy`)                                                                                         |
 | [Button](https://oito2.github.io/oito2_uikit/button)                             | `@oito2/ui`                     | `Button`, `IconButton`, `BackButton`, `CloseButton`                                                                     |
 | [Calendar](https://oito2.github.io/oito2_uikit/calendar)                         | `@oito2/ui`                     | `Calendar`, `DatePicker`                                                                                                |
 | [Card](https://oito2.github.io/oito2_uikit/card)                                 | `@oito2/ui`                     | `Card`                                                                                                                  |
@@ -35,13 +39,15 @@ How to read the exports:
 | [Chip](https://oito2.github.io/oito2_uikit/chip)                                 | `@oito2/ui`                     | `Chip`                                                                                                                  |
 | [Choice chip bar](https://oito2.github.io/oito2_uikit/choice-chip-bar)           | `@oito2/ui`                     | `ChoiceChipBar`                                                                                                         |
 | [Code block](https://oito2.github.io/oito2_uikit/code-block)                     | `@oito2/ui-syntax`              | `CodeBlock`, `Highlighter`, `HighlighterTheme`                                                                          |
+| [Code editor](https://oito2.github.io/oito2_uikit/code-editor)                   | `@oito2/ui-code-editor`         | `CodeEditor`, `LineMarker`                                                                                              |
 | [Collections](https://oito2.github.io/oito2_uikit/collections)                   | `@oito2/ui`                     | `ListCollection`, `TreeCollection`, `SelectionController`, `AsyncListController`                                        |
 | [Color disk](https://oito2.github.io/oito2_uikit/color-disk)                     | `@oito2/ui`                     | `ColorDisk`                                                                                                             |
 | [Color picker](https://oito2.github.io/oito2_uikit/color-picker)                 | `@oito2/ui`                     | `ColorPicker`, `ColorPickerButton`                                                                                      |
 | [Combobox](https://oito2.github.io/oito2_uikit/combobox)                         | `@oito2/ui`                     | `Combobox`, `Autocomplete`                                                                                              |
-| [Command palette](https://oito2.github.io/oito2_uikit/command-palette)           | `@oito2/ui`                     | `CommandPalette`, `Commands`, `openCommandPalette`                                                                      |
+| [Command palette](https://oito2.github.io/oito2_uikit/command-palette)           | `@oito2/ui`                     | `CommandPalette`, `Commands`, `openCommandPalette`, `ShortcutsHelp`, `ShortcutsHelpView`, `shortcutsHelpCommand`        |
 | [Context menu](https://oito2.github.io/oito2_uikit/context-menu)                 | `@oito2/ui`                     | `ContextMenu`                                                                                                           |
 | [Copy button](https://oito2.github.io/oito2_uikit/copy-button)                   | `@oito2/ui`                     | `CopyButton`, `CopyField`                                                                                               |
+| [Data table](https://oito2.github.io/oito2_uikit/data-table)                     | `@oito2/ui`                     | `DataTable`, `TableColumn`, `ColumnWidth`                                                                               |
 | [Date and time entry](https://oito2.github.io/oito2_uikit/date-time-entry)       | `@oito2/ui`                     | `DateEntry`, `TimeEntry`, `DateTimeEntry`                                                                               |
 | [Diagonal clip](https://oito2.github.io/oito2_uikit/diagonal-clip)               | `@oito2/ui`                     | `DiagonalClip`                                                                                                          |
 | [Dialog](https://oito2.github.io/oito2_uikit/dialog)                             | `@oito2/ui`                     | `Dialog`                                                                                                                |
@@ -59,6 +65,7 @@ How to read the exports:
 | [Hover card](https://oito2.github.io/oito2_uikit/hover-card)                     | `@oito2/ui`                     | `HoverCard`                                                                                                             |
 | [Image cropper](https://oito2.github.io/oito2_uikit/image-cropper)               | `@oito2/ui-extras`              | `ImageCropper`, `CropPreview`, `CropController`                                                                         |
 | [Info box and badge](https://oito2.github.io/oito2_uikit/info)                   | `@oito2/ui`                     | `InfoBox`, `InfoBadge`                                                                                                  |
+| [Form](https://oito2.github.io/oito2_uikit/form)                                 | `@oito2/ui`                     | `Form`, `FormErrorSummary`, `FormController`, `UnsavedChangesGuard`, `UnsavedChangesScope`                              |
 | [JSON tree view](https://oito2.github.io/oito2_uikit/json-tree-view)             | `@oito2/ui`                     | `JsonTreeView`                                                                                                          |
 | [List box](https://oito2.github.io/oito2_uikit/list-box)                         | `@oito2/ui`                     | `ListBox`                                                                                                               |
 | [List tile](https://oito2.github.io/oito2_uikit/list-tile)                       | `@oito2/ui`                     | `ListTile`                                                                                                              |
@@ -79,6 +86,7 @@ How to read the exports:
 | [Placeholder icon](https://oito2.github.io/oito2_uikit/placeholder-icon)         | `@oito2/ui`                     | `PlaceholderIcon`                                                                                                       |
 | [Popover](https://oito2.github.io/oito2_uikit/popover)                           | `@oito2/ui`                     | `Popover`, `PopoverController`                                                                                          |
 | [Progress](https://oito2.github.io/oito2_uikit/progress)                         | `@oito2/ui`                     | `CircularProgress`, `LinearProgress`                                                                                    |
+| [Property list](https://oito2.github.io/oito2_uikit/property-list)               | `@oito2/ui`                     | `PropertyList`                                                                                                          |
 | [QR code](https://oito2.github.io/oito2_uikit/qr-code)                           | `@oito2/ui-extras`              | `QrCode`                                                                                                                |
 | [Radio](https://oito2.github.io/oito2_uikit/radio)                               | `@oito2/ui`                     | `RadioGroup`, `RadioListTile`, `RadioButton`                                                                            |
 | [Rating](https://oito2.github.io/oito2_uikit/rating)                             | `@oito2/ui`                     | `Rating`                                                                                                                |
@@ -93,9 +101,13 @@ How to read the exports:
 | [Sheet](https://oito2.github.io/oito2_uikit/sheet)                               | `@oito2/ui`                     | `Sheet`                                                                                                                 |
 | [Shortcuts](https://oito2.github.io/oito2_uikit/shortcuts)                       | `@oito2/ui`                     | `ShortcutLabel`, `ShortcutRecorder`, `Shortcut`, `KeyChord`                                                             |
 | [Signature pad](https://oito2.github.io/oito2_uikit/signature-pad)               | `@oito2/ui-extras`              | `SignaturePad`, `SignatureController`                                                                                   |
+| [Skeleton](https://oito2.github.io/oito2_uikit/skeleton)                         | `@oito2/ui`                     | `Skeleton`, `SkeletonSwitcher`                                                                                          |
 | [Slider](https://oito2.github.io/oito2_uikit/slider)                             | `@oito2/ui`                     | `Slider`                                                                                                                |
+| [Sparkline](https://oito2.github.io/oito2_uikit/sparkline)                       | `@oito2/ui`                     | `Sparkline`, `sparklineStats`, `describeSparkline`                                                                      |
 | [Split button](https://oito2.github.io/oito2_uikit/split-button)                 | `@oito2/ui`                     | `SplitButton`                                                                                                           |
 | [Splitter](https://oito2.github.io/oito2_uikit/splitter)                         | `@oito2/ui`                     | `Splitter`                                                                                                              |
+| [Status page](https://oito2.github.io/oito2_uikit/status-page)                   | `@oito2/ui`                     | `StatusPage`                                                                                                            |
+| [Status pill](https://oito2.github.io/oito2_uikit/status-pill)                   | `@oito2/ui`                     | `StatusPill`                                                                                                            |
 | [Steps](https://oito2.github.io/oito2_uikit/steps)                               | `@oito2/ui`                     | `Steps`                                                                                                                 |
 | [Swap](https://oito2.github.io/oito2_uikit/swap)                                 | `@oito2/ui`                     | `Swap`                                                                                                                  |
 | [Switch](https://oito2.github.io/oito2_uikit/switch)                             | `@oito2/ui`                     | `Switch`, `SwitchListTile`, `SwitchButton`                                                                              |
@@ -110,17 +122,21 @@ How to read the exports:
 | [Toggle group](https://oito2.github.io/oito2_uikit/toggle-group)                 | `@oito2/ui`                     | `ToggleGroup`                                                                                                           |
 | [Tooltip](https://oito2.github.io/oito2_uikit/tooltip)                           | `@oito2/ui`                     | `Tooltip`                                                                                                               |
 | [Tour](https://oito2.github.io/oito2_uikit/tour)                                 | `@oito2/ui`                     | `Tour`, `TourController`                                                                                                |
-| [Tree view](https://oito2.github.io/oito2_uikit/tree-view)                       | `@oito2/ui`                     | `TreeView`, `TreeController`                                                                                            |
+| [Tree view](https://oito2.github.io/oito2_uikit/tree-view)                       | `@oito2/ui`                     | `TreeView`, `TreeController`, `ContextMenuController`                                                                   |
+| [Usage bar](https://oito2.github.io/oito2_uikit/usage-bar)                       | `@oito2/ui`                     | `UsageBar`, `usageFraction`, `usageTone`                                                                                |
+| [Virtual list](https://oito2.github.io/oito2_uikit/virtual-list)                 | `@oito2/ui`                     | `VirtualList`                                                                                                           |
 | [Watermark](https://oito2.github.io/oito2_uikit/watermark)                       | `@oito2/ui`                     | `Watermark`                                                                                                             |
+| [Week schedule grid](https://oito2.github.io/oito2_uikit/week-schedule-grid)     | `@oito2/ui`                     | `WeekScheduleGrid`, `scheduleIndexOf`                                                                                   |
 
 ## Theme
 
-| Page                                                           | Package                           | Exports                                                |
-| -------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------ |
-| [Colors](https://oito2.github.io/oito2_uikit/colors)           | `@oito2/ui`                       | `ThemeProvider`                                        |
-| [Foundation](https://oito2.github.io/oito2_uikit/foundation)   | `@oito2/ui`, `@oito2/ui-settings` | `SystemScope`, `LocaleProvider`, `SystemSettingsScope` |
-| [Icons](https://oito2.github.io/oito2_uikit/icons)             | —                                 | —                                                      |
-| [Material theme](https://oito2.github.io/oito2_uikit/material) | —                                 | —                                                      |
+| Page                                                                   | Package                           | Exports                                                                |
+| ---------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------- |
+| [Adaptive layout](https://oito2.github.io/oito2_uikit/adaptive-layout) | `@oito2/ui`                       | `NavigationPage`, `MasterDetail`, `PanedView`, `Splitter`, `DataTable` |
+| [Colors](https://oito2.github.io/oito2_uikit/colors)                   | `@oito2/ui`                       | `ThemeProvider`                                                        |
+| [Foundation](https://oito2.github.io/oito2_uikit/foundation)           | `@oito2/ui`, `@oito2/ui-settings` | `SystemScope`, `LocaleProvider`, `SystemSettingsScope`                 |
+| [Icons](https://oito2.github.io/oito2_uikit/icons)                     | —                                 | —                                                                      |
+| [Material theme](https://oito2.github.io/oito2_uikit/material)         | —                                 | —                                                                      |
 
 The **Icons** page lists the Lucide icons that `@oito2/ui/icons` re-exports, and **Material theme** shows the Material 3 primitives restyled like the oito2_ui theme, with the active scheme; neither documents an export of its own.
 

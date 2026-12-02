@@ -19,6 +19,8 @@
 	import {
 		ListBox,
 		ListCollection,
+		RadioButton,
+		RadioGroup,
 		SelectionController,
 		Switch,
 		TextArea,
@@ -28,7 +30,9 @@
 		CodeBlock,
 		Highlighter,
 		HighlighterTheme,
+		defaultBackgroundHighlightLength,
 		defaultLanguages,
+		defaultMaxHighlightLength,
 		type SyntaxRole
 	} from '@oito2/ui-syntax';
 	import { codeSamples } from '#lib/code-samples.js';
@@ -46,6 +50,23 @@
 	let detected = $state<string | null>(null);
 
 	const terminal = '$ pnpm add @oito2/ui-syntax\nDone in 1.2s';
+
+	const review = (codeSamples.rust ?? '').trimEnd();
+
+	/** Returns about `length` characters of JSON, a list of numbered records. */
+	function longJson(length: number): string {
+		const records: string[] = [];
+		let size = 2;
+		for (let id = 1; size < length; id++) {
+			const record = `  { "id": ${id}, "name": "item ${id}", "active": ${id % 3 !== 0}, "score": ${(id * 7.3) % 100} }`;
+			records.push(record);
+			size += record.length + 2;
+		}
+		return `[\n${records.join(',\n')}\n]`;
+	}
+
+	let size = $state<string | null>('12000');
+	let longCode = $derived(longJson(Number(size ?? '12000')));
 
 	const snippet = "const greeting = 'Hello'; // say hi";
 	const runs = Highlighter.instance.highlight(snippet, { language: 'ts' }).runs;
@@ -96,6 +117,42 @@
 				{showCopyButton}
 				label="{language} sample"
 			/>
+		</div>
+	</section>
+
+	<section aria-labelledby="code-block-lines">
+		<h2 id="code-block-lines">Highlighted lines</h2>
+		<p>
+			<code>highlightedLines</code> draws lines on a tint of the primary color with a bar along
+			their leading edge, counted from 1. The tint is decoration only: assistive technologies read
+			the code unchanged.
+		</p>
+		<CodeBlock
+			code={review}
+			language="rust"
+			showLineNumbers
+			highlightedLines={[5, 6]}
+			label="Changed lines"
+		/>
+	</section>
+
+	<section aria-labelledby="code-block-long">
+		<h2 id="code-block-long">Long code</h2>
+		<p>
+			Code up to <code>backgroundHighlightLength</code>
+			({defaultBackgroundHighlightLength.toLocaleString('en')} characters) is highlighted right
+			away. Longer code, up to
+			<code>maxHighlightLength</code> ({defaultMaxHighlightLength.toLocaleString('en')}),
+			shows as plain text with a notice while a Web Worker highlights it; longer code still
+			stays plain text.
+		</p>
+		<RadioGroup.Root bind:value={size} orientation="horizontal" aria-label="Code length">
+			<RadioButton value="3000" title="3 000 characters" />
+			<RadioButton value="12000" title="12 000 characters" />
+			<RadioButton value="30000" title="30 000 characters" />
+		</RadioGroup.Root>
+		<div class="code-block-long">
+			<CodeBlock code={longCode} language="json" label="Long JSON" />
 		</div>
 	</section>
 
@@ -188,6 +245,11 @@
 </main>
 
 <style>
+	.code-block-long {
+		max-height: 320px;
+		overflow-y: auto;
+	}
+
 	.code-block-layout {
 		display: grid;
 		grid-template-columns: 180px minmax(0, 1fr);

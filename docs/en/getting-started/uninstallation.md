@@ -13,7 +13,7 @@ The libraries install nothing outside your project. Undo the steps of [Installat
 1. **npm packages** — remove the ones you added:
 
    ```bash
-   pnpm remove @oito2/ui @oito2/ui-themes @oito2/ui-syntax @oito2/ui-extras @oito2/ui-files @oito2/ui-window @oito2/ui-settings
+   pnpm remove @oito2/ui @oito2/ui-themes @oito2/ui-syntax @oito2/ui-code-editor @oito2/ui-extras @oito2/ui-files @oito2/ui-window @oito2/ui-settings
    ```
 
    Then delete the imports of `@oito2/*` modules and stylesheets (`@oito2/ui/styles.css`, `@oito2/ui-syntax/fonts.css`) from your sources.

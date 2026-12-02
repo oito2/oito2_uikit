@@ -60,6 +60,7 @@
 		aria-controls={expandable.contentId}
 		disabled={expandable.disabled}
 		class={['oito2-expandable-trigger', className]}
+		data-oito2-touch-target=""
 		data-state={expandable.open ? 'open' : 'closed'}
 		data-icon-position={iconPosition}
 		data-disabled={expandable.disabled ? '' : undefined}
@@ -156,6 +157,13 @@
 			.oito2-expandable-trigger :global(.oito2-expandable-chevron) {
 				transition: none;
 			}
+		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion])
+			.oito2-expandable-trigger
+			:global(.oito2-expandable-chevron) {
+			transition: none;
 		}
 	}
 </style>

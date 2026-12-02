@@ -44,6 +44,7 @@ oito2_uikit is licensed under the GPL-3.0: an app that uses it must be distribut
 | [`@oito2/ui`](packages/ui)                                           | Tokens, themes, window chrome, interaction primitives and the components  |
 | [`@oito2/ui-themes`](packages/ui-themes)                             | The 13 named color presets                                                |
 | [`@oito2/ui-syntax`](packages/ui-syntax)                             | Syntax highlighting (highlight.js) and a code block                       |
+| [`@oito2/ui-code-editor`](packages/ui-code-editor)                   | Code editor (CodeMirror 6) with the syntax palette                        |
 | [`@oito2/ui-extras`](packages/ui-extras)                             | QR code, signature pad, image cropper, navigation menu                    |
 | [`@oito2/ui-files`](packages/ui-files)                               | File upload, drop zone and download, for Tauri and the browser            |
 | [`@oito2/ui-window`](packages/ui-window)                             | Native window integration (guest side of `tauri-plugin-oito2-window`)     |

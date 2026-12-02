@@ -44,7 +44,7 @@ Grant these permissions to the window in a capability (`src-tauri/capabilities/*
 ]
 ```
 
-Both plugins add the chosen and dropped paths to the fs scope, so no wider scope is needed; a dropped folder enters the scope with its whole tree even though the controller refuses it — apps that never accept folders can set `plugins.fs.scopeDroppedPaths` to `false` and grant an explicit `fs:scope`. Saving suggests the downloads directory.
+Both plugins add the chosen and dropped paths to the fs scope, so no wider scope is needed; a dropped folder enters the scope with its whole tree even when the controller refuses it (its default; `acceptDirectories` accepts folders) — apps that never accept folders can set `plugins.fs.scopeDroppedPaths` to `false` and grant an explicit `fs:scope`. Saving suggests the downloads directory.
 
 ## Usage
 
@@ -69,7 +69,7 @@ Both plugins add the chosen and dropped paths to the fs scope, so no wider scope
 <p>{images.files.length} file(s), {images.rejected.length} refused.</p>
 ```
 
-The controller is reactive: read `files` and `rejected` (each with a `reason`: `type`, `size`, `count`, `directory` or `unreadable`), and call `add`, `remove`, `clear` or `clearRejected`. Each `PickedFile` exposes `name`, `path` (Tauri), `mimeType`, `size()` and `bytes()`.
+The controller is reactive: read `files` and `rejected` (each with a `reason`: `type`, `size`, `count`, `directory` or `unreadable`), and call `add`, `remove`, `clear` or `clearRejected`. Each `PickedFile` exposes `name`, `path` (Tauri), `mimeType`, `isDirectory`, `size()` and `bytes()`. With `acceptDirectories: true` dropped folders become items (no type or size check, but they count toward `maxFiles`), listed with a folder icon. Image previews are read only up to 20 MiB, and a drop goes to the topmost element under the pointer.
 
 ```svelte
 <script lang="ts">

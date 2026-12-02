@@ -102,8 +102,13 @@
 		data-removable=""
 	>
 		{#if onclick}
-			<button type="button" class="oito2-chip-main" {disabled} {onclick} {...rest}
-				>{@render label()}</button
+			<button
+				type="button"
+				class="oito2-chip-main"
+				data-oito2-touch-target=""
+				{disabled}
+				{onclick}
+				{...rest}>{@render label()}</button
 			>
 		{:else}
 			<span class="oito2-chip-main" {...rest as HTMLAttributes<HTMLElement>}
@@ -113,6 +118,7 @@
 		<button
 			type="button"
 			class="oito2-chip-remove"
+			data-oito2-touch-target=""
 			aria-label={removeLabel ?? locale.strings.dismiss}
 			{disabled}
 			onclick={() => onRemove?.()}
@@ -125,6 +131,7 @@
 		bind:this={ref}
 		type="button"
 		class={['oito2-chip', 'oito2-chip-main', className]}
+		data-oito2-touch-target=""
 		{disabled}
 		aria-pressed={variant === 'filter' ? on : undefined}
 		data-variant={variant}

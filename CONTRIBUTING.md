@@ -138,8 +138,6 @@ The [Parity workflow](.github/workflows/parity.yml) runs `pnpm parity:check` eve
 - **Language**: code, comments, commit messages and documentation in English; `docs/pt-br/` mirrors `docs/en/` in Brazilian Portuguese.
 - **TSDoc** in English on every public export and prop: it feeds the API reference.
 
-The complete rules are in [`.instructions/TAURI.md`](.instructions/TAURI.md) and [`.instructions/TAURI-SVELTEKIT.md`](.instructions/TAURI-SVELTEKIT.md).
-
 ## Pull requests
 
 1. Branch from `main`.

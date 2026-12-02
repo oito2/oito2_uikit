@@ -159,6 +159,34 @@ describe('FileUploadController', () => {
 		expect(controller.canAddMore).toBe(false);
 	});
 
+	it('accepts directories without the type and size checks when asked, counting them', async () => {
+		const sizeReads: string[] = [];
+		const folder = (name: string): PickedFile => ({
+			...file(name, 0, { isDirectory: true }),
+			size: () => {
+				sizeReads.push(name);
+				return Promise.reject(new Error('a directory has no size'));
+			}
+		});
+		const controller = new FileUploadController({
+			accept: [images],
+			maxFiles: 2,
+			maxFileSize: 100,
+			acceptDirectories: true
+		});
+		expect(controller.acceptDirectories).toBe(true);
+		await controller.add([folder('photos'), file('a.png', 10), folder('music')]);
+		expect(controller.files.map((f) => [f.name, f.isDirectory])).toEqual([
+			['photos', true],
+			['a.png', false]
+		]);
+		expect(controller.rejected.map((r) => [r.file.name, r.reason])).toEqual([
+			['music', 'count']
+		]);
+		expect(sizeReads).toEqual([]);
+		expect(new FileUploadController().acceptDirectories).toBe(false);
+	});
+
 	it('refuses a file whose size fails to read and checks the count before reading', async () => {
 		const unreadable = (name: string): PickedFile => ({
 			...file(name, 1),

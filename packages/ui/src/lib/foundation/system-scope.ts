@@ -22,6 +22,8 @@ const key = Symbol('oito2.system-settings');
 /** A live view of the system settings: `current` always reads the latest value. */
 export interface SystemSettingsRef {
 	readonly current: SystemSettings;
+	/** Whether a `ThemeProvider` inside applies the desktop text scale; see `appliedTextScale`. */
+	readonly applyTextScale?: boolean;
 }
 
 /**
@@ -29,10 +31,16 @@ export interface SystemSettingsRef {
  * every read, so passing a getter over a prop or `$state` keeps the settings reactive.
  * Must be called during component initialization.
  */
-export function setSystemSettings(get: () => SystemSettings): void {
+export function setSystemSettings(
+	get: () => SystemSettings,
+	options: { applyTextScale?: () => boolean } = {}
+): void {
 	setContext<SystemSettingsRef>(key, {
 		get current() {
 			return get();
+		},
+		get applyTextScale() {
+			return options.applyTextScale?.() ?? false;
 		}
 	});
 }

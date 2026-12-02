@@ -19,7 +19,7 @@
   @component
   A row of pages shown one at a time. Pages change by `Carousel.Prev` and `Carousel.Next`,
   the dots of `Carousel.Indicators`, the Left and Right arrow keys (swapped in
-  right-to-left text) while the carousel has focus, or a swipe, also with a mouse. With
+  right-to-left text) while the viewport itself has the focus, or a swipe, also with a mouse. With
   `loop` the buttons and arrows wrap around, jumping straight to the other end. With
   `autoScroll` it moves to the next page every `interval` milliseconds while `playing`,
   no pointer hovers it, nothing inside it has focus, the document is visible and motion
@@ -27,10 +27,10 @@
   `defaultPage` and listen to `onPageChange`; setting `page` scrolls to it.
 -->
 <script lang="ts">
+	import { useReducedMotion } from '../../../internal/motion.svelte.js';
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { MediaQuery } from 'svelte/reactivity';
 	import { directionOf, navigationIntent } from '../../../internal/keyboard.js';
 	import { CarouselController, setCarousel } from '../carousel-controller.svelte.js';
 
@@ -103,7 +103,7 @@
 		if (controller !== carousel) controller = carousel;
 	});
 
-	const reduced = new MediaQuery('(prefers-reduced-motion: reduce)');
+	const reduced = useReducedMotion();
 	let hovered = $state(false);
 	let focused = $state(false);
 	let hidden = $state(false);
@@ -138,7 +138,7 @@
 	const behavior: Attachment<HTMLDivElement> = (root) => {
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-			if ((event.target as Element | null)?.closest('[data-oito2-roving-group]')) return;
+			if (!(event.target as Element | null)?.matches('.oito2-carousel-viewport')) return;
 			const intent = navigationIntent(event.key, {
 				orientation: 'horizontal',
 				dir: directionOf(root)
@@ -168,7 +168,7 @@
 	};
 </script>
 
-<!-- The arrow keys pressed anywhere inside, such as on the focused slides, change the page. -->
+<!-- The arrow keys change the page while the viewport has the focus; inside a page or on a button they are left to it. -->
 <div
 	bind:this={ref}
 	role="region"

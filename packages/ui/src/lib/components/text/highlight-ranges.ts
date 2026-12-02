@@ -71,7 +71,9 @@ export function highlightRanges(
 		for (let i = haystack.indexOf(term); i >= 0; i = haystack.indexOf(term, i + 1)) {
 			const end = i + term.length;
 			if (wholeWords && (isWordChar(i - 1) || isWordChar(end))) continue;
-			ranges.push({ start: starts[i] ?? 0, end: starts[end] ?? text.length });
+			// A match that ends inside a character folded to several letters (ß → ss) takes
+			// the whole character.
+			ranges.push({ start: starts[i] ?? 0, end: (starts[end - 1] ?? text.length - 1) + 1 });
 			if (!matchAll) break;
 		}
 	}

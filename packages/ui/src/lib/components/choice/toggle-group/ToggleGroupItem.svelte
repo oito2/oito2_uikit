@@ -68,6 +68,7 @@
 				aria-label={label}
 				disabled={off}
 				class={['oito2-toggle-group-item', className]}
+				data-oito2-touch-target=""
 				data-oito2-roving-item=""
 				data-state={on ? 'on' : 'off'}
 				data-disabled={off ? '' : undefined}
@@ -138,6 +139,11 @@
 			.oito2-toggle-group-item {
 				transition: none;
 			}
+		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-toggle-group-item {
+			transition: none;
 		}
 	}
 </style>

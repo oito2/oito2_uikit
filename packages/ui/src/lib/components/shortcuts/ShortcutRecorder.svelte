@@ -103,6 +103,7 @@
 	<button
 		type="button"
 		class="field"
+		data-oito2-touch-target=""
 		{disabled}
 		data-recording={recording ? '' : undefined}
 		onclick={() => (recording = !disabled)}

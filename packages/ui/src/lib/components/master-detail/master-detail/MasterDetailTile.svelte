@@ -77,6 +77,6 @@
 		{selected}
 		{disabled}
 		aria-current={selected ? 'true' : undefined}
-		onclick={() => masterDetail.select(value)}
+		onclick={() => void masterDetail.select(value)}
 	/>
 </li>

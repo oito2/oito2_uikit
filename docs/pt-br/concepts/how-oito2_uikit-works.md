@@ -32,7 +32,7 @@ Um esquema de cores (`ColorTheme`) é calculado em TypeScript a partir de um bri
 - `createColorTheme({ brightness, accent, highContrast })` monta o **esquema base**: neutros no estilo GTK com o acento como matiz primária, mais os papéis do Material 3 gerados a partir do acento.
 - `colorThemeFromRoles(roles)` monta um esquema a partir das poucas cores de papel que uma família de temas publica; o `@oito2/ui-themes` o usa nos seus 13 presets (Everforest, Rosé Pine, Nord, Dracula/Alucard, Catppuccin).
 
-Nos dois casos, as cores de texto, contorno, semânticas e de sintaxe são ajustadas até atingir WCAG AA (AAA com alto contraste) contra todas as superfícies do esquema.
+Nos dois casos, as cores de texto, contorno, semânticas e de sintaxe são ajustadas até atingir WCAG AA (AAA com alto contraste) contra todas as superfícies do esquema (as de sintaxe também numa linha de código destacada).
 
 ## 3. ThemeProvider
 
@@ -87,6 +87,9 @@ Os componentes que se adaptam ao sistema operacional leem um objeto `SystemSetti
 | `accentColor`        | O acento do sistema em hex, ou `null`                             |
 | `colorScheme`        | `light` ou `dark`, como o sistema pede, ou `null`                 |
 | `highContrast`       | Se o sistema pede alto contraste                                  |
+| `reduceMotion`       | Se o sistema pede movimento reduzido, ou `null`                   |
+| `textScaleFactor`    | A escala de texto do desktop, ou `null`                           |
+| `cursorSize`         | O tamanho do cursor em pixels, ou `null`                          |
 
 Sem um escopo, os componentes usam `fallbackSystemSettings`, derivado só da plataforma. Em um app Tauri, o `SystemSettingsScope` do `@oito2/ui-settings` preenche o escopo com os valores reais lidos pelo `tauri-plugin-oito2-settings` e os mantém atualizados. Colocado por fora do `ThemeProvider`, ele faz o tema também seguir o acento e o contraste do sistema:
 

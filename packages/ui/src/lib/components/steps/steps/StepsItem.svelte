@@ -90,6 +90,7 @@
 		aria-current={state === 'current' ? 'step' : undefined}
 		class="header"
 		data-interactive={reachable ? '' : undefined}
+		data-oito2-touch-target={reachable ? '' : undefined}
 		onclick={reachable ? () => steps.goTo(index) : undefined}
 	>
 		{#if !vertical}{@render circle()}{/if}

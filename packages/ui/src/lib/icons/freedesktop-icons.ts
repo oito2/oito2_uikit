@@ -38,9 +38,11 @@ import IconBookmark from '@lucide/svelte/icons/bookmark';
 import IconBriefcase from '@lucide/svelte/icons/briefcase';
 import IconBrush from '@lucide/svelte/icons/brush';
 import IconCalculator from '@lucide/svelte/icons/calculator';
+import IconCalendar from '@lucide/svelte/icons/calendar';
 import IconCalendarClock from '@lucide/svelte/icons/calendar-clock';
 import IconCalendarPlus from '@lucide/svelte/icons/calendar-plus';
 import IconCamera from '@lucide/svelte/icons/camera';
+import IconCheck from '@lucide/svelte/icons/check';
 import IconChevronsLeft from '@lucide/svelte/icons/chevrons-left';
 import IconChevronsRight from '@lucide/svelte/icons/chevrons-right';
 import IconCircleAlert from '@lucide/svelte/icons/circle-alert';
@@ -61,6 +63,7 @@ import IconCloudRain from '@lucide/svelte/icons/cloud-rain';
 import IconCloudSnow from '@lucide/svelte/icons/cloud-snow';
 import IconCloudSun from '@lucide/svelte/icons/cloud-sun';
 import IconCode from '@lucide/svelte/icons/code';
+import IconContact from '@lucide/svelte/icons/contact';
 import IconCopy from '@lucide/svelte/icons/copy';
 import IconCornerDownRight from '@lucide/svelte/icons/corner-down-right';
 import IconDisc from '@lucide/svelte/icons/disc';
@@ -68,12 +71,22 @@ import IconDownload from '@lucide/svelte/icons/download';
 import IconEraser from '@lucide/svelte/icons/eraser';
 import IconEthernetPort from '@lucide/svelte/icons/ethernet-port';
 import IconFastForward from '@lucide/svelte/icons/fast-forward';
+import IconFile from '@lucide/svelte/icons/file';
+import IconFileArchive from '@lucide/svelte/icons/file-archive';
 import IconFileClock from '@lucide/svelte/icons/file-clock';
+import IconFileCode from '@lucide/svelte/icons/file-code';
 import IconFileCog from '@lucide/svelte/icons/file-cog';
+import IconFileImage from '@lucide/svelte/icons/file-image';
+import IconFileMusic from '@lucide/svelte/icons/file-music';
 import IconFilePen from '@lucide/svelte/icons/file-pen';
+import IconFilePenLine from '@lucide/svelte/icons/file-pen-line';
+import IconFilePlay from '@lucide/svelte/icons/file-play';
 import IconFilePlus from '@lucide/svelte/icons/file-plus';
 import IconFileSearch from '@lucide/svelte/icons/file-search';
+import IconFileSpreadsheet from '@lucide/svelte/icons/file-spreadsheet';
+import IconFileTerminal from '@lucide/svelte/icons/file-terminal';
 import IconFileText from '@lucide/svelte/icons/file-text';
+import IconFileType from '@lucide/svelte/icons/file-type';
 import IconFileX from '@lucide/svelte/icons/file-x';
 import IconFlag from '@lucide/svelte/icons/flag';
 import IconFlaskConical from '@lucide/svelte/icons/flask-conical';
@@ -97,6 +110,7 @@ import IconItalic from '@lucide/svelte/icons/italic';
 import IconKeyRound from '@lucide/svelte/icons/key-round';
 import IconKeyboard from '@lucide/svelte/icons/keyboard';
 import IconLanguages from '@lucide/svelte/icons/languages';
+import IconLayoutTemplate from '@lucide/svelte/icons/layout-template';
 import IconLink from '@lucide/svelte/icons/link';
 import IconListIndentDecrease from '@lucide/svelte/icons/list-indent-decrease';
 import IconListIndentIncrease from '@lucide/svelte/icons/list-indent-increase';
@@ -116,6 +130,7 @@ import IconMonitor from '@lucide/svelte/icons/monitor';
 import IconMoon from '@lucide/svelte/icons/moon';
 import IconMouse from '@lucide/svelte/icons/mouse';
 import IconNetwork from '@lucide/svelte/icons/network';
+import IconNotepadTextDashed from '@lucide/svelte/icons/notepad-text-dashed';
 import IconOctagonX from '@lucide/svelte/icons/octagon-x';
 import IconPalette from '@lucide/svelte/icons/palette';
 import IconPaperclip from '@lucide/svelte/icons/paperclip';
@@ -125,6 +140,7 @@ import IconPhoneOff from '@lucide/svelte/icons/phone-off';
 import IconPlay from '@lucide/svelte/icons/play';
 import IconPlus from '@lucide/svelte/icons/plus';
 import IconPower from '@lucide/svelte/icons/power';
+import IconPresentation from '@lucide/svelte/icons/presentation';
 import IconPrinter from '@lucide/svelte/icons/printer';
 import IconRedo2 from '@lucide/svelte/icons/redo-2';
 import IconRefreshCw from '@lucide/svelte/icons/refresh-cw';
@@ -143,13 +159,17 @@ import IconSearch from '@lucide/svelte/icons/search';
 import IconSend from '@lucide/svelte/icons/send';
 import IconServer from '@lucide/svelte/icons/server';
 import IconSettings from '@lucide/svelte/icons/settings';
+import IconShapes from '@lucide/svelte/icons/shapes';
 import IconShare2 from '@lucide/svelte/icons/share-2';
 import IconSkipBack from '@lucide/svelte/icons/skip-back';
 import IconSkipForward from '@lucide/svelte/icons/skip-forward';
 import IconSmartphone from '@lucide/svelte/icons/smartphone';
+import IconSparkle from '@lucide/svelte/icons/sparkle';
 import IconSpellCheck from '@lucide/svelte/icons/spell-check';
 import IconSquare from '@lucide/svelte/icons/square';
+import IconSquareDashedKanban from '@lucide/svelte/icons/square-dashed-kanban';
 import IconSquareDashedMousePointer from '@lucide/svelte/icons/square-dashed-mouse-pointer';
+import IconSquareDashedText from '@lucide/svelte/icons/square-dashed-text';
 import IconSun from '@lucide/svelte/icons/sun';
 import IconTablet from '@lucide/svelte/icons/tablet';
 import IconTerminal from '@lucide/svelte/icons/terminal';
@@ -159,6 +179,7 @@ import IconTextAlignJustify from '@lucide/svelte/icons/text-align-justify';
 import IconTextAlignStart from '@lucide/svelte/icons/text-align-start';
 import IconTrash from '@lucide/svelte/icons/trash';
 import IconTriangleAlert from '@lucide/svelte/icons/triangle-alert';
+import IconTriangleDashed from '@lucide/svelte/icons/triangle-dashed';
 import IconType from '@lucide/svelte/icons/type';
 import IconUnderline from '@lucide/svelte/icons/underline';
 import IconUndo2 from '@lucide/svelte/icons/undo-2';
@@ -327,6 +348,31 @@ export const freedesktopIcons: Readonly<Record<string, IconComponent>> = Object.
 	'emblem-symbolic-link': IconLink as IconComponent,
 	'emblem-system': IconSettings as IconComponent,
 	'emblem-unreadable': IconFileX as IconComponent,
+	'emblem-error': IconCircleX as IconComponent,
+	'emblem-new': IconSparkle as IconComponent,
+	'emblem-ok': IconCheck as IconComponent,
+	'emblem-synchronizing': IconRefreshCw as IconComponent,
+	'application-x-executable': IconAppWindow as IconComponent,
+	'application-x-generic': IconFile as IconComponent,
+	'audio-x-generic': IconFileMusic as IconComponent,
+	'font-x-generic': IconFileType as IconComponent,
+	'image-x-generic': IconFileImage as IconComponent,
+	'package-x-generic': IconFileArchive as IconComponent,
+	'text-html': IconFileCode as IconComponent,
+	'text-x-generic': IconFileText as IconComponent,
+	'text-x-generic-template': IconNotepadTextDashed as IconComponent,
+	'text-x-script': IconFileTerminal as IconComponent,
+	'video-x-generic': IconFilePlay as IconComponent,
+	'x-office-address-book': IconContact as IconComponent,
+	'x-office-calendar': IconCalendar as IconComponent,
+	'x-office-document': IconFilePenLine as IconComponent,
+	'x-office-document-template': IconSquareDashedText as IconComponent,
+	'x-office-drawing': IconShapes as IconComponent,
+	'x-office-drawing-template': IconTriangleDashed as IconComponent,
+	'x-office-presentation': IconPresentation as IconComponent,
+	'x-office-presentation-template': IconLayoutTemplate as IconComponent,
+	'x-office-spreadsheet': IconFileSpreadsheet as IconComponent,
+	'x-office-spreadsheet-template': IconSquareDashedKanban as IconComponent,
 	folder: IconFolder as IconComponent,
 	'folder-remote': IconFolderSync as IconComponent,
 	'network-server': IconServer as IconComponent,

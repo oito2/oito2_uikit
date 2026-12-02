@@ -25,8 +25,8 @@
   icon.
 -->
 <script lang="ts">
+	import { useReducedMotion } from '../internal/motion.svelte.js';
 	import type { SVGAttributes } from 'svelte/elements';
-	import { MediaQuery } from 'svelte/reactivity';
 	import type { AnimatedIconData, AnimationMode, IconShape } from './animated-icons.js';
 
 	interface Props extends Omit<SVGAttributes<SVGSVGElement>, 'children' | 'mode'> {
@@ -59,7 +59,7 @@
 	}: Props = $props();
 
 	const id = $props.id();
-	const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)');
+	const reducedMotion = useReducedMotion();
 
 	let progress = $state(0);
 	let length = $derived(Math.max(1, duration ?? data.duration));

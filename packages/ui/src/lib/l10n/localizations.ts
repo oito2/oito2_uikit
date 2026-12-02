@@ -276,6 +276,8 @@ export interface Localizations {
 	readonly today: string;
 	/** The name of a date picker. */
 	readonly selectDate: string;
+	/** The name of a time picker. */
+	readonly selectTime: string;
 	/** The label of the color format chooser of a color picker. */
 	readonly colorFormat: string;
 	/** The button that returns to the previous step of a stepper. */
@@ -290,4 +292,154 @@ export interface Localizations {
 	readonly pauseRotation: string;
 	/** The button that starts the automatic rotation of a carousel. */
 	readonly startRotation: string;
+	/** The title of the keyboard shortcuts help, also the label of the command that opens it. */
+	readonly keyboardShortcuts: string;
+	/** The hint of the keyboard shortcuts help search field. */
+	readonly searchShortcutsHint: string;
+	/** Shown when no shortcut matches the keyboard shortcuts help search. */
+	readonly noShortcutsFound: string;
+	/** The heading of the commands without a group in the keyboard shortcuts help. */
+	readonly generalShortcuts: string;
+	/** The accessibility summary of a chart without values. */
+	readonly noData: string;
+	/** The trend of a series whose last value is higher than its first. */
+	readonly trendRising: string;
+	/** The trend of a series whose last value is about its first. */
+	readonly trendSteady: string;
+	/** The trend of a series whose last value is lower than its first. */
+	readonly trendFalling: string;
+	/** The accessibility action that opens, or activates, an item of a list or tree. */
+	readonly activateItem: string;
+	/** Hint of a tree row with a change not applied yet. */
+	readonly pendingChange: string;
+	/** The state of a table column header the table isn't sorted by. */
+	readonly notSorted: string;
+	/** The state of a table column header sorted in ascending order. */
+	readonly sortedAscending: string;
+	/** The state of a table column header sorted in descending order. */
+	readonly sortedDescending: string;
+	/** Shown at the end of a list while its next page loads. */
+	readonly loadingMore: string;
+	/** Shown at the end of a list when a page failed to load. */
+	readonly loadFailed: string;
+	/** The button that tries a failed action again. */
+	readonly retry: string;
+	/** The placeholder of a list without items. */
+	readonly noItems: string;
+	/** The button that hides the items shown by `showMore` again. */
+	readonly showFewer: string;
+	/** The accessibility label of a password strength meter. */
+	readonly passwordStrength: string;
+	/** The lowest password strength. */
+	readonly passwordVeryWeak: string;
+	/** The second password strength. */
+	readonly passwordWeak: string;
+	/** The middle password strength. */
+	readonly passwordFair: string;
+	/** The fourth password strength. */
+	readonly passwordGood: string;
+	/** The highest password strength. */
+	readonly passwordStrong: string;
+	/** The password suggestion for a common password. */
+	readonly passwordAvoidCommon: string;
+	/** The password suggestion for a password with the user's name or email. */
+	readonly passwordAvoidPersonalInfo: string;
+	/** The password suggestion for a password made of a common word. */
+	readonly passwordAvoidWords: string;
+	/** The password suggestion for a password with a year or a date. */
+	readonly passwordAvoidDates: string;
+	/** The password suggestion for a password with a run such as "abcd". */
+	readonly passwordAvoidSequences: string;
+	/** The password suggestion for a password with repeated characters. */
+	readonly passwordAvoidRepeats: string;
+	/** The password suggestion for a short password. */
+	readonly passwordAddLength: string;
+	/** The password suggestion for a password with few kinds of characters. */
+	readonly passwordMixCharacters: string;
+	/** The accessibility label of a weekly schedule grid. */
+	readonly weekSchedule: string;
+	/** The accessibility label of a code editor. */
+	readonly codeEditor: string;
+	/** Shown, and announced once, while a code block colors long code in the background. */
+	readonly applyingSyntaxHighlighting: string;
+	/** The title of a drop zone that takes files and folders. */
+	readonly dropFilesOrFoldersHere: string;
+	/** The kind of a folder in a file list. */
+	readonly folderItem: string;
+	/** The accessibility label of a list of accounts. */
+	readonly accounts: string;
+	/** The menu entry that adds an account. */
+	readonly addAccount: string;
+	/** The accessibility label of a path bar. */
+	readonly pathBar: string;
+	/** The button that shows the hidden segments of a path bar. */
+	readonly showPathSegments: string;
+	/** The button that turns a path bar into a text field. */
+	readonly editPath: string;
+	/** The state of the last segment of a path bar, where the user is. */
+	readonly currentLocation: string;
+	/** The tooltip of the handle that drags a row to a new place. */
+	readonly dragToReorder: string;
+	/** Tells that a dragged item can't be dropped where the pointer is, or that a keyboard move isn't allowed there. */
+	readonly cantDropHere: string;
+	/** The action that moves a tree node into the branch above it, as its last child. */
+	readonly indentItem: string;
+	/** The action that moves a tree node out of its branch, after it. */
+	readonly outdentItem: string;
+	/** The action that moves a table column one place to the left. */
+	readonly moveColumnLeft: string;
+	/** The action that moves a table column one place to the right. */
+	readonly moveColumnRight: string;
+	/** The menu item that puts the columns of a table back as the app first showed them. */
+	readonly resetColumns: string;
+	/** The error of a required field left empty. */
+	readonly fieldRequired: string;
+	/** The error of a form field whose value its validator refuses, when the validator gives no message. */
+	readonly invalidValue: string;
+	/** The accessibility hint of a link that leads to a form field. */
+	readonly goToField: string;
+	/** The title of the dialog that asks whether to leave unsaved changes. */
+	readonly unsavedChangesTitle: string;
+	/** The message of the dialog that asks whether to leave unsaved changes. */
+	readonly unsavedChangesMessage: string;
+	/** The button that stays on a page with unsaved changes. */
+	readonly keepEditing: string;
+	/** The button that leaves a page and drops its unsaved changes. */
+	readonly discardChanges: string;
+	/** The button that saves the changes before leaving a page. */
+	readonly saveChanges: string;
+	/** Label of the handle that resizes the table column `column`. */
+	resizeColumn(column: string): string;
+	/** The button that shows the `count` items a list keeps hidden, such as alerts beyond the visible ones. */
+	showMore(count: number): string;
+	/** The accessibility label of a weekly schedule cell: the `day` name, the time from `start` to `end` and the `value` label. */
+	scheduleSlot(day: string, start: string, end: string, value: string): string;
+	/** The amount used of a total, both already formatted, such as "1.2 GB of 15 GB". */
+	usageOf(used: string, total: string): string;
+	/** Returns the accessibility summary of a sparkline with one `value`, such as "Value 5". */
+	sparklineValue(value: string): string;
+	/** Returns the accessibility summary of a sparkline: its `min`, `max` and `last` values and its `trend` (one of `trendRising`, `trendSteady` and `trendFalling`), such as "Minimum 3, maximum 12, last 8, rising". */
+	sparklineSummary(min: string, max: string, last: string, trend: string): string;
+	/** The accessibility label of a mark on line `line` of a code editor, counted from 1: its `kind`, such as "Error", and its `message`. */
+	lineMessage(line: number, kind: string, message: string): string;
+	/** The accessibility label of an account switcher whose `current` account is the one in use. */
+	switchAccount(current: string): string;
+	/** Returns the accessibility label of a row of the keyboard shortcuts help: the command `label` and its `shortcuts`, such as "Open settings, shortcut Ctrl+,". */
+	shortcutEntry(label: string, shortcuts: readonly string[]): string;
+	/** A number of pending items, such as unread messages, shown on an account. */
+	pendingCount(count: number): string;
+	/** The label of a drag of `count` items at once. */
+	dragItemCount(count: number): string;
+	/** Announces that `item` moved to `position` (from 1) of the `count` items of a list. */
+	movedToPosition(item: string, position: number, count: number): string;
+	/** Announces that the table column `column` moved to `position` (from 1) of the `count` shown columns. */
+	movedColumn(column: string, position: number, count: number): string;
+	/** The headline of a form error summary with `count` errors. */
+	formErrorSummary(count: number): string;
+	/** Announces that a validated form has `count` errors. */
+	formErrorCount(count: number): string;
+	/** Announces that `item` moved into the branch `parent` of a tree, at `position` (from 1) among its children. */
+	movedInto(item: string, parent: string, position: number): string;
+	/** Announces that `item` moved to the top level of a tree, at `position` (from 1). */
+	movedToTopLevel(item: string, position: number): string;
 }

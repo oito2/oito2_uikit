@@ -21,11 +21,13 @@
   spotlight on the current step's target, and a card next to it shows the step with Back,
   Next (Done on the last step) and a skip button. The spotlight follows the target as the
   page moves, and the target scrolls into view. Escape skips, the arrows go back and
-  forth. A step with `waitForTap` moves on when its target is clicked. Focus moves into
+  forth. A step with `waitForTap` also moves on when its target is clicked; it keeps
+  Next, with the focus on the skip button, for the keyboard and assistive technologies. Focus moves into
   the card and returns where it was when the tour ends; `onFinish` tells whether it was
   completed.
 -->
 <script lang="ts">
+	import { prefersReducedMotion } from '../../internal/motion.svelte.js';
 	import { autoUpdate } from '@floating-ui/dom';
 	import X from '@lucide/svelte/icons/x';
 	import { tick } from 'svelte';
@@ -99,7 +101,7 @@
 			target = null;
 			return;
 		}
-		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const reduced = prefersReducedMotion(current);
 		current.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });
 		let shown: DOMRect | null = null;
 		const measure = () => {
@@ -231,11 +233,14 @@
 							>{locale.strings.tourBack}</Button
 						>
 					{/if}
-					{#if !waits}
-						<Button data-autofocus="" onclick={() => controller.next()}>
-							{last ? locale.strings.tourDone : locale.strings.tourNext}
-						</Button>
-					{/if}
+					<!-- A step that waits for a click on its target keeps Next for the keyboard and
+					     assistive technologies, which can't reach the target while the focus stays in the card. -->
+					<Button
+						data-autofocus={waits ? undefined : ''}
+						onclick={() => controller.next()}
+					>
+						{last ? locale.strings.tourDone : locale.strings.tourNext}
+					</Button>
 				</div>
 			</div>
 		{/key}
@@ -332,6 +337,15 @@
 			.oito2-tour-spotlight path {
 				transition: none;
 			}
+		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-tour-card {
+			animation: none;
+		}
+
+		:global([data-oito2-reduce-motion]) .oito2-tour-spotlight path {
+			transition: none;
 		}
 	}
 </style>

@@ -128,6 +128,7 @@
 		tabindex="0"
 		aria-describedby="{id}-hint"
 		class={['oito2-editable-label', className]}
+		data-oito2-touch-target=""
 		data-empty={text ? undefined : ''}
 		{...mergeProps(rest, {
 			ondblclick: start,

@@ -53,7 +53,11 @@ export {
 	type WindowButton,
 	type WindowControlStyle
 } from './foundation/window-button-layout.js';
-export { fallbackSystemSettings, type SystemSettings } from './foundation/system-settings.js';
+export {
+	appliedTextScale,
+	fallbackSystemSettings,
+	type SystemSettings
+} from './foundation/system-settings.js';
 export {
 	setSystemSettings,
 	useSystemSettings,
@@ -115,6 +119,10 @@ export {
 	availableCommands,
 	isCommandEnabled,
 	shortcutConflicts,
+	shortcutsHelpAlternateShortcut,
+	shortcutsHelpCommand,
+	shortcutsHelpShortcut,
+	shortcutsOf,
 	useCommands,
 	type Command,
 	type CommandsRef
@@ -160,6 +168,23 @@ export { default as Badge } from './components/surfaces/Badge.svelte';
 export { default as Separator } from './components/surfaces/Separator.svelte';
 
 export * as Field from './components/field/field/index.js';
+export { default as Form } from './components/form/Form.svelte';
+export { default as FormErrorSummary } from './components/form/FormErrorSummary.svelte';
+export { default as UnsavedChangesGuard } from './components/unsaved-changes/UnsavedChangesGuard.svelte';
+export { default as UnsavedChangesScope } from './components/unsaved-changes/UnsavedChangesScope.svelte';
+export {
+	UnsavedChangesController,
+	useUnsavedChanges,
+	type LeaveHandler
+} from './components/unsaved-changes/unsaved-changes.svelte.js';
+export {
+	FormController,
+	useForm,
+	type FormError,
+	type FormField,
+	type FormValidateOptions
+} from './components/form/form-controller.svelte.js';
+export type { FieldControlReport } from './components/field/field-context.js';
 export { default as TextField } from './components/field/TextField.svelte';
 export { default as TextArea } from './components/field/TextArea.svelte';
 export * as Tooltip from './components/tooltip/index.js';
@@ -177,8 +202,11 @@ export {
 
 export {
 	defaultWindowState,
+	isWindowCloseGuard,
 	setWindowController,
 	useWindowController,
+	type WindowCloseGuard,
+	type WindowCloseHandler,
 	type WindowController,
 	type WindowControllerRef,
 	type WindowState
@@ -212,9 +240,11 @@ export { default as Banner } from './components/surfaces/Banner.svelte';
 export {
 	infoTypeIcons,
 	infoTypeLabel,
+	infoTypeSeverity,
 	infoTypes,
 	type InfoType
 } from './components/info/info-type.js';
+export { arrangeAlerts, type AlertArrangement } from './components/info/alert-stack.js';
 export { default as InfoBox } from './components/info/InfoBox.svelte';
 export { default as InfoBadge } from './components/info/InfoBadge.svelte';
 export type { ExpandButtonPosition } from './components/expandable/expandable-state.svelte.js';
@@ -278,6 +308,14 @@ export * as ChoiceChipBar from './components/choice/choice-chip-bar/index.js';
 export { default as SearchField } from './components/text/SearchField.svelte';
 export { default as SearchTitleField } from './components/text/SearchTitleField.svelte';
 export { default as PasswordField } from './components/text/PasswordField.svelte';
+export {
+	estimatePasswordStrength,
+	passwordHints,
+	type PasswordHint,
+	type PasswordLevel,
+	type PasswordStrength,
+	type PasswordStrengthOptions
+} from './components/text/password-strength.js';
 export { default as CopyButton } from './components/text/CopyButton.svelte';
 export { default as CopyField } from './components/text/CopyField.svelte';
 export {
@@ -298,6 +336,7 @@ export {
 	formatCompactDate,
 	formatTime,
 	parseCompactDate,
+	parseDate,
 	parseTime,
 	uses12HourClock,
 	type TimeOfDay
@@ -328,15 +367,22 @@ export * as Popover from './components/popover/popover/index.js';
 export * as HoverCard from './components/hover-card/hover-card/index.js';
 export * as ContextMenu from './components/context-menu/context-menu/index.js';
 export {
+	ContextMenuController,
+	type ContextMenuOpenOptions
+} from './components/context-menu/context-menu-controller.svelte.js';
+export {
 	addDays,
 	addMonths,
 	daysInMonth,
 	firstDayOfWeek,
+	formatMonthYear,
 	isoWeekNumber,
 	monthWeeks,
 	sameDay,
+	weekdayNames,
 	type DateRange
 } from './components/calendar/calendar-math.js';
+export { scheduleDayOfRow, scheduleIndexOf } from './components/schedule/week-schedule.js';
 export { default as Calendar } from './components/calendar/Calendar.svelte';
 export { default as DatePicker } from './components/calendar/DatePicker.svelte';
 export {
@@ -371,8 +417,14 @@ export { default as ShortcutLabel } from './components/shortcuts/ShortcutLabel.s
 export { default as ShortcutRecorder } from './components/shortcuts/ShortcutRecorder.svelte';
 export { openCommandPalette, rankCommands } from './components/shortcuts/command-palette.svelte.js';
 export { default as CommandPalette } from './components/shortcuts/CommandPalette.svelte';
+export { openShortcutsHelp } from './components/shortcuts/shortcuts-help.svelte.js';
+export { default as ShortcutsHelp } from './components/shortcuts/ShortcutsHelp.svelte';
+export { default as ShortcutsHelpView } from './components/shortcuts/ShortcutsHelpView.svelte';
 
 export * as ListBox from './components/list-box/list-box/index.js';
+export { default as VirtualList } from './components/virtual-list/VirtualList.svelte';
+export type { VirtualListLoader } from './components/virtual-list/virtual-list.js';
+export { default as DataTable } from './components/data-table/DataTable.svelte';
 export { ListBoxState } from './components/list-box/list-box-state.svelte.js';
 export {
 	TreeController,
@@ -408,3 +460,50 @@ export {
 export { default as AnimatedIcon } from './icons/AnimatedIcon.svelte';
 export { default as PlaceholderIcon } from './icons/PlaceholderIcon.svelte';
 export { default as DiagonalClip } from './components/layout/DiagonalClip.svelte';
+export { nextSort } from './components/table/sort.js';
+export {
+	ColumnWidth,
+	columnResizeMin,
+	minColumnResizeWidth,
+	resolveColumnWidths,
+	type FixedColumnWidth,
+	type FlexColumnWidth,
+	type SizedColumn,
+	type TableColumn
+} from './components/table/table-column.js';
+export { usageFraction, usageTone } from './components/progress/usage-bar.js';
+export {
+	breadcrumbButtonWidth,
+	breadcrumbSeparatorWidth,
+	collapseBreadcrumb,
+	type BreadcrumbCollapse
+} from './components/breadcrumb/breadcrumb-collapse.js';
+export {
+	defaultTrendThreshold,
+	describeSparkline,
+	sparklineStats,
+	sparklineTrend,
+	type SparklineStats,
+	type SparklineTrend
+} from './components/sparkline/sparkline-stats.js';
+export { default as Alert } from './components/info/Alert.svelte';
+export {
+	default as AlertStack,
+	type AlertStackItem,
+	type AlertStackAction
+} from './components/info/AlertStack.svelte';
+export * as PropertyList from './components/property-list/index.js';
+export { default as StatusPill } from './components/info/StatusPill.svelte';
+export { default as Skeleton } from './components/skeleton/Skeleton.svelte';
+export { default as SkeletonSwitcher } from './components/skeleton/SkeletonSwitcher.svelte';
+export { default as StatusPage } from './components/status-page/StatusPage.svelte';
+export { default as UsageBar } from './components/progress/UsageBar.svelte';
+export { default as Sparkline } from './components/sparkline/Sparkline.svelte';
+export { default as AccountSwitcher } from './components/account-switcher/AccountSwitcher.svelte';
+export { describeAccount, type Account } from './components/account-switcher/account-switcher.js';
+export { default as Breadcrumb } from './components/breadcrumb/Breadcrumb.svelte';
+export { breadcrumbPath, type BreadcrumbItem } from './components/breadcrumb/breadcrumb.js';
+export {
+	default as WeekScheduleGrid,
+	type ScheduleValue
+} from './components/schedule/WeekScheduleGrid.svelte';

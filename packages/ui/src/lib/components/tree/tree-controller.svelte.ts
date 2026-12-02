@@ -15,7 +15,7 @@
 
 import type { SelectionMode } from '../../collections/selection-controller.svelte.js';
 import { isTreeBranch, type TreeCollection } from '../../collections/tree-collection.js';
-import { snapshotSet } from '../../internal/sets.js';
+import { snapshotMap, snapshotSet } from '../../internal/sets.js';
 
 import type { TreeCheckState } from './tree-check.js';
 
@@ -44,6 +44,7 @@ export class TreeController {
 	#expanded: ReadonlySet<string> = $state.raw(snapshotSet());
 	#selected: ReadonlySet<string> = $state.raw(snapshotSet());
 	#checked: ReadonlySet<string> = $state.raw(snapshotSet());
+	#reloads: ReadonlyMap<string, number> = $state.raw(snapshotMap());
 
 	constructor(options: TreeControllerOptions = {}) {
 		this.selectionMode = options.selectionMode ?? 'single';
@@ -97,6 +98,26 @@ export class TreeController {
 	/** Opens every branch of `collection`, keeping the branches already open. */
 	expandAll(collection: TreeCollection<unknown>): void {
 		this.#expanded = replaced(this.#expanded, [...this.#expanded, ...collection.branchValues]);
+	}
+
+	/**
+	 * Makes the loaded branch `value` load its children again through the tree's
+	 * `onLoadChildren`: at once when it is open, or else the next time it opens. To refresh
+	 * a branch, the app empties its children in the collection and calls this method.
+	 */
+	reloadChildren(value: string): void {
+		this.#reloads = snapshotMap([
+			...this.#reloads,
+			[value, (this.#reloads.get(value) ?? 0) + 1] as const
+		]);
+	}
+
+	/**
+	 * How many times `reloadChildren` asked each branch to load again, by value, for the tree
+	 * views that use this controller.
+	 */
+	get reloads(): ReadonlyMap<string, number> {
+		return this.#reloads;
 	}
 
 	/** Closes every branch. */

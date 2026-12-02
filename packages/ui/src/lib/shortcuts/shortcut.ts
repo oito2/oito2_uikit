@@ -182,6 +182,8 @@ export class KeyChord {
 		if (digit?.[1]) return digit[1];
 		const punctuation = punctuationCodes[code];
 		if (punctuation) return punctuation;
+		// The key right of the right Shift on ABNT2 keyboards types `/` and, with Shift, `?`.
+		if (code === 'IntlRo' && (key === '/' || key === '?')) return '/';
 		if (key === ' ' || code === 'Space') return 'Space';
 		return key.length === 1 ? key.toLowerCase() : key;
 	}

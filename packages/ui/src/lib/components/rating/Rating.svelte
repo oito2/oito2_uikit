@@ -149,6 +149,7 @@
 		aria-valuetext={describe(current)}
 		class={['oito2-rating', className]}
 		data-hover={hover === null ? undefined : ''}
+		data-oito2-touch-target
 		style:--oito2-rating-size="{size}px"
 		style:--oito2-rating-color={color}
 		{style}
@@ -264,6 +265,12 @@
 			[data-fill='half'] .filled {
 				animation: none;
 			}
+		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) [data-fill='full'] .filled,
+		:global([data-oito2-reduce-motion]) [data-fill='half'] .filled {
+			animation: none;
 		}
 	}
 </style>

@@ -16,6 +16,7 @@
 import { getContext, hasContext, setContext, tick } from 'svelte';
 import type { ListCollection } from '../../collections/list-collection.js';
 import type { SelectionController } from '../../collections/selection-controller.svelte.js';
+import type { ListReorder } from '../../internal/list-reorder.svelte.js';
 import { Typeahead } from '../../internal/typeahead.js';
 
 const key = Symbol('oito2.list-box');
@@ -26,6 +27,16 @@ export interface ListBoxOptions<T> {
 	collection: () => ListCollection<T>;
 	controller: () => SelectionController<T>;
 	onActivate: () => ((item: T) => void) | undefined;
+	/**
+	 * Scrolls the row of a value into view; by default the row element, found by its id, is
+	 * scrolled into view once rendered. A list that renders only the rows in view sets it.
+	 */
+	reveal?: (value: string) => void;
+	/**
+	 * The number of rows Page Up and Page Down move the active row; those keys do nothing
+	 * when it is left out.
+	 */
+	pageSize?: () => number;
 }
 
 /**
@@ -42,6 +53,10 @@ export class ListBoxState<T = unknown> {
 	focused = $state(false);
 	/** Whether the last interaction came from the keyboard, which shows the active row. */
 	keyboard = $state(false);
+	/** The reordering of the rows, when the list lets the user move them. */
+	reorder: ListReorder<T> | null = null;
+	/** Whether only a grip drags a row, instead of the whole row. */
+	dragHandle = $state(false);
 
 	constructor(options: ListBoxOptions<T>) {
 		this.id = options.id;
@@ -90,10 +105,29 @@ export class ListBoxState<T = unknown> {
 		this.active = value;
 		if (!this.multiple) this.controller.replace(value);
 		else if (extend && anchor !== null) this.controller.extend(anchor, value);
+		const reveal = this.#options.reveal;
+		if (reveal) {
+			reveal(value);
+			return;
+		}
 		const id = this.optionId(value);
 		void tick().then(() =>
 			document.getElementById(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 		);
+	}
+
+	/** Returns the value `count` enabled rows after `value`, or before it when negative, stopping at either end. */
+	#move(value: string, count: number): string {
+		let current = value;
+		for (let i = 0; i < Math.abs(count); i++) {
+			const next =
+				count > 0
+					? this.collection.nextValue(current)
+					: this.collection.previousValue(current);
+			if (next === null) break;
+			current = next;
+		}
+		return current;
 	}
 
 	/** Handles navigation, selection, activation and type-ahead keys; returns whether it used the key. */
@@ -120,6 +154,17 @@ export class ListBoxState<T = unknown> {
 					event.shiftKey
 				);
 				return true;
+			case 'PageDown':
+			case 'PageUp': {
+				const pageSize = this.#options.pageSize;
+				if (!pageSize) return false;
+				const rows = Math.max(1, pageSize()) * (event.key === 'PageUp' ? -1 : 1);
+				this.activate(
+					active === null ? collection.firstValue : this.#move(active, rows),
+					event.shiftKey
+				);
+				return true;
+			}
 			case 'Home':
 				this.activate(collection.firstValue, event.shiftKey);
 				return true;

@@ -52,6 +52,10 @@
 	let single = $state<readonly string[]>(['medium']);
 
 	let query = $state('');
+
+	let steps = $state(['Wash', 'Peel', 'Chop', 'Season', 'Cook']);
+	let stepList = $derived(new ListCollection(steps));
+	let moved = $state('none');
 	let filtered = $derived(
 		new ListCollection<Language>(
 			all.filter((language) =>
@@ -144,6 +148,25 @@
 					>{/snippet}
 			</ListBox.Root>
 		</div>
+	</section>
+	<section aria-labelledby="list-box-reorder">
+		<h2 id="list-box-reorder">Reordering</h2>
+		<p>
+			With <code>onReorder</code>, drag a row by its grip (<code>dragHandle</code>), or move
+			the active row with Alt and Up or Down. The list reports the move; the app moves the
+			item.
+		</p>
+		<ListBox.Root
+			collection={stepList}
+			dragHandle
+			aria-label="Recipe steps"
+			class="list-box-panel"
+			onReorder={(from, to) => {
+				moved = `${steps[from]} to position ${to + 1}`;
+				steps = stepList.reorder(from, to).items as string[];
+			}}
+		/>
+		<p class="note" role="status">Last move: {moved}</p>
 	</section>
 </main>
 

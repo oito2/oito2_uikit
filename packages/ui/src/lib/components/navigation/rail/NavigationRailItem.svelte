@@ -149,15 +149,16 @@
 			border-radius: var(--oito2-radius-large);
 		}
 
+		/* At least a touch target tall in the touch density. */
 		[data-style='compact'] .pill {
 			width: 48px;
-			height: 40px;
+			height: max(40px, var(--oito2-target-min));
 		}
 
 		[data-style='labelledExtended'] {
 			flex-direction: row;
 			gap: var(--oito2-space-md);
-			height: 40px;
+			height: max(40px, var(--oito2-target-min));
 			padding: 0 var(--oito2-space-md);
 		}
 

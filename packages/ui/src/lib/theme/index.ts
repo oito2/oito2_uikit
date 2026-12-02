@@ -58,6 +58,8 @@ export {
 } from './css.js';
 export {
 	ensureSyntaxContrast,
+	highlightedLineOf,
+	highlightedLineOpacity,
 	syntaxRoles,
 	type SyntaxPalette,
 	type SyntaxPaletteInput,

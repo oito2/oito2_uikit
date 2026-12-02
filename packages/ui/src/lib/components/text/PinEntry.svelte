@@ -29,6 +29,7 @@
 	import { Controllable } from '../../internal/controllable.svelte.js';
 	import { mergeProps } from '../../internal/merge-props.js';
 	import { useLocale } from '../../l10n/locale.js';
+	import { describedBy, useField } from '../field/field-context.js';
 
 	interface Props extends Omit<
 		HTMLInputAttributes,
@@ -83,6 +84,19 @@
 	const segmenter = new Intl.Segmenter();
 	let focused = $state(false);
 	let current = $derived(model.current);
+	const field = useField();
+	let isInvalid = $derived(invalid || (field?.invalid ?? false));
+
+	// Reports the code to the enclosing field, which checks it.
+	$effect(() => {
+		if (!field) return;
+		return field.report({
+			value: () => model.current,
+			empty: () => model.current === '',
+			element: () => ref,
+			restore: (code) => (model.current = code)
+		});
+	});
 	let chars = $derived([...segmenter.segment(current)].map((part) => part.segment));
 	let active = $derived(Math.min(chars.length, length - 1));
 
@@ -121,7 +135,7 @@
 
 <div
 	class={['oito2-pin-entry', className]}
-	data-invalid={invalid ? '' : undefined}
+	data-invalid={isInvalid ? '' : undefined}
 	data-disabled={disabled ? '' : undefined}
 >
 	<div class="cells" aria-hidden="true">
@@ -143,14 +157,19 @@
 		maxlength={length * 4}
 		{disabled}
 		aria-label={ariaLabel ?? locale.strings.codeEntry(length)}
-		aria-invalid={invalid || undefined}
+		aria-invalid={isInvalid || undefined}
+		id={field?.controlId}
+		aria-describedby={describedBy(field, undefined)}
 		{...mergeProps(rest, {
 			oninput,
 			onfocus: (event: FocusEvent & { currentTarget: HTMLInputElement }) => {
 				focused = true;
 				caretAtEnd(event);
 			},
-			onblur: () => (focused = false),
+			onblur: () => {
+				focused = false;
+				field?.touch();
+			},
 			onkeydown: (event: KeyboardEvent) => {
 				// The keys that move the caret are ignored, so it stays at the end.
 				if (caretKeys.has(event.key)) event.preventDefault();

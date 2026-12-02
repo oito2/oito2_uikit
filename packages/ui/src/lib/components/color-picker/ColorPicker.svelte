@@ -299,6 +299,7 @@
 	</div>
 	<div
 		class="channel hue"
+		data-oito2-touch-target
 		role="slider"
 		tabindex="0"
 		aria-label={locale.strings.hue}
@@ -315,6 +316,7 @@
 	{#if showAlpha}
 		<div
 			class="channel alpha"
+			data-oito2-touch-target
 			role="slider"
 			tabindex="0"
 			aria-label={locale.strings.opacity}
@@ -333,7 +335,7 @@
 		<span class="preview" aria-hidden="true"></span>
 		{#key format}
 			{#each fields as field (field.label)}
-				<label class="field">
+				<label class="field" data-oito2-touch-target>
 					<span class="prefix" aria-hidden="true">{field.label}</span>
 					<input
 						value={field.text}
@@ -360,11 +362,13 @@
 			{#each swatches as swatch (swatch)}
 				{@const parsed = parseHexColor(swatch)}
 				{#if parsed}
+					<!-- Without the opacity slider, a swatch keeps the current opacity, as the other edits do. -->
+					{@const picked = showAlpha ? parsed : { ...parsed, a: rgb.a }}
 					<ColorDisk
 						color={formatHexColor(parsed)}
 						label={formatHexColor(parsed)}
-						selected={formatHexColor(parsed) === formatHexColor(rgb)}
-						onclick={() => setColor(parsed)}
+						selected={formatHexColor(picked) === formatHexColor(rgb)}
+						onclick={() => setColor(picked)}
 					/>
 				{/if}
 			{/each}
@@ -393,9 +397,11 @@
 			touch-action: none;
 		}
 
+		/* On touch, the space around a channel grows so its 48-pixel target overlaps nothing. */
 		.channel {
 			position: relative;
 			height: 18px;
+			margin-block: max(0px, calc((var(--oito2-drag-target) - 18px) / 2));
 			cursor: pointer;
 			touch-action: none;
 		}
@@ -497,6 +503,12 @@
 			border: 1px solid var(--oito2-color-outline);
 			border-radius: var(--oito2-radius-medium);
 			background: var(--oito2-color-surface-container-high);
+			isolation: isolate;
+		}
+
+		/* The touch target sits under the input, so presses on the text still place the caret. */
+		.field::after {
+			z-index: -1;
 		}
 
 		.field:focus-within {

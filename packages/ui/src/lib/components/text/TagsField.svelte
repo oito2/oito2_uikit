@@ -20,7 +20,7 @@
   A field of tags shown as chips, with a text input after them. Enter or a `delimiters`
   character adds the typed text, trimmed, as a tag; a pasted list is split on the
   delimiters. A tag is refused when it is empty, repeated (unless `allowDuplicates`), past
-  `maxTags` or rejected by `validator`: a typed tag that is refused stays in the input to
+  `maxTags` or rejected by `tagValidator`: a typed tag or a picked suggestion that is refused stays in the input to
   be fixed, the refused tags of a pasted list are dropped. Backspace in the empty input,
   or the start arrow at the start of the input, moves to the last tag; the arrows move
   between tags, and Backspace or Delete removes the focused one. With `suggestions`,
@@ -53,7 +53,7 @@
 		/** The largest number of tags; the input turns read-only once reached. */
 		maxTags?: number;
 		/** Decides whether a trimmed, non-empty tag is accepted. */
-		validator?: (tag: string) => boolean;
+		tagValidator?: (tag: string) => boolean;
 		/** Whether the same tag can be added twice. */
 		allowDuplicates?: boolean;
 		/** The hint shown in the input while there are no tags. */
@@ -78,7 +78,7 @@
 		onValueChange,
 		delimiters = [','],
 		maxTags,
-		validator,
+		tagValidator,
 		allowDuplicates = false,
 		placeholder,
 		suggestions,
@@ -107,6 +107,17 @@
 	let root = $state<HTMLDivElement | null>(null);
 	let off = $derived(disabled ?? field?.disabled ?? false);
 	let tags = $derived(model.current);
+
+	// Reports the tags to the enclosing field, which checks them: no tag counts as empty.
+	$effect(() => {
+		if (!field) return;
+		return field.report({
+			value: () => model.current.join('\n'),
+			empty: () => model.current.length === 0,
+			element: () => ref,
+			restore: (text) => (model.current = text === '' ? [] : text.split('\n'))
+		});
+	});
 	let full = $derived(maxTags !== undefined && tags.length >= maxTags);
 
 	function setTags(next: readonly string[]) {
@@ -116,7 +127,7 @@
 	/** Adds the accepted tags of `raw` and returns the refused texts. */
 	function add(raw: Iterable<string>): string[] {
 		if (off) return [...raw];
-		const result = addTags(tags, raw, { allowDuplicates, maxTags, validator });
+		const result = addTags(tags, raw, { allowDuplicates, maxTags, validator: tagValidator });
 		if (result.tags.length > tags.length) setTags(result.tags);
 		return result.refused;
 	}
@@ -198,7 +209,11 @@
 	class={['oito2-tags-field', className]}
 	data-variant={variant}
 	data-disabled={off ? '' : undefined}
+	data-invalid={field?.invalid ? '' : undefined}
 	data-oito2-combobox-anchor=""
+	onfocusout={(event) => {
+		if (!event.currentTarget.contains(event.relatedTarget as Node | null)) field?.touch();
+	}}
 	onpointerdown={(event) => {
 		if (event.target === event.currentTarget) {
 			event.preventDefault();
@@ -240,8 +255,9 @@
 			bind:inputValue={text}
 			exclude={tags}
 			onSelect={(item) => {
-				add([suggestions.getLabel(item)]);
-				text = '';
+				// A refused suggestion stays in the input to be fixed, as a typed tag does.
+				const label = suggestions.getLabel(item);
+				text = add([label]).length === 0 ? '' : label;
 			}}
 		>
 			<Combobox.Input
@@ -295,6 +311,15 @@
 		.oito2-tags-field:focus-within {
 			border-color: var(--oito2-color-primary-text);
 			box-shadow: inset 0 0 0 1px var(--oito2-color-primary-text);
+		}
+
+		.oito2-tags-field[data-invalid] {
+			border-color: var(--oito2-color-error-text);
+		}
+
+		.oito2-tags-field[data-invalid]:focus-within {
+			border-color: var(--oito2-color-error-text);
+			box-shadow: inset 0 0 0 1px var(--oito2-color-error-text);
 		}
 
 		[data-disabled] {

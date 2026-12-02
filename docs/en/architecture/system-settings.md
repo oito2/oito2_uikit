@@ -29,8 +29,11 @@ Defined in `packages/ui/src/lib/foundation/system-settings.ts`:
 | `accentColor`        | `string \| null`             | The system accent as hex                                                  |
 | `colorScheme`        | `Brightness \| null`         | The light or dark scheme the system asks for; `null` without a preference |
 | `highContrast`       | `boolean`                    | Whether the system asks for high contrast                                 |
+| `reduceMotion`       | `boolean \| null`            | Whether the system asks for reduced motion; `null` when unknown           |
+| `textScaleFactor`    | `number \| null`             | The text scale the desktop sets, as read; `null` when unknown             |
+| `cursorSize`         | `number \| null`             | The cursor size in pixels; `null` when unknown or the theme's default     |
 
-`SystemScope` provides it; `useSystemSettings()` reads it, falling back to `fallbackSystemSettings(Platform.current())` without a scope. The fallback derives everything from the platform: on native Linux the desktop is `unknown` (style `gnome`), on Windows the style is `windows`, on macOS `macos`, on the web and touch platforms `none`; the layout is `WindowButtonLayout.defaultFor(style)` (close, minimize, maximize on the leading side for macOS; minimize, maximize, close on the trailing side otherwise); no accent; no color scheme preference; no high contrast.
+`SystemScope` provides it; `useSystemSettings()` reads it, falling back to `fallbackSystemSettings(Platform.current())` without a scope. The fallback derives everything from the platform: on native Linux the desktop is `unknown` (style `gnome`), on Windows the style is `windows`, on macOS `macos`, on the web and touch platforms `none`; the layout is `WindowButtonLayout.defaultFor(style)` (close, minimize, maximize on the leading side for macOS; minimize, maximize, close on the trailing side otherwise); no accent; no color scheme preference; no high contrast; reduced motion, text scale and cursor size unknown (`null`).
 
 ## `tauri-plugin-oito2-settings` (Rust)
 
@@ -49,7 +52,7 @@ Errors serialize as `{ kind, message }` with `kind` `unsupported` or `internal`.
 
 ### `RawSettings`
 
-Serialized in camelCase: `xdgCurrentDesktop`, `desktopSession`, `gsettings` (values by `schema/key`, a string or a boolean), `config` (`kwinButtonsOnLeft`, `kwinButtonsOnRight`, `kdeAccentColor`, `kdeColorScheme`, `kdeLookAndFeelPackage`, `xfwmButtonLayout`, `cosmicShowMinimize`, `cosmicShowMaximize`, `cosmicIsDark`), `systemAccent` (`#RRGGBB` or `null`), `systemHighContrast` and `colorScheme` (`light`, `dark` or `null`). A plugin older than these fields leaves out `colorScheme`, `kdeLookAndFeelPackage` and `cosmicIsDark`; `@oito2/ui-settings` reads them as `null`.
+Serialized in camelCase: `xdgCurrentDesktop`, `desktopSession`, `xdgSessionType`, `gsettings` (values by `schema/key`: a string, a boolean or a number), `config` (`kwinButtonsOnLeft`, `kwinButtonsOnRight`, `kdeAccentColor`, `kdeColorScheme`, `kdeLookAndFeelPackage`, `xfwmButtonLayout`, `cosmicShowMinimize`, `cosmicShowMaximize`, `cosmicIsDark`, `kdeAnimationDurationFactor`, `kdeForceFontDpi`, `kdeCursorSize`, `xfceDpi`, `xfceCursorSize`, `cosmicCursorSize`, `lxqtCursorSize`), `systemAccent` (`#RRGGBB` or `null`; the settings portal's accent on Linux), `systemHighContrast`, `colorScheme` (`light`, `dark` or `null`), `systemReduceMotion` (`boolean` or `null`) and `systemTextScaleFactor` (`number` or `null`). A plugin older than these fields leaves some of them out; `@oito2/ui-settings` reads a missing one as `null`.
 
 ### Sources
 
@@ -63,14 +66,14 @@ On **native Linux**, the desktop environment comes from `detectDesktopEnvironmen
 
 | Desktop environment                                       | Control style | Button layout source                                                            | Default when the source is missing | Accent                                             | High contrast                                                                      |
 | --------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `kde`                                                     | `breeze`      | `kwinrc` `ButtonsOnLeft` / `ButtonsOnRight`                                     | `MS` / `HIAX` (KWin's defaults)    | `kdeglobals` `AccentColor`, else the portal accent | Portal contrast, or `ColorScheme` containing `contrast`                            |
-| `xfce`                                                    | `xfwm`        | `xfwm4.xml` `button_layout`                                                     | `O\|SHMC` (xfwm4's default)        | GNOME named accent, else the portal accent         | Portal contrast, GNOME `high-contrast`, or a `gtk-theme` containing `highcontrast` |
-| `cosmic`                                                  | `cosmic`      | `show_minimize` / `show_maximize` flags; close always; all on the trailing side | A missing flag shows the button    | GNOME named accent, else the portal accent         | Same as `xfce`                                                                     |
-| `cinnamon`                                                | `gnome`       | GSettings `org.cinnamon.desktop.wm.preferences/button-layout`                   | `defaultFor('gnome')`              | GNOME named accent, else the portal accent         | Same as `xfce`                                                                     |
-| `mate`                                                    | `gnome`       | GSettings `org.mate.Marco.general/button-layout`                                | `defaultFor('gnome')`              | GNOME named accent, else the portal accent         | Same as `xfce`                                                                     |
-| `gnome`, `budgie`, `lxqt`, `pantheon`, `unity`, `unknown` | `gnome`       | GSettings `org.gnome.desktop.wm.preferences/button-layout`                      | `defaultFor('gnome')`              | GNOME named accent, else the portal accent         | Same as `xfce`                                                                     |
+| `kde`                                                     | `breeze`      | `kwinrc` `ButtonsOnLeft` / `ButtonsOnRight`                                     | `MS` / `HIAX` (KWin's defaults)    | The portal accent, else `kdeglobals` `AccentColor` | Portal contrast, or `ColorScheme` containing `contrast`                            |
+| `xfce`                                                    | `xfwm`        | `xfwm4.xml` `button_layout`                                                     | `O\|SHMC` (xfwm4's default)        | The portal accent                                  | Portal contrast, GNOME `high-contrast`, or a `gtk-theme` containing `highcontrast` |
+| `cosmic`                                                  | `cosmic`      | `show_minimize` / `show_maximize` flags; close always; all on the trailing side | A missing flag shows the button    | The portal accent                                  | Same as `xfce`                                                                     |
+| `cinnamon`                                                | `gnome`       | GSettings `org.cinnamon.desktop.wm.preferences/button-layout`                   | `defaultFor('gnome')`              | The portal accent                                  | Same as `xfce`                                                                     |
+| `mate`                                                    | `gnome`       | GSettings `org.mate.Marco.general/button-layout`                                | `defaultFor('gnome')`              | The portal accent                                  | Same as `xfce`                                                                     |
+| `gnome`, `budgie`, `lxqt`, `pantheon`, `unity`, `unknown` | `gnome`       | GSettings `org.gnome.desktop.wm.preferences/button-layout`                      | `defaultFor('gnome')`              | The portal accent                                  | Same as `xfce`                                                                     |
 
-"GNOME named accent" means `org.gnome.desktop.interface/accent-color` when it names one of the nine `accentColors` (`blue`, `teal`…, `slate`); it is mapped to that accent's hex.
+The portal accent is `systemAccent`, the settings portal's `accent-color`, and it wins on every desktop. Without it, KDE uses `kdeglobals` `AccentColor` and GNOME (`gnome` only, not the rest of its family) its named accent: `org.gnome.desktop.interface/accent-color` when it names one of the nine `accentColors` (`blue`, `teal`…, `slate`), mapped to that accent's hex. Every other desktop then has no accent (`null`).
 
 The **color scheme** is `colorScheme` of `RawSettings` (the settings portal on Linux) when it is `light` or `dark`. When the portal states no preference, each Linux desktop's own store decides, as `oito2_foundation` does:
 
@@ -81,7 +84,33 @@ The **color scheme** is `colorScheme` of `RawSettings` (the settings portal on L
 | `xfce`, `lxqt`                                                        | `null`: no store beyond the portal                                                                                  |
 | `gnome`, `budgie`, `cinnamon`, `mate`, `pantheon`, `unity`, `unknown` | GSettings `org.gnome.desktop.interface/color-scheme`: `prefer-dark` → `dark`, `prefer-light` → `light`, else `null` |
 
-On **Windows and macOS** (and any non-Linux platform), there is no desktop environment, the style and layout are the platform defaults, `accentColor` is `systemAccent`, `colorScheme` is the `colorScheme` of `RawSettings` and `highContrast` is `systemHighContrast`.
+**Reduced motion** is `true` when any source asks for it, `false` when a source states no such preference and `null` when none is available. The sources are `systemReduceMotion` (the portal's `reduced-motion`) plus each desktop's own:
+
+| Desktop environment                               | Reduced motion sources besides the portal                                                                                                             |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kde`                                             | `kdeAnimationDurationFactor` of `0` → `true`; any other or missing value → `false` (KDE is never `null`)                                              |
+| `cinnamon`                                        | `org.cinnamon.desktop.interface/enable-animations` and `org.cinnamon/desktop-effects-workspace` (`false` → `true`)                                    |
+| `mate`                                            | `org.mate.interface/enable-animations` and `gtk-enable-animations` (`false` → `true`)                                                                 |
+| `xfce`, `lxqt`, `cosmic`                          | None                                                                                                                                                  |
+| `gnome`, `budgie`, `pantheon`, `unity`, `unknown` | `org.gnome.desktop.interface/enable-animations` (`false` → `true`) and `org.gnome.desktop.a11y.interface/reduced-motion` (`reduce` / `no-preference`) |
+
+The **text scale factor** and the **cursor size** come from each desktop's store; a DPI is divided by 96, and a size of 0 or less is the cursor theme's default (`null`):
+
+| Desktop environment                               | Text scale factor                                                                         | Cursor size                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `kde`                                             | `1` under Wayland (`xdgSessionType`); under X11 `kdeForceFontDpi` / 96, `1` when unforced | `kdeCursorSize`, `24` when missing           |
+| `xfce`                                            | `xfceDpi` / 96, `1` when missing, `null` when 0 or less or not a number                   | `xfceCursorSize`                             |
+| `cinnamon`                                        | `org.cinnamon.desktop.interface/text-scaling-factor` (above 0)                            | `org.cinnamon.desktop.interface/cursor-size` |
+| `mate`                                            | `org.mate.font-rendering/dpi` / 96 (0 or less is the automatic DPI: `null`)               | `org.mate.peripherals-mouse/cursor-size`     |
+| `cosmic`                                          | `null`                                                                                    | `cosmicCursorSize`                           |
+| `lxqt`                                            | `null`                                                                                    | `lxqtCursorSize`                             |
+| `gnome`, `budgie`, `pantheon`, `unity`, `unknown` | `org.gnome.desktop.interface/text-scaling-factor` (above 0)                               | `org.gnome.desktop.interface/cursor-size`    |
+
+`textScaleFactor` is the desktop preference as read. A webview may already apply part of it (WebKitGTK follows the font DPI), so `@oito2/ui` doesn't scale text unless asked: a `SystemSettingsScope` (or `SystemScope`) with `applyTextScale` makes the `ThemeProvider` inside it set `--oito2-text-scale` to the factor on KDE Plasma, Xfce, Cinnamon, MATE, COSMIC and LXQt, whose text scale the webview doesn't follow; the type styles multiply their sizes by it. The factor replaces the scale instead of multiplying it, and the GNOME family (GNOME, Budgie, Pantheon, Unity and unknown desktops) and the other platforms keep the webview's own text size. `appliedTextScale(settings)` returns the factor that applies. It is off by default until the LiveCD round measures each desktop.
+
+When `reduceMotion` is `true`, the `ThemeProvider` sets `data-oito2-reduce-motion` on its root: every animation that `prefers-reduced-motion: reduce` turns off turns off inside it too, and the components that animate from script (page transitions, carousels, alerts, tours, the table of contents, the marquee, animated icons, skeletons) check both. Reduced motion is the system setting **or** the browser query; the setting never turns animations back on. The cursor size is only exposed.
+
+On **Windows and macOS** (and any non-Linux platform), there is no desktop environment, the style and layout are the platform defaults, `accentColor` is `systemAccent`, `colorScheme` is the `colorScheme` of `RawSettings`, `highContrast` is `systemHighContrast`, `reduceMotion` is `systemReduceMotion`, `textScaleFactor` is `systemTextScaleFactor` and `cursorSize` is `null`.
 
 The button layout parsers live in `@oito2/ui` (`WindowButtonLayout.parseGnome`, `parseKde`, `parseXfwm`); they skip unknown tokens and repeated buttons.
 

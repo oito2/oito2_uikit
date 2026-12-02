@@ -96,19 +96,26 @@ function tokensCss(): string {
 	const families = [typography.fontFamily, ...typography.fontFamilyFallback, 'sans-serif'];
 	add('font-family', families.map(family).join(', '));
 	add('font-weight-emphasis', typography.emphasisWeight);
+	// The type styles are declared again on every theme root, so the text scale a
+	// ThemeProvider sets (--oito2-text-scale) multiplies the font sizes inside it.
+	const type: string[] = [];
+	const addType = (name: string, value: string | number) =>
+		type.push(`\t\t--oito2-${name}: ${value};`);
 	for (const [name, style] of Object.entries(typography.scale)) {
 		const prefix = `type-${kebab(name)}`;
-		add(`${prefix}-size`, `${style.fontSize}px`);
-		add(`${prefix}-line-height`, style.lineHeight);
-		add(`${prefix}-weight`, style.fontWeight);
-		add(`${prefix}-tracking`, `${style.letterSpacing}px`);
-		add(
+		const size = `calc(${style.fontSize}px * var(--oito2-text-scale, 1))`;
+		addType(`${prefix}-size`, size);
+		addType(`${prefix}-line-height`, style.lineHeight);
+		addType(`${prefix}-weight`, style.fontWeight);
+		addType(`${prefix}-tracking`, `${style.letterSpacing}px`);
+		addType(
 			prefix,
-			`${style.fontWeight} ${style.fontSize}px / ${style.lineHeight} var(--oito2-font-family)`
+			`${style.fontWeight} ${size} / ${style.lineHeight} var(--oito2-font-family)`
 		);
 	}
 	return file('packages/ui/src/lib/tokens/values.ts', [
-		['\t:root {', ...lines, '\t}'].join('\n')
+		['\t:root {', ...lines, '\t}'].join('\n'),
+		['\t:root,\n\t.oito2-theme {', ...type, '\t}'].join('\n')
 	]);
 }
 

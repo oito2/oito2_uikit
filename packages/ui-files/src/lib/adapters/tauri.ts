@@ -33,6 +33,31 @@ export function dropPositionToCss(
 	return { x: position.x / scale, y: position.y / scale };
 }
 
+/**
+ * Whether `hit`, the topmost element under the pointer, is `element` or inside it, crossing
+ * the shadow roots between them.
+ */
+export function isDropHit(element: Element, hit: Element | null): boolean {
+	for (let node: Node | null = hit; node;) {
+		if (node === element) return true;
+		// A shadow root (node type 11, a document fragment) leads on to its host element.
+		node =
+			node.parentNode ?? (node.nodeType === 11 ? ((node as ShadowRoot).host ?? null) : null);
+	}
+	return false;
+}
+
+/** Returns the topmost element at `x`, `y` in CSS pixels, looking inside open shadow roots. */
+function elementAt(document: Document, x: number, y: number): Element | null {
+	let hit = document.elementFromPoint(x, y);
+	while (hit?.shadowRoot) {
+		const inner = hit.shadowRoot.elementFromPoint(x, y);
+		if (inner === null || inner === hit) break;
+		hit = inner;
+	}
+	return hit;
+}
+
 /** Returns a `PickedFile` for the file system `path`; `isDirectory` marks a folder. */
 export function pathFile(path: string, options: { isDirectory?: boolean } = {}): PickedFile {
 	return {
@@ -80,11 +105,12 @@ export function dialogFilters(
  * The app registers `tauri-plugin-dialog` and `tauri-plugin-fs` and grants
  * `dialog:allow-open`, `dialog:allow-save`, `fs:allow-stat`, `fs:allow-read-file` and
  * `fs:allow-write-file`; both plugins add the chosen and dropped paths to the fs scope, so
- * no wider scope is needed. A dropped folder is added to the fs plugin's runtime scope
- * recursively (its `scopeDroppedPaths` option, on by default) even though
- * `FileUploadController` refuses it; an app that never accepts folders can set
- * `plugins.fs.scopeDroppedPaths` to `false` and grant an explicit `fs:scope` instead. The
- * suggested save location is the downloads directory.
+ * no wider scope is needed. `fs:allow-stat` also tells dropped folders from files. A dropped
+ * folder is added to the fs plugin's runtime scope recursively (its `scopeDroppedPaths`
+ * option, on by default), which a `FileUploadController` with `acceptDirectories` needs to
+ * read inside it; an app that never accepts folders can set `plugins.fs.scopeDroppedPaths`
+ * to `false` and grant an explicit `fs:scope` instead. A drop goes to the topmost element
+ * under the pointer. The suggested save location is the downloads directory.
  */
 export function tauriFilesAdapter(): FilesAdapter {
 	return {
@@ -132,11 +158,14 @@ export function tauriFilesAdapter(): FilesAdapter {
 				}
 			};
 			const isWindows = Platform.current().isWindows;
-			/** Whether the `position` of the event, converted to CSS pixels, lies inside the element. */
+			/**
+			 * Whether the topmost element at the `position` of the event, converted to CSS
+			 * pixels, is the element or inside it, so a drop zone covered by a dialog or
+			 * another element doesn't receive the drop.
+			 */
 			const inside = (position: { x: number; y: number }) => {
 				const { x, y } = dropPositionToCss(position, isWindows, window.devicePixelRatio);
-				const box = element.getBoundingClientRect();
-				return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+				return isDropHit(element, elementAt(element.ownerDocument, x, y));
 			};
 			(async () => {
 				const [{ getCurrentWebview }, { stat }] = await Promise.all([

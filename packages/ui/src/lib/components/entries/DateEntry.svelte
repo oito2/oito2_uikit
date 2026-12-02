@@ -32,7 +32,7 @@
 	import type { IconComponent } from '../icon.js';
 	import * as Popover from '../popover/popover/index.js';
 	import { useLocale } from '../../l10n/locale.js';
-	import { dateOnly, formatCompactDate, parseCompactDate } from './date-time.js';
+	import { dateOnly, formatCompactDate, parseDate } from './date-time.js';
 	import ParsedEntry from './ParsedEntry.svelte';
 
 	interface Props extends Omit<HTMLInputAttributes, 'children' | 'value' | 'min' | 'max'> {
@@ -78,7 +78,7 @@
 	function parse(text: string): { value: Date | null } | { error: string } {
 		if (!text.trim())
 			return acceptEmpty ? { value: null } : { error: strings.invalidDateFormat };
-		const date = parseCompactDate(text, locale.locale);
+		const date = parseDate(text, locale.locale);
 		if (!date) return { error: strings.invalidDateFormat };
 		const tooEarly = min !== undefined && date < dateOnly(min);
 		const tooLate = max !== undefined && date > dateOnly(max);

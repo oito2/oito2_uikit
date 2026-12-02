@@ -18,7 +18,8 @@
 <!--
   @component
   A search text field with a search icon and a clear button that shows while it has text.
-  Escape clears the text; Escape again on the empty field calls `onEscape`. The hint and
+  Escape clears the text; Escape again on the empty field calls `onEscape`, or, without it,
+  reaches the ancestors, so a dialog or popover around the field closes. The hint and
   the clear button label follow the active locale. Bind `value`, or set `defaultValue`
   and listen to `onValueChange`.
 -->
@@ -114,9 +115,15 @@
 		onkeydown?.(event);
 		if (event.defaultPrevented) return;
 		if (event.key === 'Escape') {
-			event.preventDefault();
-			if (model.current) clear();
-			else onEscape?.();
+			// On the empty field without `onEscape`, Escape is left to the ancestors, so a
+			// dialog or popover around the field closes.
+			if (model.current) {
+				event.preventDefault();
+				clear();
+			} else if (onEscape) {
+				event.preventDefault();
+				onEscape();
+			}
 		} else if (event.key === 'Enter') onSubmit?.(model.current);
 	}}
 	class="oito2-search-field"

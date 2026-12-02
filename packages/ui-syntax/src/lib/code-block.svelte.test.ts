@@ -19,9 +19,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import CodeBlockHarness from '../tests/CodeBlockHarness.svelte';
+import { setBackgroundTokenizer } from './background-highlight.js';
 import CodeBlock from './CodeBlock.svelte';
+import { Highlighter, type HighlightTokens } from './highlighter.js';
 
 let clipboard: ClipboardStub | undefined;
+
+/** Returns the status region of the highlighting notice of the first code block. */
+const status = () =>
+	page.elementLocator(document.querySelector('.oito2-code-block-status') as HTMLElement);
 
 afterEach(() => {
 	clipboard?.restore();
@@ -95,6 +101,157 @@ describe('CodeBlock', () => {
 			.poll(() => document.querySelector('.oito2-code-block')?.getAttribute('data-language'))
 			.toBe('typescript');
 		expect(detected.length).toBe(reports);
+	});
+
+	it('tints the highlighted lines inside the code, hidden from assistive technologies', async () => {
+		render(CodeBlockHarness, {
+			code: 'a\nb\nc\n',
+			language: null,
+			highlightedLines: [3, 0, 2, 4, 2, 1.5]
+		});
+		const block = document.querySelector('.oito2-code-block') as HTMLElement;
+		const marks = [...block.querySelectorAll<HTMLElement>('.oito2-code-block-highlight')];
+		expect(marks.map((mark) => mark.dataset.line)).toEqual(['2', '3']);
+		expect(
+			block.querySelector('.oito2-code-block-highlights')?.getAttribute('aria-hidden')
+		).toBe('true');
+		const line = parseFloat(getComputedStyle(marks[0] as HTMLElement).height);
+		expect(line).toBeCloseTo(13 * 1.45, 1);
+		expect(
+			(marks[1] as HTMLElement).offsetTop - (marks[0] as HTMLElement).offsetTop
+		).toBeCloseTo(line, 0);
+		expect(getComputedStyle(marks[0] as HTMLElement).borderInlineStartWidth).toBe('3px');
+	});
+
+	it('shows code longer than maxHighlightLength as plain text without a notice', async () => {
+		render(CodeBlock, {
+			code: 'const a = 1;',
+			language: 'ts',
+			maxHighlightLength: 5,
+			label: 'Plain'
+		});
+		const block = document.querySelector('.oito2-code-block') as HTMLElement;
+		expect(block.querySelector('code')?.textContent).toBe('const a = 1;');
+		expect(block.querySelectorAll('code span')).toHaveLength(0);
+		expect(block.hasAttribute('data-language')).toBe(false);
+		expect(status().element().textContent?.trim()).toBe('');
+	});
+});
+
+describe('CodeBlock in the background', () => {
+	afterEach(() => {
+		setBackgroundTokenizer(null);
+	});
+
+	/** Replaces the background with one whose results the test settles. */
+	function controlledBackground() {
+		const requests: {
+			code: string;
+			resolve: (tokens: HighlightTokens | null) => void;
+			reject: (error: Error) => void;
+		}[] = [];
+		setBackgroundTokenizer(
+			(highlighter, code, options) =>
+				new Promise((resolve, reject) => {
+					requests.push({
+						code,
+						resolve: (tokens) =>
+							resolve(
+								tokens === undefined ? highlighter.tokenize(code, options) : tokens
+							),
+						reject
+					});
+				})
+		);
+		return requests;
+	}
+
+	const long = 'const a = 1;\n'.repeat(500);
+
+	it('shows plain text with a notice, then the colors, and announces the notice', async () => {
+		const requests = controlledBackground();
+		render(CodeBlock, { code: long, language: 'ts', label: 'Long' });
+		const block = document.querySelector('.oito2-code-block') as HTMLElement;
+		const notice = status();
+		await expect.element(notice).toHaveTextContent('Applying syntax highlighting…');
+		expect(getComputedStyle(notice.element()).pointerEvents).toBe('none');
+		expect(notice.element().getAttribute('role')).toBe('status');
+		expect(notice.element().querySelector('[tabindex]')).toBeNull();
+		expect(block.querySelector('code')?.textContent).toBe(long);
+		expect(block.querySelectorAll('code span')).toHaveLength(0);
+		expect(requests.map((request) => request.code)).toEqual([long]);
+		const request = requests[0];
+		request?.resolve(Highlighter.instance.tokenize(long, { language: 'ts' }));
+		await expect.poll(() => block.querySelectorAll('code span').length).toBeGreaterThan(0);
+		expect(block.querySelector('code')?.textContent).toBe(long);
+		expect(notice.element().textContent?.trim()).toBe('');
+		expect(block.getAttribute('data-language')).toBe('typescript');
+	});
+
+	it('drops a result that arrives after the code changed', async () => {
+		const requests = controlledBackground();
+		const props = $state({ code: long, language: 'ts', label: 'Changing' });
+		render(CodeBlock, props);
+		await expect.poll(() => requests.length).toBe(1);
+		const other = 'let b = 2;\n'.repeat(600);
+		props.code = other;
+		await expect.poll(() => requests.length).toBe(2);
+		requests[0]?.resolve(Highlighter.instance.tokenize(long, { language: 'ts' }));
+		await wait(50);
+		const block = document.querySelector('.oito2-code-block') as HTMLElement;
+		expect(block.querySelectorAll('code span')).toHaveLength(0);
+		expect(block.querySelector('code')?.textContent).toBe(other);
+		expect(status().element().textContent).toContain('Applying syntax highlighting…');
+		requests[1]?.resolve(Highlighter.instance.tokenize(other, { language: 'ts' }));
+		await expect.poll(() => block.querySelectorAll('code span').length).toBeGreaterThan(0);
+		expect(block.querySelector('code')?.textContent).toBe(other);
+	});
+
+	it('keeps plain text without the notice when the background fails', async () => {
+		const requests = controlledBackground();
+		const errors: unknown[] = [];
+		const consoleError = console.error;
+		console.error = (...args: unknown[]) => errors.push(args);
+		try {
+			render(CodeBlock, { code: long, language: 'ts', label: 'Failing' });
+			await expect.poll(() => requests.length).toBe(1);
+			requests[0]?.reject(new Error('worker gone'));
+			await expect.poll(() => status().element().textContent?.trim()).toBe('');
+			expect(document.querySelectorAll('.oito2-code-block code span')).toHaveLength(0);
+			expect(errors).toHaveLength(1);
+		} finally {
+			console.error = consoleError;
+		}
+	});
+
+	it('highlights right away up to backgroundHighlightLength and skips unknown languages', async () => {
+		const requests = controlledBackground();
+		render(CodeBlock, {
+			code: long,
+			language: 'ts',
+			backgroundHighlightLength: 20_000,
+			label: 'Now'
+		});
+		render(CodeBlock, { code: long, language: 'cobol', label: 'Unknown' });
+		await wait(50);
+		expect(requests).toEqual([]);
+		const [now, unknown] = [...document.querySelectorAll('.oito2-code-block')];
+		expect(now?.querySelectorAll('code span').length).toBeGreaterThan(0);
+		expect(unknown?.querySelectorAll('code span')).toHaveLength(0);
+	});
+
+	it('tokenizes in a Web Worker and colors the result like the UI thread', async () => {
+		render(CodeBlock, { code: long, language: 'ts', label: 'Worker' });
+		const block = document.querySelector('.oito2-code-block') as HTMLElement;
+		await expect
+			.poll(() => block.querySelectorAll('code span').length, { timeout: 10_000 })
+			.toBeGreaterThan(0);
+		const expected = Highlighter.instance.highlight(long, { language: 'ts' });
+		const shown = [...(block.querySelector('code')?.childNodes ?? [])]
+			.map((node) => node.textContent)
+			.filter((text) => text !== '');
+		expect(shown).toEqual(expected.runs.map((run) => run.text));
+		expect(status().element().textContent?.trim()).toBe('');
 	});
 });
 

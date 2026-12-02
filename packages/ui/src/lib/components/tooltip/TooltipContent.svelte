@@ -97,5 +97,11 @@
 				animation: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-tooltip,
+		:global([data-oito2-reduce-motion]) [data-state='closed'] {
+			animation: none;
+		}
 	}
 </style>

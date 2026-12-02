@@ -129,5 +129,12 @@
 				transition: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-checkbox-mark,
+		:global([data-oito2-reduce-motion]) .check,
+		:global([data-oito2-reduce-motion]) .bar {
+			transition: none;
+		}
 	}
 </style>

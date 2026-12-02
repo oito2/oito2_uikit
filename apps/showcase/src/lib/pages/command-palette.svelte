@@ -31,8 +31,11 @@
 		Commands,
 		Shortcut,
 		ShortcutLabel,
+		ShortcutsHelp,
 		Switch,
 		openCommandPalette,
+		openShortcutsHelp,
+		shortcutsHelpCommand,
 		toast,
 		type Command
 	} from '@oito2/ui';
@@ -112,7 +115,13 @@
 			icon: Terminal,
 			shortcut: paletteShortcut,
 			onInvoke: () => openCommandPalette()
-		}
+		},
+		shortcutsHelpCommand({
+			label: 'Keyboard shortcuts',
+			group: 'Help',
+			description: 'Lists the shortcuts of this page',
+			onInvoke: () => openShortcutsHelp()
+		})
 	]);
 
 	const themeCommands: Command[] = [
@@ -159,7 +168,22 @@
 			</p>
 		</section>
 		<CommandPalette />
+		<ShortcutsHelp />
 	</Commands>
+
+	<section aria-labelledby="command-palette-help">
+		<h2 id="command-palette-help">Keyboard shortcuts help</h2>
+		<p>
+			<code>shortcutsHelpCommand</code> binds F1 and Ctrl+Shift+/ (⌘? on macOS, read from the
+			physical key) to <code>openShortcutsHelp()</code>, which opens the
+			<code>ShortcutsHelp</code>
+			dialog of the scope: the commands with a shortcut, grouped, disabled ones dimmed, with a search
+			that matches labels and key names. Function keys work even with the focus in a text field.
+		</p>
+		<div class="row">
+			<Button variant="tonal" onclick={() => openShortcutsHelp()}>Show the shortcuts</Button>
+		</div>
+	</section>
 
 	<section aria-labelledby="command-palette-bound">
 		<h2 id="command-palette-bound">A palette with its own commands</h2>

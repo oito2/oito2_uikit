@@ -26,7 +26,12 @@ export interface ListCollectionOptions<T> {
 	getLabel?: (item: T) => string;
 	/** Whether an item can't be selected or focused. Defaults to never. */
 	isDisabled?: (item: T) => boolean;
-	/** Returns the group name of an item, or `null` when it has none. */
+	/**
+	 * Returns the group name of an item, or `null` when it has none. With it, `items` keeps
+	 * the items of each group together: the groups follow the order in which each first
+	 * appears, and the items of a group keep their relative order, so keyboard navigation,
+	 * typeahead and range selection follow the order the groups are shown in.
+	 */
 	getGroup?: (item: T) => string | null | undefined;
 }
 
@@ -37,6 +42,27 @@ export interface ListGroup<T> {
 }
 
 /**
+ * Returns `items` with the items of each group together, the groups in the order they first
+ * appear and the items in their original order; returns `items` unchanged without `getGroup`.
+ */
+function byGroup<T>(
+	items: T[],
+	getGroup: ((item: T) => string | null | undefined) | undefined
+): T[] {
+	if (!getGroup) return items;
+	const groups = new Map<string | null, T[]>();
+	for (const item of items) {
+		const group = getGroup(item) ?? null;
+		let list = groups.get(group);
+		if (!list) groups.set(group, (list = []));
+		list.push(item);
+	}
+	const result: T[] = [];
+	for (const list of groups.values()) result.push(...list);
+	return result;
+}
+
+/**
  * An immutable list of items with the accessors a list, select or autocomplete needs: a
  * unique string value, a display label, a disabled flag and an optional group per item.
  *
@@ -44,7 +70,7 @@ export interface ListGroup<T> {
  * collection.
  */
 export class ListCollection<T> {
-	/** The items, in order. */
+	/** The items, in order, with the items of each group together. */
 	readonly items: readonly T[];
 
 	readonly #options: ListCollectionOptions<T>;
@@ -59,7 +85,7 @@ export class ListCollection<T> {
 	 * Throws a `TypeError` when two items share a value.
 	 */
 	constructor(items: Iterable<T>, options: ListCollectionOptions<T> = {}) {
-		this.items = Object.freeze([...items]);
+		this.items = Object.freeze(byGroup([...items], options.getGroup));
 		this.#options = options;
 		this.#getValue =
 			options.getValue ?? ((item) => (typeof item === 'string' ? item : String(item)));

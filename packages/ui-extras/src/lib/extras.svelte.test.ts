@@ -306,6 +306,16 @@ describe('NavigationMenu', () => {
 		await expect.element(page.getByRole('link', { name: 'Guide' })).toHaveFocus();
 	});
 
+	it('moves the focus into a panel the pointer opened when Down is pressed', async () => {
+		render(ExtrasHarness, { show: 'menu' });
+		await page.getByRole('button', { name: 'Docs' }).hover();
+		await expect.element(page.getByRole('link', { name: 'Guide' })).toBeVisible();
+		await expect.element(page.getByRole('link', { name: 'Guide' })).not.toHaveFocus();
+		el(page.getByRole('button', { name: 'Docs' })).focus();
+		await userEvent.keyboard('{ArrowDown}');
+		await expect.element(page.getByRole('link', { name: 'Guide' })).toHaveFocus();
+	});
+
 	it('opens on hover after a delay and switches panels at once', async () => {
 		render(ExtrasHarness, { show: 'menu' });
 		await page.getByRole('button', { name: 'Products' }).hover();

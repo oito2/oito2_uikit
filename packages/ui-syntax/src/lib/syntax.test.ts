@@ -25,7 +25,7 @@ import { presetColorTheme, themePresetNames } from '@oito2/ui-themes';
 import lua from 'highlight.js/lib/languages/lua';
 import { describe, expect, it } from 'vitest';
 import fixture from '../fixtures/parity/syntax.json' with { type: 'json' };
-import { Highlighter, type SyntaxRun } from './highlighter.js';
+import { Highlighter, highlightedCodeOf, type SyntaxRun } from './highlighter.js';
 import { HighlighterTheme, roleOfScope, scopeRoles } from './highlighter-theme.js';
 import { defaultLanguages } from './languages.js';
 
@@ -182,6 +182,48 @@ describe('Highlighter', () => {
 		const guessed = highlighter.highlight(dart, { autoDetect: true });
 		expect(guessed.language).not.toBeNull();
 		expect(guessed.runs.length).toBeGreaterThan(1);
+	});
+
+	it('answers to the gitignore aliases and never guesses gitignore', () => {
+		for (const name of ['gitignore', 'ignore', 'dockerignore', 'GitIgnore']) {
+			expect(highlighter.supports(name), name).toBe(true);
+			expect(highlighter.modeOf(name), name).toBe(highlighter.modeOf('gitignore'));
+			expect(highlighter.highlight('*.log', { language: name }).language).toBe('gitignore');
+		}
+		expect(highlighter.modeOf('gitignore')?.name).toBe('gitignore');
+		expect(highlighter.modeOf('cobol')).toBeUndefined();
+		const guessed = highlighter.highlight('# comment\n*.log\n!keep.log\n/build/\n', {
+			autoDetect: true
+		});
+		expect(guessed.language).not.toBe('gitignore');
+	});
+
+	it('tokenizes without colors and colors the tokens like highlight', () => {
+		for (const sample of fixture.samples) {
+			const tokens = highlighter.tokenize(sample.code, { language: sample.language });
+			expect(tokens, sample.language).not.toBeNull();
+			if (tokens === null) continue;
+			expect(tokens.code).toBe(sample.code);
+			expect(tokens.ends.length).toBe(tokens.scopes.length);
+			expect(tokens.ends.at(-1)).toBe(sample.code.length);
+			// Neighboring runs never share a scope.
+			for (let i = 1; i < tokens.scopes.length; i++)
+				expect(tokens.scopes[i]).not.toBe(tokens.scopes[i - 1]);
+			expect(highlightedCodeOf(structuredClone(tokens))).toEqual(
+				highlighter.highlight(sample.code, { language: sample.language })
+			);
+		}
+		expect(highlighter.tokenize('x = 1', { language: 'cobol' })).toBeNull();
+		expect(highlighter.tokenize(dart)).toBeNull();
+		expect(highlighter.tokenize(dart, { autoDetect: true })?.language).toEqual(
+			expect.any(String)
+		);
+		const empty = highlighter.tokenize('', { language: 'ts' });
+		expect(empty && [...empty.ends]).toEqual([]);
+		expect(highlighter.highlight('', { language: 'ts' })).toEqual({
+			language: 'typescript',
+			runs: []
+		});
 	});
 
 	it('accepts extra languages', () => {

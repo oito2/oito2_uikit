@@ -32,7 +32,7 @@ A color scheme (`ColorTheme`) is computed in TypeScript from a brightness, an ac
 - `createColorTheme({ brightness, accent, highContrast })` builds the **base scheme**: GTK-style neutrals with the accent as the primary hue, plus the Material 3 roles seeded from the accent.
 - `colorThemeFromRoles(roles)` builds a scheme from the few role colors a theme family publishes; `@oito2/ui-themes` uses it for its 13 presets (Everforest, Rosé Pine, Nord, Dracula/Alucard, Catppuccin).
 
-Either way, text, outline, semantic and syntax colors are raised until they reach WCAG AA (AAA with high contrast) against every surface of the scheme.
+Either way, text, outline, semantic and syntax colors are raised until they reach WCAG AA (AAA with high contrast) against every surface of the scheme (syntax colors also on a highlighted code line).
 
 ## 3. ThemeProvider
 
@@ -87,6 +87,9 @@ Components that adapt to the operating system read a `SystemSettings` object fro
 | `accentColor`        | The system accent as hex, or `null`                               |
 | `colorScheme`        | `light` or `dark` as the system asks, or `null`                   |
 | `highContrast`       | Whether the system asks for high contrast                         |
+| `reduceMotion`       | Whether the system asks for reduced motion, or `null`             |
+| `textScaleFactor`    | The text scale the desktop sets, or `null`                        |
+| `cursorSize`         | The cursor size in pixels, or `null`                              |
 
 Without a scope, components use `fallbackSystemSettings`, derived from the platform alone. In a Tauri app, `SystemSettingsScope` from `@oito2/ui-settings` fills the scope with the real values read by `tauri-plugin-oito2-settings`, and keeps them up to date. Placed outside the `ThemeProvider`, it makes the theme follow the system accent and contrast too:
 

@@ -37,6 +37,7 @@ import {
 import type { Brightness, ColorRoles } from './color-roles.js';
 import {
 	ensureSyntaxContrast,
+	highlightedLineOf,
 	type SyntaxPalette,
 	type SyntaxPaletteInput
 } from './syntax-palette.js';
@@ -267,7 +268,8 @@ function seedScheme(seed: ColorValue, brightness: Brightness): Record<ColorSchem
 }
 
 // Derives the chrome colors, raises text, outline, semantic and syntax colors to the
-// contrast targets against every surface, and fills the rest from a seed of the primary.
+// contrast targets against every surface (syntax colors also against a highlighted code
+// line), and fills the rest from a seed of the primary.
 function assemble(raw: RawColors): ColorTheme {
 	const isDark = raw.brightness === 'dark';
 	const textTarget = raw.highContrast ? Contrast.textAAA : Contrast.textAA;
@@ -350,7 +352,11 @@ function assemble(raw: RawColors): ColorTheme {
 			titleBar: colorToHex(raw.titleBar),
 			dialog: colorToHex(dialog)
 		},
-		syntax: ensureSyntaxContrast(raw.syntax, surfaces, textTarget)
+		syntax: ensureSyntaxContrast(
+			raw.syntax,
+			[...surfaces, highlightedLineOf(raw.primary, raw.surfaceContainer)],
+			textTarget
+		)
 	};
 }
 

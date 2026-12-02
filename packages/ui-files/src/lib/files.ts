@@ -24,7 +24,10 @@ export interface PickedFile {
 	readonly path: string | null;
 	/** The MIME type, such as `image/png`, or `null` when unknown. */
 	readonly mimeType: string | null;
-	/** Whether the item is a directory, which a `FileUploadController` refuses. */
+	/**
+	 * Whether the item is a directory, which a `FileUploadController` refuses unless its
+	 * `acceptDirectories` option is on.
+	 */
 	readonly isDirectory: boolean;
 	/** The browser file, on the web. */
 	readonly file?: File;
@@ -201,6 +204,9 @@ export function webFile(file: File, options: { isDirectory?: boolean } = {}): Pi
 		bytes: async () => new Uint8Array(await file.arrayBuffer())
 	};
 }
+
+/** The largest image file, in bytes, that a `FileUpload` reads for its thumbnail: 20 MiB. */
+export const maxPreviewFileSize = 20 * 1024 * 1024;
 
 /** Whether `file` is an image a browser shows, by MIME type or extension; SVG files are left out. */
 export function isPreviewableImage(file: PickedFile): boolean {

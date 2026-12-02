@@ -40,10 +40,12 @@ import typescriptLanguage from 'highlight.js/lib/languages/typescript';
 import xmlLanguage from 'highlight.js/lib/languages/xml';
 import yamlLanguage from 'highlight.js/lib/languages/yaml';
 import type { LanguageFn } from 'highlight.js';
+import { gitignoreLanguage } from './gitignore-language.js';
 
 /**
- * The languages a `Highlighter` registers by default, keyed by name: the same 27 as
- * oito2_ui. highlight.js ships about 190 more grammars under
+ * The languages a `Highlighter` registers by default, keyed by name: the same 28 as
+ * oito2_ui. All come from highlight.js except `gitignore` (`gitignoreLanguage`), written for
+ * this package, which also answers to the `ignore` and `dockerignore` aliases. highlight.js ships about 190 more grammars under
  * `highlight.js/lib/languages/`; pass them to a `Highlighter` to add them. Only the
  * grammars imported end up in the app.
  */
@@ -56,6 +58,7 @@ export const defaultLanguages: Readonly<Record<string, LanguageFn>> = Object.fre
 	dart: dartLanguage,
 	diff: diffLanguage,
 	dockerfile: dockerfileLanguage,
+	gitignore: gitignoreLanguage,
 	go: goLanguage,
 	html: xmlLanguage,
 	ini: iniLanguage,

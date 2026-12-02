@@ -151,5 +151,13 @@
 				transition: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-switch-mark,
+		:global([data-oito2-reduce-motion]) .thumb,
+		:global([data-oito2-reduce-motion]) .on-shape,
+		:global([data-oito2-reduce-motion]) .off-shape {
+			transition: none;
+		}
 	}
 </style>

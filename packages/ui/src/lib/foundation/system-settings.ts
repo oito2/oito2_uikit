@@ -24,7 +24,8 @@ import {
 
 /**
  * The operating system preferences that shape an oito2 app: platform, desktop
- * environment, window controls, accent color, light or dark preference and contrast.
+ * environment, window controls, accent color, light or dark preference, contrast, reduced
+ * motion, text scale and cursor size.
  * `fallbackSystemSettings` derives them from the platform alone; `@oito2/ui-settings`
  * reads the real ones.
  */
@@ -46,13 +47,26 @@ export interface SystemSettings {
 	readonly colorScheme: Brightness | null;
 	/** Whether the system asks for high contrast. */
 	readonly highContrast: boolean;
+	/**
+	 * Whether the system asks for reduced motion, or `null` when it is unknown. A webview may
+	 * already follow part of this through `prefers-reduced-motion`.
+	 */
+	readonly reduceMotion: boolean | null;
+	/**
+	 * The text scale the desktop sets, such as `1.25`, or `null` when it is unknown. It is the
+	 * desktop preference as read: a webview may already apply part of it to its fonts.
+	 */
+	readonly textScaleFactor: number | null;
+	/** The cursor size in pixels, or `null` when it is unknown or the cursor theme's default. */
+	readonly cursorSize: number | null;
 }
 
 /**
  * Returns settings derived from `platform` only. On native Linux the desktop environment
  * defaults to `unknown`; elsewhere it is `null`. The control style and button layout follow
  * `resolveWindowControlStyle` and `WindowButtonLayout.defaultFor`; there is no accent color
- * nor color scheme preference, and high contrast is off.
+ * nor color scheme preference, high contrast is off, and reduced motion, the text scale and
+ * the cursor size are unknown.
  */
 export function fallbackSystemSettings(
 	platform: Platform,
@@ -70,6 +84,35 @@ export function fallbackSystemSettings(
 		windowButtonLayout: WindowButtonLayout.defaultFor(windowControlStyle),
 		accentColor: null,
 		colorScheme: null,
-		highContrast: false
+		highContrast: false,
+		reduceMotion: null,
+		textScaleFactor: null,
+		cursorSize: null
 	};
+}
+
+/** The desktops whose text scale a webview doesn't follow through the GNOME settings. */
+const ownTextScaleDesktops: ReadonlySet<string> = new Set([
+	'kde',
+	'xfce',
+	'cinnamon',
+	'mate',
+	'cosmic',
+	'lxqt'
+]);
+
+/**
+ * Returns the text scale a `ThemeProvider` applies for `settings`, or `null` to leave the
+ * text as the webview sizes it: the known `textScaleFactor` on KDE Plasma, Xfce, Cinnamon,
+ * MATE, COSMIC and LXQt, whose text scale the webview doesn't read. On the GNOME family
+ * (GNOME, Budgie, Pantheon, Unity and unknown desktops) and on other platforms the webview
+ * already follows the system text scale, so nothing is applied. The factor replaces the
+ * scale instead of multiplying it.
+ */
+export function appliedTextScale(settings: SystemSettings): number | null {
+	const factor = settings.textScaleFactor;
+	const desktop = settings.desktopEnvironment;
+	if (factor == null || !(factor > 0) || desktop == null || !ownTextScaleDesktops.has(desktop))
+		return null;
+	return factor;
 }

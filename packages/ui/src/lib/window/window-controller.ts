@@ -58,6 +58,33 @@ export interface WindowController {
 	showMenu(position?: { x: number; y: number }): Promise<void>;
 }
 
+/** Asked before the window closes; resolves to whether the window may close. */
+export type WindowCloseHandler = () => Promise<boolean>;
+
+/**
+ * A window controller that asks handlers before the window closes, such as the handler of
+ * an `UnsavedChangesGuard` with unsaved changes.
+ *
+ * While at least one handler is added, a request to close the window, from the title bar,
+ * the keyboard or the window manager, waits for the handlers, the last added first, and
+ * closes the window only when every one of them resolves to true; a handler that throws
+ * keeps the window open. Without handlers the window closes as usual.
+ */
+export interface WindowCloseGuard {
+	/** Adds `handler`, asked before the window closes; returns a function that removes it. */
+	addCloseHandler(handler: WindowCloseHandler): () => void;
+}
+
+/** Whether `controller` also asks handlers before the window closes. */
+export function isWindowCloseGuard(
+	controller: WindowController | null | undefined
+): controller is WindowController & WindowCloseGuard {
+	return (
+		controller != null &&
+		typeof (controller as Partial<WindowCloseGuard>).addCloseHandler === 'function'
+	);
+}
+
 const key = Symbol('oito2.window-controller');
 
 /** A live view of the window controller provided to a component. */

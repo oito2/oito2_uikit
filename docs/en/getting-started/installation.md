@@ -40,14 +40,15 @@ pnpm add @oito2/ui
 
 Add the optional packages you use:
 
-| Package              | Adds                                                                | Rust side                                |
-| -------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
-| `@oito2/ui-themes`   | The 13 named color presets                                          | —                                        |
-| `@oito2/ui-syntax`   | Syntax highlighting and a code block                                | —                                        |
-| `@oito2/ui-extras`   | QR code, signature pad, image cropper, navigation menu              | —                                        |
-| `@oito2/ui-files`    | File upload, drop zone and download                                 | `tauri-plugin-dialog`, `tauri-plugin-fs` |
-| `@oito2/ui-window`   | The window controller for the title bars                            | `tauri-plugin-oito2-window`              |
-| `@oito2/ui-settings` | The real system settings (desktop, button layout, accent, contrast) | `tauri-plugin-oito2-settings`            |
+| Package                 | Adds                                                                | Rust side                                |
+| ----------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| `@oito2/ui-themes`      | The 13 named color presets                                          | —                                        |
+| `@oito2/ui-syntax`      | Syntax highlighting and a code block                                | —                                        |
+| `@oito2/ui-code-editor` | A code editor (needs `@oito2/ui-syntax`)                            | —                                        |
+| `@oito2/ui-extras`      | QR code, signature pad, image cropper, navigation menu              | —                                        |
+| `@oito2/ui-files`       | File upload, drop zone and download                                 | `tauri-plugin-dialog`, `tauri-plugin-fs` |
+| `@oito2/ui-window`      | The window controller for the title bars                            | `tauri-plugin-oito2-window`              |
+| `@oito2/ui-settings`    | The real system settings (desktop, button layout, accent, contrast) | `tauri-plugin-oito2-settings`            |
 
 ### 2. Styles and fonts
 
@@ -93,6 +94,7 @@ Grant the permissions to the window in a capability file (`src-tauri/capabilitie
 		"core:window:allow-minimize",
 		"core:window:allow-toggle-maximize",
 		"core:window:allow-close",
+		"core:window:allow-destroy",
 		"core:window:allow-start-dragging",
 		"core:window:allow-start-resize-dragging",
 		"oito2-window:default",

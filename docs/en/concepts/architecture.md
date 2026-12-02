@@ -70,6 +70,7 @@ CI runs `pnpm generate:check` so the generated CSS never drifts from its sources
 | `packages/ui`                         | `@oito2/ui`: tokens, color themes, foundation (platform, desktop environment, button layout, system scope), localization, interaction primitives, window chrome, collections, shortcuts, attachments and the components |
 | `packages/ui-themes`                  | `@oito2/ui-themes`: the 13 named presets and `presets.css`                                                                                                                                                              |
 | `packages/ui-syntax`                  | `@oito2/ui-syntax`: highlight.js colored with the scheme's syntax roles, `CodeBlock`, JetBrains Mono                                                                                                                    |
+| `packages/ui-code-editor`             | `@oito2/ui-code-editor`: `CodeEditor` on CodeMirror 6, colored by the highlighter of `ui-syntax`                                                                                                                        |
 | `packages/ui-extras`                  | `@oito2/ui-extras`: QR code, signature pad, image cropper, navigation menu                                                                                                                                              |
 | `packages/ui-files`                   | `@oito2/ui-files`: file upload, drop zone and download, with a Tauri adapter and a browser adapter                                                                                                                      |
 | `packages/ui-window`                  | `@oito2/ui-window`: `initWindow`, `NativeWindowController`, `WindowResizeHandles`                                                                                                                                       |
@@ -105,17 +106,18 @@ Inside `packages/ui/src/lib`:
 
 ### npm (runtime)
 
-| Dependency                                           | Used by                                          | Why                                                                                                                       |
-| ---------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `svelte` (peer, `^5.57.0`)                           | every package                                    | The component framework, in runes mode                                                                                    |
-| `@floating-ui/dom`                                   | `@oito2/ui`                                      | The only positioning dependency: places popovers, menus, tooltips and selects next to their anchor and keeps them in view |
-| `@lucide/svelte`                                     | `@oito2/ui`, `ui-extras`, `ui-files`             | Icons, imported one by one so bundlers keep only those used; re-exported by `@oito2/ui/icons`                             |
-| `@material/material-color-utilities`                 | `@oito2/ui`                                      | The Material 3 tonal-spot scheme seeded from the accent, so the roles match Flutter's `ColorScheme`                       |
-| `@catppuccin/palette`                                | `@oito2/ui-themes`                               | The official Catppuccin colors for the four Catppuccin presets                                                            |
-| `highlight.js`                                       | `@oito2/ui-syntax`                               | Tokenizes source code for syntax highlighting                                                                             |
-| `qrcode-generator`                                   | `@oito2/ui-extras`                               | Encodes QR codes                                                                                                          |
-| `@tauri-apps/api`                                    | `ui-window`, `ui-settings`, `ui-files`, showcase | IPC (`invoke`, events) and the window API; loaded with dynamic `import()` or guarded by `isTauri()`                       |
-| `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-fs` | `@oito2/ui-files`                                | The native file chooser, Save as dialog and file reads and writes in Tauri                                                |
+| Dependency                                                      | Used by                                          | Why                                                                                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `svelte` (peer, `^5.57.0`)                                      | every package                                    | The component framework, in runes mode                                                                                    |
+| `@floating-ui/dom`                                              | `@oito2/ui`                                      | The only positioning dependency: places popovers, menus, tooltips and selects next to their anchor and keeps them in view |
+| `@lucide/svelte`                                                | `@oito2/ui`, `ui-extras`, `ui-files`             | Icons, imported one by one so bundlers keep only those used; re-exported by `@oito2/ui/icons`                             |
+| `@material/material-color-utilities`                            | `@oito2/ui`                                      | The Material 3 tonal-spot scheme seeded from the accent, so the roles match Flutter's `ColorScheme`                       |
+| `@catppuccin/palette`                                           | `@oito2/ui-themes`                               | The official Catppuccin colors for the four Catppuccin presets                                                            |
+| `highlight.js`                                                  | `@oito2/ui-syntax`                               | Tokenizes source code for syntax highlighting                                                                             |
+| `@codemirror/state`, `@codemirror/view`, `@codemirror/commands` | `@oito2/ui-code-editor`                          | The editing core of `CodeEditor`: document, selection, undo, keymaps and gutters                                          |
+| `qrcode-generator`                                              | `@oito2/ui-extras`                               | Encodes QR codes                                                                                                          |
+| `@tauri-apps/api`                                               | `ui-window`, `ui-settings`, `ui-files`, showcase | IPC (`invoke`, events) and the window API; loaded with dynamic `import()` or guarded by `isTauri()`                       |
+| `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-fs`            | `@oito2/ui-files`                                | The native file chooser, Save as dialog and file reads and writes in Tauri                                                |
 
 ### Rust
 
@@ -153,4 +155,4 @@ Every version is declared once: npm versions in the `catalog:` of `pnpm-workspac
 | One version for every package and crate                      | Changesets uses a fixed group for `@oito2/*`, and `tools/release/sync-versions.ts` copies the version to Cargo and the showcase, so a tag names a consistent set.                              |
 | GPL-3.0                                                      | oito2 is free software; every hand-written source file carries the GPL-3.0 header from `tools/templates/`.                                                                                     |
 
-The complete conventions are in [`.instructions/TAURI-SVELTEKIT.md`](../../../.instructions/TAURI-SVELTEKIT.md) and [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
+The complete conventions are in [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).

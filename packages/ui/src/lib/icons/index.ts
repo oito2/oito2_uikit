@@ -18,3 +18,4 @@
 
 export * from '@lucide/svelte';
 export { freedesktopIcon, freedesktopIcons } from './freedesktop-icons.js';
+export { freedesktopIconForMimeType, freedesktopIconNameForMimeType } from './mime-icons.js';

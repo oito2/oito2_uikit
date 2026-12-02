@@ -19,6 +19,7 @@ import {
 	formatCompactDate,
 	formatTime,
 	parseCompactDate,
+	parseDate,
 	parseTime,
 	uses12HourClock
 } from './entries/date-time.js';
@@ -38,6 +39,9 @@ describe('highlightRanges', () => {
 	it('matches decomposed accents, ß and dotted capitals in place', () => {
 		expect(highlightRanges('ação', 'acao')).toEqual([{ start: 0, end: 6 }]);
 		expect(highlightRanges('Straße', 'strasse')).toEqual([{ start: 0, end: 6 }]);
+		// A match that ends inside the ss of ß takes the whole ß.
+		expect(highlightRanges('Straße', 'stras')).toEqual([{ start: 0, end: 5 }]);
+		expect(highlightRanges('Maße', 'mas')).toEqual([{ start: 0, end: 3 }]);
 		expect(highlightRanges('İstanbul', 'stan')).toEqual([{ start: 1, end: 5 }]);
 	});
 
@@ -103,7 +107,7 @@ describe('parseTime', () => {
 describe('compact dates', () => {
 	it('formats in the locale order', () => {
 		const date = new Date(2026, 1, 3);
-		expect(formatCompactDate(date, 'en')).toBe('2/3/2026');
+		expect(formatCompactDate(date, 'en')).toBe('02/03/2026');
 		expect(formatCompactDate(date, 'pt-BR')).toBe('03/02/2026');
 	});
 
@@ -111,7 +115,8 @@ describe('compact dates', () => {
 		expect(parseCompactDate('2/3/2026', 'en')).toEqual(new Date(2026, 1, 3));
 		expect(parseCompactDate('02/03/2026', 'en')).toEqual(new Date(2026, 1, 3));
 		expect(parseCompactDate('03/02/2026', 'pt-BR')).toEqual(new Date(2026, 1, 3));
-		expect(parseCompactDate(' 3/2/2026 ', 'pt_BR')).toEqual(new Date(2026, 1, 3));
+		expect(parseCompactDate(' 3/2/2026 ', 'pt_BR')).toBeNull();
+		expect(parseDate(' 3/2/2026 ', 'pt_BR')).toEqual(new Date(2026, 1, 3));
 	});
 
 	it('rejects impossible dates and other forms', () => {

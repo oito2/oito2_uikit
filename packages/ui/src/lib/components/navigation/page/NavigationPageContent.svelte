@@ -67,5 +67,10 @@
 				animation: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-navigation-page-content {
+			animation: none;
+		}
 	}
 </style>

@@ -16,7 +16,7 @@
 import { getContext, hasContext, setContext } from 'svelte';
 import type { IconComponent } from '../components/icon.js';
 import type { OperatingSystem } from '../foundation/platform.js';
-import type { Shortcut } from './shortcut.js';
+import { Shortcut } from './shortcut.js';
 
 /**
  * An action an app offers: run from its keyboard shortcut inside a `Commands` scope, or
@@ -34,6 +34,8 @@ export interface Command {
 	readonly onInvoke: () => void;
 	/** The keyboard shortcut, if any. */
 	readonly shortcut?: Shortcut;
+	/** Other shortcuts that run the command too, listed after `shortcut` in the shortcuts help. */
+	readonly alternateShortcuts?: readonly Shortcut[];
 	/** A longer explanation shown in the command palette. */
 	readonly description?: string;
 	/** The palette group, such as "Navigation" or "View". */
@@ -43,8 +45,9 @@ export interface Command {
 	/** Extra words the palette search matches. */
 	readonly keywords?: readonly string[];
 	/**
-	 * Whether the command can run now; disabled commands neither react to their shortcut
-	 * nor appear in the command palette. Defaults to true.
+	 * Whether the command can run now; disabled commands neither react to their shortcuts
+	 * nor appear in the command palette, and show dimmed in the shortcuts help. Defaults to
+	 * true.
 	 */
 	readonly enabled?: boolean;
 }
@@ -52,6 +55,38 @@ export interface Command {
 /** Whether `command` can run now. */
 export function isCommandEnabled(command: Command): boolean {
 	return command.enabled ?? true;
+}
+
+/** Returns every shortcut of `command`: its `shortcut`, then its `alternateShortcuts`. */
+export function shortcutsOf(command: Command): Shortcut[] {
+	return [...(command.shortcut ? [command.shortcut] : []), ...(command.alternateShortcuts ?? [])];
+}
+
+/** The shortcut of the shortcuts help: F1. */
+export const shortcutsHelpShortcut = Shortcut.parse('F1');
+
+/**
+ * The alternate shortcut of the shortcuts help: the primary modifier with Shift and the
+ * `/` key, read from the physical key, which reads as Ctrl+? or ⌘? on layouts that type `?`
+ * with Shift and `/`.
+ */
+export const shortcutsHelpAlternateShortcut = Shortcut.parse('Mod+Shift+/');
+
+/**
+ * Returns the command that opens the keyboard shortcuts help, bound to F1 and to the
+ * primary modifier with Shift and `/`. Nothing is bound until the app adds it to a
+ * `Commands` scope; `onInvoke` usually calls `openShortcutsHelp()`, and `label` is usually
+ * the localized "Keyboard shortcuts". Its id defaults to `oito2.shortcuts-help`.
+ */
+export function shortcutsHelpCommand(
+	options: Omit<Command, 'id' | 'shortcut' | 'alternateShortcuts'> & { id?: string }
+): Command {
+	return {
+		...options,
+		id: options.id ?? 'oito2.shortcuts-help',
+		shortcut: shortcutsHelpShortcut,
+		alternateShortcuts: [shortcutsHelpAlternateShortcut]
+	};
 }
 
 /**
@@ -65,10 +100,10 @@ export function shortcutConflicts(
 	const result: [Command, Command][] = [];
 	commands.forEach((a, i) => {
 		for (const b of commands.slice(i + 1)) {
-			if (!a.shortcut || !b.shortcut) continue;
-			if (a.shortcut.startsWith(b.shortcut, os) || b.shortcut.startsWith(a.shortcut, os)) {
-				result.push([a, b]);
-			}
+			const clash = shortcutsOf(a).some((x) =>
+				shortcutsOf(b).some((y) => x.startsWith(y, os) || y.startsWith(x, os))
+			);
+			if (clash) result.push([a, b]);
 		}
 	});
 	return result;
@@ -108,6 +143,8 @@ export interface CommandsRef {
 	 * inner commands replacing outer ones of the same id.
 	 */
 	readonly available: Command[];
+	/** The same commands with the disabled ones included, as the shortcuts help lists them. */
+	readonly all: Command[];
 }
 
 /**
@@ -120,22 +157,43 @@ export function useCommands(): CommandsRef {
 	return {
 		get available() {
 			return availableCommands(scope);
+		},
+		get all() {
+			return availableCommands(scope, { includeDisabled: true });
 		}
 	};
 }
 
 /**
  * Returns the enabled commands of `scope` and its parents, inner ones first; an enabled
- * inner command replaces the outer ones with its id.
+ * inner command replaces the outer ones with its id. With `includeDisabled`, disabled
+ * commands are listed too, where no enabled command of their id comes first.
  */
-export function availableCommands(scope: CommandScope | null): Command[] {
-	const result: Command[] = [];
+export function availableCommands(
+	scope: CommandScope | null,
+	options: { includeDisabled?: boolean } = {}
+): Command[] {
+	const enabled: Command[] = [];
 	const ids = new Set<string>();
 	for (let s = scope; s; s = s.parent) {
 		for (const command of s.commands) {
 			if (!isCommandEnabled(command) || ids.has(command.id)) continue;
 			ids.add(command.id);
-			result.push(command);
+			enabled.push(command);
+		}
+	}
+	if (!options.includeDisabled) return enabled;
+	// Keeps the order of the scopes: each command where it first appears, enabled or not.
+	const chosen = new Set(enabled);
+	const result: Command[] = [];
+	const seen = new Set<string>();
+	for (let s = scope; s; s = s.parent) {
+		for (const command of s.commands) {
+			if (seen.has(command.id)) continue;
+			if (chosen.has(command) || !ids.has(command.id)) {
+				seen.add(command.id);
+				result.push(command);
+			}
 		}
 	}
 	return result;

@@ -192,7 +192,7 @@ describe('Splitter', () => {
 		expect(props.sizes.map(Math.round)).toEqual([216, 283, 299]);
 		await userEvent.keyboard('{Enter}');
 		expect(props.sizes[0]).toBe(0);
-		await expect.element(page.getByText('Left')).not.toBeInTheDocument();
+		await expect.element(page.getByText('Left')).not.toBeVisible();
 		await userEvent.keyboard('{Enter}');
 		expect(Math.round(props.sizes[0] ?? 0)).toBe(216);
 	});

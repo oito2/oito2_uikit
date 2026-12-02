@@ -234,7 +234,7 @@
 			width: var(--oito2-angle-size);
 			height: var(--oito2-angle-size);
 			border-radius: 50%;
-			cursor: grab;
+			cursor: pointer;
 			touch-action: none;
 		}
 

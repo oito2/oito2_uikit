@@ -60,6 +60,7 @@
 	aria-checked={selected}
 	disabled={off}
 	class={['oito2-segment', className]}
+	data-oito2-touch-target=""
 	data-oito2-roving-item=""
 	data-value={value}
 	data-state={selected ? 'active' : 'inactive'}

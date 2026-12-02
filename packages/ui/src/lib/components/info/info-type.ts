@@ -48,3 +48,22 @@ export function infoTypeLabel(type: InfoType, strings: Localizations): string {
 			return strings.infoImportant;
 	}
 }
+
+/**
+ * Returns how urgent `type` is, from 0 for `success` to 4 for `danger`: `danger`,
+ * `warning`, `important`, `information`, then `success`.
+ */
+export function infoTypeSeverity(type: InfoType): number {
+	switch (type) {
+		case 'danger':
+			return 4;
+		case 'warning':
+			return 3;
+		case 'important':
+			return 2;
+		case 'information':
+			return 1;
+		case 'success':
+			return 0;
+	}
+}

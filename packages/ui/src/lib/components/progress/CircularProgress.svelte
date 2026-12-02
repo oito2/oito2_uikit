@@ -156,5 +156,11 @@
 				stroke-dasharray: 0.25 1;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .spinning {
+			animation: none;
+			stroke-dasharray: 0.25 1;
+		}
 	}
 </style>

@@ -411,6 +411,18 @@ describe('draggable and undershoot', () => {
 		pointer('pointerup', box.left + 35, box.top + 15);
 		expect(props.position).toEqual({ x: 48, y: 38 });
 		expect(note.style.top).toBe('38px');
+		// Moves stop at the edges of the 300 by 200 container, and the pointer takes the note
+		// back only once it returns inside.
+		pointer('pointerdown', box.left + 35, box.top + 15);
+		pointer('pointermove', box.left + 535, box.top + 415);
+		expect(props.position).toEqual({ x: 240, y: 160 });
+		pointer('pointermove', box.left + 335, box.top + 215);
+		expect(props.position).toEqual({ x: 240, y: 160 });
+		pointer('pointermove', box.left + 225, box.top + 165);
+		pointer('pointerup', box.left + 225, box.top + 165);
+		expect(props.position).toEqual({ x: 238, y: 160 });
+		await userEvent.keyboard('{ArrowLeft}'.repeat(40));
+		expect(props.position?.x).toBe(0);
 	});
 
 	it('shows the edge shadows while content lies beyond them', async () => {

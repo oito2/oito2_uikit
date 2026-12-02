@@ -172,6 +172,7 @@ O showcase adiciona dois arquivos de plataforma ao lado dele. Cada um repete a j
 		"core:window:allow-minimize",
 		"core:window:allow-toggle-maximize",
 		"core:window:allow-close",
+		"core:window:allow-destroy",
 		"core:window:allow-start-dragging",
 		"core:window:allow-start-resize-dragging",
 		"oito2-window:default",

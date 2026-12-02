@@ -25,6 +25,11 @@ export interface DraggablePosition {
 export interface DraggableOptions {
 	/** The position at first; later changes are ignored. Defaults to the top-left corner. */
 	initialPosition?: DraggablePosition;
+	/**
+	 * Whether moves stop at the edges of the positioned container, so the element stays
+	 * inside it. Defaults to true; false lets it leave the container.
+	 */
+	boundedByParent?: boolean;
 	/** How far one arrow key press moves the element, in pixels. Defaults to 8. */
 	keyboardStep?: number;
 	/** Called when a pointer drag starts. */
@@ -37,7 +42,8 @@ export interface DraggableOptions {
 
 /**
  * Lets the user move an element inside its positioned container, with the pointer or, once
- * focused, with the arrow keys. The element is placed with `position: absolute` at
+ * focused, with the arrow keys; moves stop at the edges of the container unless
+ * `boundedByParent` is false. The element is placed with `position: absolute` at
  * `left`/`top` from the container's top-left corner and joins the tab order.
  *
  * Give the element an accessible name, and a description such as the localized
@@ -52,17 +58,30 @@ export interface DraggableOptions {
 export function draggable(options: DraggableOptions = {}): Attachment<HTMLElement> {
 	return (element) => {
 		const step = options.keyboardStep ?? 8;
+		const bounded = options.boundedByParent ?? true;
 		const position = { ...(options.initialPosition ?? { x: 0, y: 0 }) };
-		let drag: { pointer: number; x: number; y: number } | null = null;
+		/** The pointer of the drag, its last coordinates and where it would put the element unbounded. */
+		let drag: { pointer: number; x: number; y: number; left: number; top: number } | null =
+			null;
 		const previousTabIndex = element.getAttribute('tabindex');
 
 		const place = () => {
 			element.style.left = `${position.x}px`;
 			element.style.top = `${position.y}px`;
 		};
-		const move = (dx: number, dy: number) => {
-			position.x += dx;
-			position.y += dy;
+		/** Returns `value` kept between 0 and `max`, or unchanged when the moves aren't bounded. */
+		const clamp = (value: number, max: number) =>
+			bounded ? Math.min(Math.max(value, 0), Math.max(max, 0)) : value;
+		/** Moves the element to `x`, `y`, kept inside the container when bounded. */
+		const moveTo = (x: number, y: number) => {
+			const container = element.offsetParent as HTMLElement | null;
+			const next = {
+				x: container ? clamp(x, container.clientWidth - element.offsetWidth) : x,
+				y: container ? clamp(y, container.clientHeight - element.offsetHeight) : y
+			};
+			if (next.x === position.x && next.y === position.y) return;
+			position.x = next.x;
+			position.y = next.y;
 			place();
 			options.onMove?.({ ...position });
 		};
@@ -76,7 +95,13 @@ export function draggable(options: DraggableOptions = {}): Attachment<HTMLElemen
 
 		const onPointerDown = (event: PointerEvent) => {
 			if (event.button !== 0 || drag) return;
-			drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
+			drag = {
+				pointer: event.pointerId,
+				x: event.clientX,
+				y: event.clientY,
+				left: position.x,
+				top: position.y
+			};
 			try {
 				element.setPointerCapture(event.pointerId);
 			} catch {
@@ -92,7 +117,9 @@ export function draggable(options: DraggableOptions = {}): Attachment<HTMLElemen
 			const dy = event.clientY - drag.y;
 			drag.x = event.clientX;
 			drag.y = event.clientY;
-			if (dx !== 0 || dy !== 0) move(dx, dy);
+			drag.left += dx;
+			drag.top += dy;
+			if (dx !== 0 || dy !== 0) moveTo(drag.left, drag.top);
 		};
 		const onPointerEnd = (event: PointerEvent) => {
 			if (!drag || event.pointerId !== drag.pointer) return;
@@ -112,7 +139,7 @@ export function draggable(options: DraggableOptions = {}): Attachment<HTMLElemen
 			const shift = delta[event.key];
 			if (!shift) return;
 			event.preventDefault();
-			move(shift[0], shift[1]);
+			moveTo(position.x + shift[0], position.y + shift[1]);
 		};
 
 		element.addEventListener('pointerdown', onPointerDown);

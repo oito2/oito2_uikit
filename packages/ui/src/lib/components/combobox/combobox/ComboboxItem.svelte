@@ -66,7 +66,7 @@
 		.oito2-combobox-item {
 			display: flex;
 			align-items: center;
-			min-height: var(--oito2-control-height);
+			min-height: max(var(--oito2-control-height), var(--oito2-target-min));
 			padding: 0 var(--oito2-space-md);
 			cursor: pointer;
 			font: var(--oito2-type-body-medium);

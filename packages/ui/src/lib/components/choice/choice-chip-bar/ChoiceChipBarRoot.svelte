@@ -25,6 +25,7 @@
   and listen to `onValueChange`.
 -->
 <script lang="ts">
+	import { prefersReducedMotion } from '../../../internal/motion.svelte.js';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import type { Snippet } from 'svelte';
@@ -155,7 +156,7 @@
 	function scroll(forward: boolean) {
 		if (!scroller) return;
 		const rtl = directionOf(scroller) === 'rtl';
-		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const reduced = prefersReducedMotion(scroller);
 		scroller.scrollBy({
 			left: (forward !== rtl ? 1 : -1) * scrollStep,
 			behavior: reduced ? 'instant' : 'smooth'

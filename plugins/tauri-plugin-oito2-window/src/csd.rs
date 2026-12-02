@@ -35,6 +35,12 @@ pub fn apply_decoration_mode<R: Runtime>(
         DecorationMode::Native => apply_native(window)?,
         DecorationMode::Undecorated => window.set_decorations(false)?,
         DecorationMode::GtkHeaderless => apply_gtk_headerless(window)?,
+        // A mode added by a later oito2_foundation that this plugin doesn't know.
+        other => {
+            return Err(crate::Error::Unsupported(format!(
+                "decoration mode {other}"
+            )));
+        }
     }
     if let Some(state) = window.try_state::<DecorationState>() {
         state.record(window.label(), mode);

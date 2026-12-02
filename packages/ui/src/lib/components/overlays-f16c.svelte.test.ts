@@ -93,6 +93,26 @@ describe('Modal dialog', () => {
 	});
 });
 
+describe('Stacked dialogs', () => {
+	it('closes only the top dialog on Escape and returns the focus to the one below', async () => {
+		render(OverlaysF16cHarness, { show: 'dialog' });
+		await page.getByRole('button', { name: 'Open dialog' }).click();
+		const dialog = page.getByRole('dialog', { name: 'Settings' });
+		await expect.element(dialog).toBeInTheDocument();
+		const opener = page.getByRole('button', { name: 'Open inner' });
+		await opener.click();
+		const inner = page.getByRole('dialog', { name: 'Inner' });
+		await expect.element(inner).toBeInTheDocument();
+		await userEvent.keyboard('{Escape}');
+		await expect.element(inner).not.toBeInTheDocument();
+		await expect.element(dialog).toBeInTheDocument();
+		await expect.element(opener).toHaveFocus();
+		await userEvent.keyboard('{Escape}');
+		await expect.element(dialog).not.toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: 'Open dialog' })).toHaveFocus();
+	});
+});
+
 describe('Toaster', () => {
 	it('alerts a danger toast and shows its own number of toasts', async () => {
 		const store = new ToasterStore();
@@ -167,7 +187,7 @@ describe('Context menu', () => {
 });
 
 describe('Tour', () => {
-	it('focuses the skip button on a step that waits for a tap', async () => {
+	it('focuses the skip button on a step that waits for a tap, and keeps Next', async () => {
 		const tour = new TourController([
 			{ title: 'Tap it', target: '#tour-target', waitForTap: true },
 			{ title: 'Next one' }
@@ -176,8 +196,11 @@ describe('Tour', () => {
 		tour.start();
 		await expect.element(page.getByRole('dialog', { name: 'Tap it' })).toBeVisible();
 		await expect.element(page.getByRole('button', { name: 'Skip tour' })).toHaveFocus();
-		expect(document.querySelector('.oito2-tour-card .foot button')).toBeNull();
 		el(page.getByRole('button', { name: 'Target' })).click();
+		await expect.element(page.getByRole('dialog', { name: 'Next one' })).toBeVisible();
+		tour.start();
+		await expect.element(page.getByRole('dialog', { name: 'Tap it' })).toBeVisible();
+		await page.getByRole('button', { name: 'Next' }).click();
 		await expect.element(page.getByRole('dialog', { name: 'Next one' })).toBeVisible();
 	});
 });

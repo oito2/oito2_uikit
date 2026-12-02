@@ -13,6 +13,7 @@ Every package and crate of the repository: what it contains, its entry points, i
 | `@oito2/ui`                   | npm   | Yes                    | Tokens, themes, window chrome, interaction primitives and the components |
 | `@oito2/ui-themes`            | npm   | Yes                    | The 13 named color presets                                               |
 | `@oito2/ui-syntax`            | npm   | Yes                    | Syntax highlighting (highlight.js) and `CodeBlock`                       |
+| `@oito2/ui-code-editor`       | npm   | Yes                    | Code editor (CodeMirror 6) and `CodeEditor`                              |
 | `@oito2/ui-extras`            | npm   | Yes                    | QR code, signature pad, image cropper, navigation menu                   |
 | `@oito2/ui-files`             | npm   | Yes                    | File upload, drop zone and download, for Tauri and the browser           |
 | `@oito2/ui-window`            | npm   | Yes                    | Guest side of `tauri-plugin-oito2-window`                                |
@@ -70,12 +71,20 @@ Peer dependency: `@oito2/ui` (same version). Runtime dependency: `@catppuccin/pa
 
 ## `@oito2/ui-syntax`
 
-| Entry point                  | File                    | Contents                                                                                        |
-| ---------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
-| `@oito2/ui-syntax`           | `dist/index.js`         | `CodeBlock`, `Highlighter`, `defaultLanguages`, `HighlighterTheme`, `roleOfScope`, `scopeRoles` |
-| `@oito2/ui-syntax/fonts.css` | `dist/styles/fonts.css` | The JetBrains Mono variable font (OFL-1.1), optional                                            |
+| Entry point                  | File                    | Contents                                                                                                                                                                                                      |
+| ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@oito2/ui-syntax`           | `dist/index.js`         | `CodeBlock`, `Highlighter`, `highlightedCodeOf`, `defaultLanguages`, `gitignoreLanguage`, `HighlighterTheme`, `roleOfScope`, `scopeRoles`, `GitignoreMatcher`, `tokenizeInBackground`, the `CodeBlock` limits |
+| `@oito2/ui-syntax/fonts.css` | `dist/styles/fonts.css` | The JetBrains Mono variable font (OFL-1.1), optional                                                                                                                                                          |
 
 Peer dependency: `@oito2/ui`. Runtime dependency: `highlight.js` 11.12.0. Tauri: none. See the [README](../../../packages/ui-syntax/README.md).
+
+## `@oito2/ui-code-editor`
+
+| Entry point             | File            | Contents                                                                                                                            |
+| ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `@oito2/ui-code-editor` | `dist/index.js` | `CodeEditor`, `syntaxHighlighting`, `lineMarkerTypes`, `lineMarkerInfoType`, the types `LineMarker`, `LineMarkers` and `EditorView` |
+
+Peer dependencies: `@oito2/ui`, `@oito2/ui-syntax`. Runtime dependencies: `@codemirror/state` 6.7.6, `@codemirror/view` 6.43.15, `@codemirror/commands` 6.11.1. Tauri: none. See the [README](../../../packages/ui-code-editor/README.md).
 
 ## `@oito2/ui-extras`
 

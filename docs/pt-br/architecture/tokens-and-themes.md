@@ -88,6 +88,8 @@ As duas funções terminam no mesmo passo de montagem, que ajusta as cores até 
 | `outline`                                            | 3:1                          | 4.5:1          |
 | Superfícies de chrome vizinhas                       | 1.04:1 (`chromeMinimumStep`) | 1.04:1         |
 
+As cores de sintaxe também atingem a meta numa linha de código destacada: `highlightedLineOf(primary, surfaceContainer)`, a cor primária com `highlightedLineOpacity` (14%) sobre o fundo do código, como `CodeBlock` e `CodeEditor` a desenham.
+
 Os resultados ficam em cache pelas entradas. Os utilitários de contraste (`contrastRatio`, `ensureContrastColor`, `foregroundColorFor`, `Contrast`) são exportados por `@oito2/ui/theme`, que não depende do Svelte, para scripts de build e pacotes de temas.
 
 ### Do esquema ao CSS (`theme/css.ts`)

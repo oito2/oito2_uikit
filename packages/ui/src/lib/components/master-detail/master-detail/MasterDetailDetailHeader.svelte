@@ -50,7 +50,7 @@
 </script>
 
 <div bind:this={ref} class={['oito2-master-detail-header', className]} {...rest}>
-	{#if !masterDetail.wide}<BackButton onclick={() => masterDetail.back()} />{/if}
+	{#if !masterDetail.wide}<BackButton onclick={() => void masterDetail.back()} />{/if}
 	<span class="title" role="heading" aria-level={level}>
 		{#if typeof title === 'string'}{title}{:else}{@render title?.()}{/if}
 	</span>

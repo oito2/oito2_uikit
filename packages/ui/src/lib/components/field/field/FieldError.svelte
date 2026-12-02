@@ -18,7 +18,8 @@
 <!--
   @component
   The error message of a field, under its control in the text-safe error color. It shows
-  only while the field is `invalid`.
+  only while the field is `invalid`; without children it shows the message of the field's
+  failed `required` or `validator` check.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -45,7 +46,7 @@
 
 {#if shown}
 	<div id={field?.errorId} class={['oito2-field-error', className]} {...rest}>
-		{@render children?.()}
+		{#if children}{@render children()}{:else}{field?.validationMessage ?? ''}{/if}
 	</div>
 {/if}
 

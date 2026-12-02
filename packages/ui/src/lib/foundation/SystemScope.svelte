@@ -28,13 +28,19 @@
 	interface Props {
 		/** The settings provided to the components inside. */
 		settings: SystemSettings;
+		/**
+		 * Whether a `ThemeProvider` inside scales its text by `settings.textScaleFactor` on
+		 * the desktops whose text scale the webview doesn't follow (see `appliedTextScale`).
+		 * Defaults to false.
+		 */
+		applyTextScale?: boolean;
 		/** The content that reads the settings. */
 		children: Snippet;
 	}
 
-	let { settings, children }: Props = $props();
+	let { settings, applyTextScale = false, children }: Props = $props();
 
-	setSystemSettings(() => settings);
+	setSystemSettings(() => settings, { applyTextScale: () => applyTextScale });
 </script>
 
 {@render children()}

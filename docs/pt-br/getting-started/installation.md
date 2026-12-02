@@ -40,14 +40,15 @@ pnpm add @oito2/ui
 
 Adicione os pacotes opcionais que você usar:
 
-| Pacote               | Adiciona                                                                            | Lado Rust                                |
-| -------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------- |
-| `@oito2/ui-themes`   | Os 13 presets de cor nomeados                                                       | —                                        |
-| `@oito2/ui-syntax`   | Realce de sintaxe e um bloco de código                                              | —                                        |
-| `@oito2/ui-extras`   | Código QR, campo de assinatura, recorte de imagem, menu de navegação                | —                                        |
-| `@oito2/ui-files`    | Upload de arquivos, área de soltar e download                                       | `tauri-plugin-dialog`, `tauri-plugin-fs` |
-| `@oito2/ui-window`   | O controlador de janela das barras de título                                        | `tauri-plugin-oito2-window`              |
-| `@oito2/ui-settings` | As configurações reais do sistema (desktop, layout dos botões, destaque, contraste) | `tauri-plugin-oito2-settings`            |
+| Pacote                  | Adiciona                                                                            | Lado Rust                                |
+| ----------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------- |
+| `@oito2/ui-themes`      | Os 13 presets de cor nomeados                                                       | —                                        |
+| `@oito2/ui-syntax`      | Realce de sintaxe e um bloco de código                                              | —                                        |
+| `@oito2/ui-code-editor` | Um editor de código (precisa do `@oito2/ui-syntax`)                                 | —                                        |
+| `@oito2/ui-extras`      | Código QR, campo de assinatura, recorte de imagem, menu de navegação                | —                                        |
+| `@oito2/ui-files`       | Upload de arquivos, área de soltar e download                                       | `tauri-plugin-dialog`, `tauri-plugin-fs` |
+| `@oito2/ui-window`      | O controlador de janela das barras de título                                        | `tauri-plugin-oito2-window`              |
+| `@oito2/ui-settings`    | As configurações reais do sistema (desktop, layout dos botões, destaque, contraste) | `tauri-plugin-oito2-settings`            |
 
 ### 2. Estilos e fontes
 
@@ -93,6 +94,7 @@ Conceda as permissões à janela em um arquivo de capability (`src-tauri/capabil
 		"core:window:allow-minimize",
 		"core:window:allow-toggle-maximize",
 		"core:window:allow-close",
+		"core:window:allow-destroy",
 		"core:window:allow-start-dragging",
 		"core:window:allow-start-resize-dragging",
 		"oito2-window:default",

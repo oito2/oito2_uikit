@@ -23,12 +23,18 @@
   `prefers-color-scheme`, the accent and high contrast from the closest `SystemScope`
   (and `prefers-contrast: more`). Overlays opened inside it (popovers, menus, dialogs) are
   rendered at the end of that `div`, so they keep the theme.
+
+  When the system settings ask for reduced motion, the `div` carries
+  `data-oito2-reduce-motion`, which turns animations off as `prefers-reduced-motion` does.
+  When the closest `SystemScope` has `applyTextScale`, the `div` scales the type styles by
+  `appliedTextScale` through `--oito2-text-scale`.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { useSystemSettings } from '../foundation/system-scope.js';
+	import { appliedTextScale } from '../foundation/system-settings.js';
 	import { setPortalTarget } from '../internal/portal.js';
 	import type { AccentColor } from '../tokens/values.js';
 	import { createColorTheme, type ColorTheme } from './color-theme.js';
@@ -88,6 +94,9 @@
 
 	setTheme(() => theme);
 
+	/** The desktop text scale to apply, when the closest `SystemScope` asks for it. */
+	let textScale = $derived(system.applyTextScale ? appliedTextScale(system.current) : null);
+
 	let portalHost: HTMLDivElement | undefined = $state();
 	setPortalTarget(() => portalHost);
 </script>
@@ -97,7 +106,14 @@
 	class={['oito2-theme', className]}
 	data-oito2-brightness={theme.brightness}
 	data-oito2-contrast={theme.highContrast ? 'high' : 'normal'}
-	style={[colorThemeStyle(theme), style].filter(Boolean).join('; ')}
+	data-oito2-reduce-motion={system.current.reduceMotion === true ? '' : undefined}
+	style={[
+		colorThemeStyle(theme),
+		textScale === null ? '' : `--oito2-text-scale: ${textScale}`,
+		style
+	]
+		.filter(Boolean)
+		.join('; ')}
 >
 	{@render children()}
 	<div class="oito2-portal-host" bind:this={portalHost}></div>

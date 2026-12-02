@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import { prefersReducedMotion } from '../../internal/motion.svelte.js';
 import { getContext, hasContext, setContext, untrack } from 'svelte';
 import { Controllable } from '../../internal/controllable.svelte.js';
 
@@ -172,7 +173,7 @@ export class CarouselController {
 		const viewport = this.viewport;
 		const slide = viewport?.querySelectorAll<HTMLElement>('[data-oito2-carousel-slide]')[index];
 		if (!viewport || !slide) return;
-		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const reduced = prefersReducedMotion(viewport);
 		const delta = slide.getBoundingClientRect().left - viewport.getBoundingClientRect().left;
 		viewport.scrollBy({ left: delta, behavior: animate && !reduced ? 'smooth' : 'instant' });
 	}

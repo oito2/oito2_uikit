@@ -248,5 +248,12 @@
 				transition: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .start,
+		:global([data-oito2-reduce-motion]) .title,
+		:global([data-oito2-reduce-motion]) .end {
+			transition: none;
+		}
 	}
 </style>

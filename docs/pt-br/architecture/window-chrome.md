@@ -76,7 +76,9 @@ O `state` precisa ser reativo para que a barra se redesenhe (maximizar vira rest
 
 `canShowMenu` é verdadeiro no Linux e no Windows. Por padrão, o controlador espelha o estado no elemento raiz em atributos como `data-oito2-window-maximized` e em `data-oito2-decorations`, para que o CSS do app possa reagir a ele.
 
-As ações de janela usam permissões do núcleo do Tauri (`core:window:allow-minimize`, `allow-toggle-maximize`, `allow-close`, `allow-start-dragging`, `allow-start-resize-dragging`); as opções do `initWindow` precisam das suas (`allow-set-title`, `allow-set-size`, `allow-set-min-size`, `allow-center`, `allow-show`, `allow-set-focus`).
+O `NativeWindowController` também é um `WindowCloseGuard` (`isWindowCloseGuard`): `addCloseHandler(handler)` acrescenta um handler consultado antes de a janela fechar, como o de um `UnsavedChangesGuard` com alterações não salvas. Enquanto houver handlers, um pedido de fechar vindo da barra de título, do teclado ou do gerenciador de janelas espera por eles, do último acrescentado ao primeiro, e a janela só fecha quando todos resolvem para true; um handler que lança mantém a janela aberta. `destroy()` fecha a janela sem perguntar.
+
+As ações de janela usam permissões do núcleo do Tauri (`core:window:allow-minimize`, `allow-toggle-maximize`, `allow-close`, `allow-destroy` para o fechamento protegido, `allow-start-dragging`, `allow-start-resize-dragging`); as opções do `initWindow` precisam das suas (`allow-set-title`, `allow-set-size`, `allow-set-min-size`, `allow-center`, `allow-show`, `allow-set-focus`).
 
 ## `tauri-plugin-oito2-window`
 

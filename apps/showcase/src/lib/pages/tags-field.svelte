@@ -75,7 +75,7 @@
 				<Field.Label>Recipients</Field.Label>
 				<TagsField
 					bind:value={recipients}
-					validator={(tag) => emailPattern.test(tag)}
+					tagValidator={(tag) => emailPattern.test(tag)}
 					delimiters={[',', ';', ' ']}
 					maxTags={3}
 					placeholder="name@example.com"

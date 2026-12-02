@@ -20,3 +20,16 @@
 export function snapshotSet<T>(values: Iterable<T> = []): ReadonlySet<T> {
 	return new Set(values);
 }
+
+/**
+ * Returns a map of `entries` that callers treat as an immutable snapshot: reactive classes
+ * replace it whole instead of mutating it, so reading it tracks every change.
+ */
+export function snapshotMap<K, V>(entries: Iterable<readonly [K, V]> = []): ReadonlyMap<K, V> {
+	return new Map(entries);
+}
+
+/** Returns an empty map for bookkeeping that nothing reads reactively. */
+export function plainMap<K, V>(): Map<K, V> {
+	return new Map();
+}

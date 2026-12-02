@@ -2342,9 +2342,9 @@ dependencies = [
 
 [[package]]
 name = "oito2_foundation"
-version = "0.1.1"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c69cd553f83017359ec174a2cf7cfb04f83ff1a6e7dc1136f7d0405c021de303"
+checksum = "3ef4fcfdf04005221cad093b158a7b3a802a0560730ea5530bf12fd6646c579c"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -2352,9 +2352,9 @@ dependencies = [
 
 [[package]]
 name = "oito2_settings"
-version = "0.1.1"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af84b631bf73bb278255d5821499b67577e9827986b0d22cdae7256b02851495"
+checksum = "4f14cda0586d3c46cc3de14f6e4676f5ff3e7fc832302aa65ee48620b4d1f2ec"
 dependencies = [
  "block2",
  "gio",

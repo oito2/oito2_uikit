@@ -175,5 +175,10 @@
 				transition: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .marker[data-animate] {
+			transition: none;
+		}
 	}
 </style>

@@ -67,6 +67,7 @@ Each command also has a `deny-*` counterpart (`oito2-window:deny-set-decoration-
 		"core:window:allow-minimize",
 		"core:window:allow-toggle-maximize",
 		"core:window:allow-close",
+		"core:window:allow-destroy",
 		"core:window:allow-start-dragging",
 		"core:window:allow-start-resize-dragging",
 		"oito2-window:default"

@@ -46,9 +46,11 @@
 	<section aria-labelledby="date-time-entry-date">
 		<h2 id="date-time-entry-date">Date entry</h2>
 		<p>
-			It accepts the locale's compact numeric date, such as <code>2/3/2026</code> in English.
-			The button at the end opens a calendar in a popover. Bind <code>value</code>, a local
-			date at midnight or <code>null</code>.
+			It accepts the locale's compact numeric date, such as <code>02/03/2026</code> in
+			English; a year of one or two digits, such as <code>2/3/26</code>, reads as the year
+			with those last digits from 80 years before to 19 years after today. The button at the
+			end opens a calendar in a popover. Bind <code>value</code>, a local date at midnight or
+			<code>null</code>.
 		</p>
 		<div class="fields">
 			<DateEntry bind:value={date} aria-label="Date" />

@@ -20,8 +20,24 @@ export { defaultLanguages } from './languages.js';
 export { HighlighterTheme, roleOfScope, scopeRoles, type ScopeStyle } from './highlighter-theme.js';
 export {
 	Highlighter,
+	highlightedCodeOf,
 	type HighlightOptions,
+	type HighlightTokens,
 	type HighlightedCode,
 	type SyntaxRun
 } from './highlighter.js';
+export { tokenizeInBackground, type BackgroundTokenizer } from './background-highlight.js';
+export { gitignoreLanguage } from './gitignore-language.js';
+export {
+	defaultBackgroundHighlightLength,
+	defaultMaxHighlightLength
+} from './code-block-limits.js';
 export { default as CodeBlock } from './CodeBlock.svelte';
+export {
+	GitignoreMatch,
+	GitignoreMatcher,
+	GitignoreRule,
+	trimGitignoreTrailingSpaces,
+	type GitignoreParseOptions,
+	type GitignorePathOptions
+} from './gitignore-matcher.js';

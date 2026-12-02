@@ -138,8 +138,6 @@ O [workflow Parity](../../.github/workflows/parity.yml) roda `pnpm parity:check`
 - **Idioma**: código, comentários, mensagens de commit e documentação em inglês; `docs/pt-br/` espelha `docs/en/` em português do Brasil.
 - **TSDoc** em inglês em todo export público e prop: ele alimenta a referência de API.
 
-As regras completas estão em [`.instructions/TAURI.md`](../../.instructions/TAURI.md) e [`.instructions/TAURI-SVELTEKIT.md`](../../.instructions/TAURI-SVELTEKIT.md).
-
 ## Pull requests
 
 1. Crie um branch a partir do `main`.

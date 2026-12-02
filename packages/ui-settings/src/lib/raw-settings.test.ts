@@ -39,6 +39,23 @@ describe('isRawSettings', () => {
 		expect(isRawSettings({ ...emptyRawSettings, colorScheme: 'light' })).toBe(true);
 	});
 
+	it('accepts the motion, text scale and session type of plugins on oito2_settings 0.2', () => {
+		expect(
+			isRawSettings({
+				...emptyRawSettings,
+				xdgSessionType: 'wayland',
+				gsettings: { 'org.gnome.desktop.interface/text-scaling-factor': 1.25 },
+				systemReduceMotion: true,
+				systemTextScaleFactor: 1.5
+			})
+		).toBe(true);
+		const older: Record<string, unknown> = { ...emptyRawSettings };
+		delete older.xdgSessionType;
+		delete older.systemReduceMotion;
+		delete older.systemTextScaleFactor;
+		expect(isRawSettings(older)).toBe(true);
+	});
+
 	it('rejects values without the shape', () => {
 		expect(isRawSettings(null)).toBe(false);
 		expect(isRawSettings('settings')).toBe(false);
@@ -50,5 +67,8 @@ describe('isRawSettings', () => {
 		expect(isRawSettings({ ...emptyRawSettings, systemAccent: false })).toBe(false);
 		expect(isRawSettings({ ...emptyRawSettings, colorScheme: 'sepia' })).toBe(false);
 		expect(isRawSettings({ ...emptyRawSettings, colorScheme: 1 })).toBe(false);
+		expect(isRawSettings({ ...emptyRawSettings, xdgSessionType: 1 })).toBe(false);
+		expect(isRawSettings({ ...emptyRawSettings, systemReduceMotion: 'yes' })).toBe(false);
+		expect(isRawSettings({ ...emptyRawSettings, systemTextScaleFactor: '1.5' })).toBe(false);
 	});
 });

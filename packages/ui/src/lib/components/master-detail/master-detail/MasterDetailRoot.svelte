@@ -32,6 +32,7 @@
 	import ResizeHandle from '../../../internal/ResizeHandle.svelte';
 	import { directionOf } from '../../../internal/keyboard.js';
 	import { useLocale } from '../../../l10n/locale.js';
+	import { useUnsavedChanges } from '../../unsaved-changes/unsaved-changes.svelte.js';
 	import { MasterDetailState, setMasterDetail } from '../master-detail-state.svelte.js';
 
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -82,6 +83,7 @@
 	}: Props = $props();
 
 	const locale = useLocale();
+	const unsaved = useUnsavedChanges();
 	const masterDetail = setMasterDetail(
 		new MasterDetailState({
 			value: () => value,
@@ -89,7 +91,9 @@
 			onChange: (next) => {
 				value = next;
 				onValueChange?.(next);
-			}
+			},
+			confirmLeave: () =>
+				unsaved?.current.hasChanges ? unsaved.current.confirmLeave() : null
 		})
 	);
 	const size = new Controllable({

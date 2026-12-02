@@ -24,6 +24,7 @@
 		Select,
 		SystemScope,
 		accentColors,
+		appliedTextScale,
 		fallbackSystemSettings,
 		radius,
 		sizes,
@@ -72,6 +73,27 @@
 			<dd>{system.current.colorScheme ?? 'no preference'}</dd>
 			<dt>High contrast</dt>
 			<dd>{system.current.highContrast ? 'on' : 'off'}</dd>
+			<dt>Reduced motion</dt>
+			<dd>
+				{system.current.reduceMotion === null
+					? 'unknown'
+					: system.current.reduceMotion
+						? 'on'
+						: 'off'}
+			</dd>
+			<dt>Text scale</dt>
+			<dd>
+				{system.current.textScaleFactor ?? 'unknown'}{appliedTextScale(system.current) ===
+				null
+					? ''
+					: ' (applied by a scope with applyTextScale)'}
+			</dd>
+			<dt>Cursor size</dt>
+			<dd>
+				{system.current.cursorSize === null
+					? 'theme default'
+					: `${system.current.cursorSize} px`}
+			</dd>
 		</dl>
 	</section>
 

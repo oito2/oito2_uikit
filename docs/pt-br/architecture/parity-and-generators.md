@@ -28,15 +28,19 @@ pnpm parity:check   # não copia nada; sai com erro quando alguma fixture difere
 
 `--from <dir>` lê outro checkout. O `tools/parity/source.json` registra o repositório do oito2_ui, o commit copiado e o conteúdo do `manifest.json` dele; o `--check` compara só as fixtures, então um commit novo do oito2_ui que não as altera não o faz falhar. Uma fixture que o oito2_ui exporta, mas contra a qual nenhum pacote é testado, aparece como aviso.
 
-| Exportador do oito2_ui        | Fixture                                              | Conteúdo                                                                                      |
-| ----------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `export_test.dart`            | `packages/ui/src/fixtures/parity/tokens.json`        | `radius`, `spacing`, `sizes`, `accents`, `neutrals`, `status`, `typography`                   |
-| `export_schemes_test.dart`    | `packages/ui/src/fixtures/parity/schemes.json`       | Esquemas `base`, `palettes` de origem dos presets e `presets` resolvidos                      |
-| `export_foundation_test.dart` | `packages/ui/src/fixtures/parity/foundation.json`    | `contrast`, `desktopEnvironments`, `platforms`, `systemSettings`, `windowButtonLayouts`       |
-| `export_l10n_test.dart`       | `packages/ui/src/fixtures/parity/l10n.json`          | Os textos em inglês e português do Brasil                                                     |
-| `export_format_test.dart`     | `packages/ui/src/fixtures/parity/format.json`        | Amostras de formatação de números, datas e bytes por localidade (incluindo uma não suportada) |
-| `export_syntax_test.dart`     | `packages/ui-syntax/src/fixtures/parity/syntax.json` | `languages`, `samples`, `scopeRoles`                                                          |
-| `export_extras_test.dart`     | `packages/ui-extras/src/fixtures/parity/qr.json`     | `codes` de QR e o caso `tooLong`                                                              |
+| Exportador do oito2_ui        | Fixture                                                  | Conteúdo                                                                                                         |
+| ----------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `export_test.dart`            | `packages/ui/src/fixtures/parity/tokens.json`            | `radius`, `spacing`, `sizes`, `accents`, `neutrals`, `status`, `typography`                                      |
+| `export_schemes_test.dart`    | `packages/ui/src/fixtures/parity/schemes.json`           | Esquemas `base`, `palettes` de origem dos presets e `presets` resolvidos                                         |
+| `export_foundation_test.dart` | `packages/ui/src/fixtures/parity/foundation.json`        | `contrast`, `desktopEnvironments`, `platforms`, `systemSettings`, `windowButtonLayouts`                          |
+| `export_l10n_test.dart`       | `packages/ui/src/fixtures/parity/l10n.json`              | Os textos em inglês e português do Brasil                                                                        |
+| `export_format_test.dart`     | `packages/ui/src/fixtures/parity/format.json`            | Amostras de formatação de números, datas e bytes por localidade (incluindo uma não suportada)                    |
+| `export_syntax_test.dart`     | `packages/ui-syntax/src/fixtures/parity/syntax.json`     | `languages`, `samples`, `scopeRoles`                                                                             |
+| `export_extras_test.dart`     | `packages/ui-extras/src/fixtures/parity/qr.json`         | `codes` de QR e o caso `tooLong`                                                                                 |
+| `export_password_test.dart`   | `packages/ui/src/fixtures/parity/password_strength.json` | As `hints` de força da senha e o nível e as dicas de cada senha de `samples`                                     |
+| `export_mime_icons_test.dart` | `packages/ui/src/fixtures/parity/mime_icons.json`        | O ícone freedesktop que `forMimeType` escolhe para cada tipo MIME                                                |
+| `export_widgets_test.dart`    | `packages/ui/src/fixtures/parity/widgets.json`           | `infoSeverity`, `alertStack`, `sortCycle`, `usageBar`, `columnWidths`, `breadcrumb`, `weekSchedule`, `sparkline` |
+| `export_gitignore_test.dart`  | `packages/ui-syntax/src/fixtures/parity/gitignore.json`  | `trimTrailingSpaces` e os `ruleSets` do gitignore com o resultado de cada caminho de exemplo                     |
 
 As cores são escritas como `#RRGGBB` (`#RRGGBBAA` quando não são opacas) e o JSON é indentado com tabs. O Prettier ignora as cópias, então elas continuam idênticas às do oito2_ui.
 

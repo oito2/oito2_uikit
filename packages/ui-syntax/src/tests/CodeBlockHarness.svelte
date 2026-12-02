@@ -28,6 +28,7 @@
 		code?: string;
 		language?: string | null;
 		showLineNumbers?: boolean;
+		highlightedLines?: number[];
 		gallery?: boolean;
 	}
 
@@ -37,6 +38,7 @@
 		code = 'const x = 1;',
 		language = 'typescript',
 		showLineNumbers = false,
+		highlightedLines = [],
 		gallery = false
 	}: Props = $props();
 
@@ -70,7 +72,13 @@ impl Point {
 <ThemeProvider {mode} {highContrast} accent="blue" data-testid="gallery">
 	<main class="gallery" class:still={gallery}>
 		{#if gallery}
-			<CodeBlock code={rust} language="rust" showLineNumbers label="point.rs" />
+			<CodeBlock
+				code={rust}
+				language="rust"
+				showLineNumbers
+				highlightedLines={[6, 7]}
+				label="point.rs"
+			/>
 			<div class="row">
 				<CodeBlock code={svelte} language="html" label="Counter.svelte" />
 				<CodeBlock code={diff} language="diff" showCopyButton={false} label="Changes" />
@@ -80,7 +88,14 @@ impl Point {
 				label="Plain text"
 			/>
 		{:else}
-			<CodeBlock {code} {language} {showLineNumbers} label="Snippet" data-testid="block" />
+			<CodeBlock
+				{code}
+				{language}
+				{showLineNumbers}
+				{highlightedLines}
+				label="Snippet"
+				data-testid="block"
+			/>
 		{/if}
 	</main>
 </ThemeProvider>

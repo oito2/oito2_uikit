@@ -38,6 +38,7 @@
 	} from '../navigation-state.svelte.js';
 	import * as NavigationRail from '../rail/index.js';
 	import { setNavigationPage } from './navigation-page-context.js';
+	import { useUnsavedChanges } from '../../unsaved-changes/unsaved-changes.svelte.js';
 
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
 		/** The destinations, in order. */
@@ -85,6 +86,20 @@
 		children,
 		...rest
 	}: Props = $props();
+
+	const unsaved = useUnsavedChanges();
+
+	/** Shows the page of `next` once the guards with unsaved changes let the current page go. */
+	function switchTo(next: string): void {
+		if (next === selection.current) return;
+		if (!unsaved?.current.hasChanges) {
+			selection.current = next;
+			return;
+		}
+		void unsaved.current.confirmLeave().then((leave) => {
+			if (leave) selection.current = next;
+		});
+	}
 
 	const selection = new Controllable({
 		value: () => value,
@@ -136,7 +151,7 @@
 		<NavigationBar.Root
 			class="oito2-navigation-page-bar"
 			aria-label={navigationLabel}
-			bind:value={() => selection.current, (next) => (selection.current = next)}
+			bind:value={() => selection.current, (next) => switchTo(next)}
 		>
 			{#each items as item (item.value)}
 				<NavigationBar.Item
@@ -153,7 +168,7 @@
 			aria-label={navigationLabel}
 			{header}
 			{footer}
-			bind:value={() => selection.current, (next) => (selection.current = next)}
+			bind:value={() => selection.current, (next) => switchTo(next)}
 		>
 			{#each items as item (item.value)}
 				<NavigationRail.Item

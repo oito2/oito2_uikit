@@ -73,6 +73,29 @@ describe('WindowResizeHandles', () => {
 		}
 	);
 
+	it.skipIf(!linux)(
+		'makes 6-pixel edges and L-shaped 16-pixel corners that leave the corner content free',
+		async () => {
+			mockWindow({ maximized: false });
+			const controller = await NativeWindowController.attach(getCurrentWindow(), {
+				canShowMenu: true,
+				decorations: 'undecorated'
+			});
+			render(WindowResizeHandles, { controller });
+			await expect.poll(() => handles().length).toBe(8);
+			const corner = document.querySelector('[data-edge="nw"]') as HTMLElement;
+			const north = document.querySelector('[data-edge="n"]') as HTMLElement;
+			expect(corner.getBoundingClientRect().width).toBe(16);
+			expect(corner.getBoundingClientRect().height).toBe(16);
+			expect(north.getBoundingClientRect().height).toBe(6);
+			expect(north.getBoundingClientRect().left).toBe(16);
+			expect(document.elementFromPoint(2, 12)).toBe(corner);
+			expect(document.elementFromPoint(12, 2)).toBe(corner);
+			expect(document.elementFromPoint(12, 12)).not.toBe(corner);
+			controller.dispose();
+		}
+	);
+
 	it('renders nothing while the window is maximized', async () => {
 		mockWindow({ maximized: true });
 		const controller = await NativeWindowController.attach(getCurrentWindow(), {

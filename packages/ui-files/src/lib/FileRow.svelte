@@ -18,13 +18,15 @@
 <!--
   @component
   One row of a `FileUpload`: the file name, its size once read, a thumbnail of an image
-  file while `showPreviews` is on, and a remove button while `enabled`.
+  file up to 20 MiB while `showPreviews` is on, and a remove button while `enabled`. A
+  directory shows a folder icon and its path, or "Folder" when the path isn't known.
 -->
 <script lang="ts">
 	import FileIcon from '@lucide/svelte/icons/file';
+	import FolderIcon from '@lucide/svelte/icons/folder';
 	import X from '@lucide/svelte/icons/x';
 	import { IconButton, useFormat, useLocale, type IconComponent } from '@oito2/ui';
-	import { isPreviewableImage, type PickedFile } from './files.js';
+	import { isPreviewableImage, maxPreviewFileSize, type PickedFile } from './files.js';
 
 	interface Props {
 		/** The file shown. */
@@ -44,11 +46,12 @@
 
 	let size = $state<number | null>(null);
 	let previewUrl = $state<string | null>(null);
-	let previewable = $derived(showPreviews && isPreviewableImage(file));
+	let previewable = $derived(showPreviews && !file.isDirectory && isPreviewableImage(file));
 
 	// Reads the size of the file; a read that fails leaves the size blank.
 	$effect(() => {
 		const current = file;
+		if (current.isDirectory) return;
 		let cancelled = false;
 		size = null;
 		current.size().then(
@@ -62,15 +65,20 @@
 		};
 	});
 
-	// Builds the thumbnail URL while the preview is shown, and revokes it once it isn't.
+	// Builds the thumbnail URL while the preview is shown, and revokes it once it isn't. An
+	// image larger than `maxPreviewFileSize`, or whose size can't be read, isn't read and
+	// keeps the file icon.
 	$effect(() => {
 		if (!previewable) return;
 		const current = file;
 		let cancelled = false;
 		let url: string | null = null;
-		const source = current.file
-			? Promise.resolve(current.file)
-			: current.bytes().then((bytes) => new Blob([bytes as Uint8Array<ArrayBuffer>]));
+		const source = current.size().then((bytes) => {
+			if (cancelled || bytes > maxPreviewFileSize) return Promise.reject();
+			return current.file
+				? current.file
+				: current.bytes().then((content) => new Blob([content as Uint8Array<ArrayBuffer>]));
+		});
 		source.then(
 			(blob) => {
 				if (cancelled) return;
@@ -89,17 +97,25 @@
 
 <li class="oito2-file-upload-row">
 	<span class="oito2-file-upload-thumbnail">
-		{#if previewable}
-			<img alt="" src={previewUrl ?? undefined} />
+		{#if file.isDirectory}
+			<FolderIcon aria-hidden="true" />
+		{:else if previewable && previewUrl !== null}
+			<img alt="" src={previewUrl} />
 		{:else}
 			<FileIcon aria-hidden="true" />
 		{/if}
 	</span>
 	<span class="oito2-file-upload-text">
 		<span class="oito2-file-upload-name">{file.name}</span>
-		<span class="oito2-file-upload-size" data-size
-			>{size === null ? '' : format.current.bytes(size)}</span
-		>
+		{#if file.isDirectory}
+			<span class="oito2-file-upload-size oito2-file-upload-path"
+				>{file.path || locale.strings.folderItem}</span
+			>
+		{:else}
+			<span class="oito2-file-upload-size" data-size
+				>{size === null ? '' : format.current.bytes(size)}</span
+			>
+		{/if}
 	</span>
 	{#if enabled}
 		<IconButton
@@ -158,6 +174,12 @@
 			text-overflow: ellipsis;
 			font: var(--oito2-type-body-medium);
 			font-weight: 500;
+		}
+
+		.oito2-file-upload-path {
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
 		}
 
 		.oito2-file-upload-size {

@@ -26,16 +26,19 @@ function intlLocale(locale: string): string {
 	return locale.replace('_', '-');
 }
 
-/** The numeric compact date format of `locale`: day, month and year in the locale's order. */
+/**
+ * The numeric compact date format of `locale`: two-digit day and month and the year, in the
+ * locale's order.
+ */
 function compactFormat(locale: string): Intl.DateTimeFormat {
 	return new Intl.DateTimeFormat(intlLocale(locale), {
 		year: 'numeric',
-		month: 'numeric',
-		day: 'numeric'
+		month: '2-digit',
+		day: '2-digit'
 	});
 }
 
-/** Formats `date` in the compact numeric form of `locale`, such as `2/3/2026` or `03/02/2026`. */
+/** Formats `date` in the compact numeric form of `locale`, such as `02/03/2026` for `en`. */
 export function formatCompactDate(date: Date, locale: string): string {
 	return compactFormat(locale).format(date);
 }
@@ -60,7 +63,8 @@ function digitsOf(locale: string, format: Intl.DateTimeFormat): string[] {
  * Parses `text` written in the compact numeric date form of `locale` (the day, month and
  * year in the locale's order, separated as the locale separates them, with or without
  * leading zeros, in the locale's digits or Latin ones) and returns the local date at
- * midnight, or `null` when it isn't a real date in that form.
+ * midnight, or `null` when it isn't a real date in that form. The year is taken as
+ * written, so `26` is the year 26, and surrounding spaces make the text not parse.
  */
 export function parseCompactDate(text: string, locale: string): Date | null {
 	const format = compactFormat(locale);
@@ -80,7 +84,7 @@ export function parseCompactDate(text: string, locale: string): Date | null {
 				.replace(/\s+/g, '\\s*');
 		}
 	}
-	const match = new RegExp(`${pattern}$`, 'u').exec(text.replace(directionMarks, '').trim());
+	const match = new RegExp(`${pattern}$`, 'u').exec(text.replace(directionMarks, ''));
 	if (!match) return null;
 	/** Reads a number written in the locale's digits or Latin ones. */
 	const toNumber = (written: string) =>
@@ -94,13 +98,36 @@ export function parseCompactDate(text: string, locale: string): Date | null {
 		);
 	const value = { day: 0, month: 0, year: 0 };
 	order.forEach((field, index) => (value[field] = toNumber(match[index + 1] ?? '')));
-	const date = new Date(value.year, value.month - 1, value.day);
-	date.setFullYear(value.year);
+	// setFullYear takes years below 100 as written, where the constructor adds 1900.
+	const date = new Date(2000, 0, 1);
+	date.setFullYear(value.year, value.month - 1, value.day);
 	const valid =
 		date.getFullYear() === value.year &&
 		date.getMonth() === value.month - 1 &&
 		date.getDate() === value.day;
 	return valid ? date : null;
+}
+
+/** Matches a run of three or more decimal digits in any script. */
+const longNumber = /\p{Nd}{3,}/u;
+
+/**
+ * Parses `text` in the compact date form of `locale` (see `parseCompactDate`), ignoring
+ * surrounding spaces. A year written with one or two digits is taken as the year with
+ * those last digits that falls from 80 years before to 19 years after the year of
+ * `reference` (today by default), so `26` reads as 2026 in 2026 and `99` as 1999; a year
+ * written with three or more digits is used as written. Returns `null` when the text
+ * doesn't parse.
+ */
+export function parseDate(text: string, locale: string, reference = new Date()): Date | null {
+	const date = parseCompactDate(text.trim(), locale);
+	if (!date || date.getFullYear() >= 100 || longNumber.test(text)) return date;
+	const referenceYear = reference.getFullYear();
+	let year = referenceYear - (referenceYear % 100) + date.getFullYear();
+	if (year > referenceYear + 19) year -= 100;
+	else if (year < referenceYear - 80) year += 100;
+	const expanded = new Date(year, date.getMonth(), date.getDate());
+	return expanded.getMonth() === date.getMonth() ? expanded : null;
 }
 
 /** Returns `date` at midnight. */

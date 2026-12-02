@@ -34,6 +34,8 @@ function raw(
 		systemAccent?: string;
 		systemHighContrast?: boolean;
 		colorScheme?: RawSettings['colorScheme'];
+		xdgSessionType?: string;
+		systemReduceMotion?: boolean;
 	} = {}
 ): RawSettings {
 	return {
@@ -43,7 +45,9 @@ function raw(
 		config: { ...emptyRawSettings.config, ...options.config },
 		systemAccent: options.systemAccent ?? null,
 		systemHighContrast: options.systemHighContrast ?? false,
-		colorScheme: options.colorScheme ?? null
+		colorScheme: options.colorScheme ?? null,
+		xdgSessionType: options.xdgSessionType ?? null,
+		systemReduceMotion: options.systemReduceMotion ?? null
 	};
 }
 
@@ -96,7 +100,15 @@ describe('GNOME family', () => {
 		expect(mate.windowButtonLayout.leading).toEqual(['close', 'maximize']);
 	});
 
-	it('maps the GNOME 47 accent-color to the GNOME palette', () => {
+	it('maps the GNOME 47 accent-color to the GNOME palette without a portal accent', () => {
+		const settings = composeSystemSettings(
+			raw('GNOME', { gsettings: { [`${gnomeInterface}/accent-color`]: 'purple' } }),
+			linux
+		);
+		expect(settings.accentColor).toBe(accentColors.purple);
+	});
+
+	it('takes the portal accent over the accent-color key', () => {
 		const settings = composeSystemSettings(
 			raw('GNOME', {
 				gsettings: { [`${gnomeInterface}/accent-color`]: 'purple' },
@@ -104,23 +116,25 @@ describe('GNOME family', () => {
 			}),
 			linux
 		);
-		expect(settings.accentColor).toBe(accentColors.purple);
+		expect(settings.accentColor).toBe('#123456');
 	});
 
 	it('ignores an accent-color name outside the palette, even a prototype key', () => {
 		const settings = composeSystemSettings(
-			raw('GNOME', {
-				gsettings: { [`${gnomeInterface}/accent-color`]: 'toString' },
-				systemAccent: '#123456'
-			}),
+			raw('GNOME', { gsettings: { [`${gnomeInterface}/accent-color`]: 'toString' } }),
 			linux
 		);
-		expect(settings.accentColor).toBe('#123456');
+		expect(settings.accentColor).toBeNull();
 	});
 
-	it('uses the toolkit accent without accent-color', () => {
-		const settings = composeSystemSettings(raw('GNOME', { systemAccent: '#123456' }), linux);
-		expect(settings.accentColor).toBe('#123456');
+	it('reads the accent-color key on GNOME only', () => {
+		for (const desktop of ['X-Cinnamon', 'MATE', 'XFCE', 'COSMIC', 'Budgie:GNOME']) {
+			const settings = composeSystemSettings(
+				raw(desktop, { gsettings: { [`${gnomeInterface}/accent-color`]: 'purple' } }),
+				linux
+			);
+			expect(settings.accentColor, desktop).toBeNull();
+		}
 	});
 
 	it('reads high contrast from the a11y key, the GTK theme or the portal', () => {
@@ -157,8 +171,7 @@ describe('KDE Plasma', () => {
 	it('reads the accent and contrast from kdeglobals', () => {
 		const settings = composeSystemSettings(
 			raw('KDE', {
-				config: { kdeAccentColor: '#3DAEE9', kdeColorScheme: 'BreezeHighContrast' },
-				systemAccent: '#123456'
+				config: { kdeAccentColor: '#3DAEE9', kdeColorScheme: 'BreezeHighContrast' }
 			}),
 			linux
 		);
@@ -166,7 +179,15 @@ describe('KDE Plasma', () => {
 		expect(settings.highContrast).toBe(true);
 	});
 
-	it('falls back to the toolkit accent without AccentColor', () => {
+	it('takes the portal accent over AccentColor', () => {
+		const settings = composeSystemSettings(
+			raw('KDE', { config: { kdeAccentColor: '#3DAEE9' }, systemAccent: '#123456' }),
+			linux
+		);
+		expect(settings.accentColor).toBe('#123456');
+	});
+
+	it('uses the portal accent without AccentColor', () => {
 		const settings = composeSystemSettings(
 			raw('KDE', { config: { kdeColorScheme: 'Breeze' }, systemAccent: '#123456' }),
 			linux
@@ -265,6 +286,141 @@ describe('color scheme', () => {
 	});
 });
 
+describe('reduced motion', () => {
+	const reduce = (desktop: string, options: Parameters<typeof raw>[1] = {}) =>
+		composeSystemSettings(raw(desktop, options), linux).reduceMotion;
+
+	it('is true when any source asks for it, false when one states no such preference', () => {
+		expect(reduce('GNOME')).toBeNull();
+		expect(reduce('GNOME', { systemReduceMotion: true })).toBe(true);
+		expect(reduce('GNOME', { systemReduceMotion: false })).toBe(false);
+		expect(
+			reduce('GNOME', {
+				systemReduceMotion: false,
+				gsettings: { [`${gnomeInterface}/enable-animations`]: false }
+			})
+		).toBe(true);
+	});
+
+	it('reads the GNOME animation switch and reduced-motion key on the GNOME family', () => {
+		expect(
+			reduce('GNOME', { gsettings: { [`${gnomeInterface}/enable-animations`]: true } })
+		).toBe(false);
+		expect(
+			reduce('Budgie:GNOME', { gsettings: { [`${a11y}/reduced-motion`]: 'reduce' } })
+		).toBe(true);
+		expect(
+			reduce('GNOME', { gsettings: { [`${a11y}/reduced-motion`]: 'no-preference' } })
+		).toBe(false);
+	});
+
+	it('reads the Cinnamon and MATE switches, not the GNOME one', () => {
+		const gnomeOff = { [`${gnomeInterface}/enable-animations`]: false };
+		expect(reduce('X-Cinnamon', { gsettings: gnomeOff })).toBeNull();
+		expect(
+			reduce('X-Cinnamon', {
+				gsettings: { 'org.cinnamon/desktop-effects-workspace': false }
+			})
+		).toBe(true);
+		expect(
+			reduce('MATE', { gsettings: { 'org.mate.interface/gtk-enable-animations': true } })
+		).toBe(false);
+		expect(
+			reduce('MATE', { gsettings: { 'org.mate.interface/enable-animations': false } })
+		).toBe(true);
+	});
+
+	it('reads the KDE animation speed, a missing one being the default speed', () => {
+		expect(reduce('KDE')).toBe(false);
+		expect(reduce('KDE', { config: { kdeAnimationDurationFactor: '0' } })).toBe(true);
+		expect(reduce('KDE', { config: { kdeAnimationDurationFactor: '0.5' } })).toBe(false);
+	});
+
+	it('has only the portal on Xfce, LXQt and COSMIC', () => {
+		const gnomeOff = { [`${gnomeInterface}/enable-animations`]: false };
+		for (const desktop of ['XFCE', 'LXQt', 'COSMIC']) {
+			expect(reduce(desktop, { gsettings: gnomeOff }), desktop).toBeNull();
+			expect(reduce(desktop, { systemReduceMotion: true }), desktop).toBe(true);
+		}
+	});
+});
+
+describe('text scale factor', () => {
+	const scale = (desktop: string, options: Parameters<typeof raw>[1] = {}) =>
+		composeSystemSettings(raw(desktop, options), linux).textScaleFactor;
+
+	it('reads text-scaling-factor on the GNOME family and Cinnamon', () => {
+		expect(scale('GNOME')).toBeNull();
+		expect(
+			scale('GNOME', { gsettings: { [`${gnomeInterface}/text-scaling-factor`]: 1.25 } })
+		).toBe(1.25);
+		expect(
+			scale('GNOME', { gsettings: { [`${gnomeInterface}/text-scaling-factor`]: 0 } })
+		).toBe(null);
+		expect(
+			scale('X-Cinnamon', {
+				gsettings: { 'org.cinnamon.desktop.interface/text-scaling-factor': 1.5 }
+			})
+		).toBe(1.5);
+	});
+
+	it('divides the MATE font DPI by 96, the automatic DPI being unknown', () => {
+		expect(scale('MATE', { gsettings: { 'org.mate.font-rendering/dpi': 120 } })).toBe(1.25);
+		expect(scale('MATE', { gsettings: { 'org.mate.font-rendering/dpi': 0 } })).toBeNull();
+	});
+
+	it('is 1 on KDE under Wayland and the forced font DPI under X11', () => {
+		const forced = { kdeForceFontDpi: '120' };
+		expect(scale('KDE', { config: forced, xdgSessionType: 'wayland' })).toBe(1);
+		expect(scale('KDE', { config: forced, xdgSessionType: 'x11' })).toBe(1.25);
+		expect(scale('KDE', { xdgSessionType: 'x11' })).toBe(1);
+		expect(scale('KDE', { config: { kdeForceFontDpi: '0' }, xdgSessionType: 'x11' })).toBe(1);
+	});
+
+	it('divides the Xfce Xft/DPI by 96, 1 without it', () => {
+		expect(scale('XFCE')).toBe(1);
+		expect(scale('XFCE', { config: { xfceDpi: '144' } })).toBe(1.5);
+		expect(scale('XFCE', { config: { xfceDpi: '-1' } })).toBeNull();
+		expect(scale('XFCE', { config: { xfceDpi: 'big' } })).toBeNull();
+	});
+
+	it('is unknown on COSMIC and LXQt', () => {
+		expect(scale('COSMIC')).toBeNull();
+		expect(scale('LXQt')).toBeNull();
+	});
+});
+
+describe('cursor size', () => {
+	const cursor = (desktop: string, options: Parameters<typeof raw>[1] = {}) =>
+		composeSystemSettings(raw(desktop, options), linux).cursorSize;
+
+	it('reads the cursor-size key of each GSettings desktop', () => {
+		expect(cursor('GNOME', { gsettings: { [`${gnomeInterface}/cursor-size`]: 32 } })).toBe(32);
+		expect(
+			cursor('X-Cinnamon', {
+				gsettings: { 'org.cinnamon.desktop.interface/cursor-size': 48 }
+			})
+		).toBe(48);
+		expect(
+			cursor('MATE', { gsettings: { 'org.mate.peripherals-mouse/cursor-size': 24 } })
+		).toBe(24);
+	});
+
+	it('reads the KDE, Xfce, COSMIC and LXQt files, KDE defaulting to 24', () => {
+		expect(cursor('KDE')).toBe(24);
+		expect(cursor('KDE', { config: { kdeCursorSize: '36' } })).toBe(36);
+		expect(cursor('XFCE', { config: { xfceCursorSize: '40' } })).toBe(40);
+		expect(cursor('COSMIC', { config: { cosmicCursorSize: 28 } })).toBe(28);
+		expect(cursor('LXQt', { config: { lxqtCursorSize: '30' } })).toBe(30);
+	});
+
+	it('takes 0 or less as the cursor theme default', () => {
+		expect(cursor('GNOME', { gsettings: { [`${gnomeInterface}/cursor-size`]: 0 } })).toBeNull();
+		expect(cursor('KDE', { config: { kdeCursorSize: '0' } })).toBeNull();
+		expect(cursor('XFCE')).toBeNull();
+	});
+});
+
 describe('other platforms', () => {
 	it('use the platform defaults and the system accent', () => {
 		const settings = composeSystemSettings(
@@ -280,6 +436,22 @@ describe('other platforms', () => {
 			true
 		);
 		expect(settings.accentColor).toBe('#0078D4');
+	});
+
+	it('take the system reduced motion and text scale, without a cursor size', () => {
+		const settings = composeSystemSettings(
+			{
+				...raw('', {
+					systemReduceMotion: true,
+					gsettings: { [`${gnomeInterface}/cursor-size`]: 32 }
+				}),
+				systemTextScaleFactor: 1.5
+			},
+			windows
+		);
+		expect(settings.reduceMotion).toBe(true);
+		expect(settings.textScaleFactor).toBe(1.5);
+		expect(settings.cursorSize).toBeNull();
 	});
 
 	it('honor the system high-contrast preference', () => {

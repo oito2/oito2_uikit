@@ -19,13 +19,17 @@
   @component
   A square button that shows only an icon, as large as a button is high. `label` names it
   for screen readers and shows as its tooltip. With `selected` it is a toggle: selected, it
-  fills with the secondary container color and reports `aria-pressed`.
+  fills with the secondary container color and reports `aria-pressed`. While `busy`, a
+  spinner takes the place of the icon; the button keeps its look and focus, ignores clicks
+  and key activation, reports `aria-busy` and is described as "Loading".
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import type { IconComponent } from '../icon.js';
 	import { mergeProps } from '../../internal/merge-props.js';
+	import { useLocale } from '../../l10n/locale.js';
+	import CircularProgress from '../progress/CircularProgress.svelte';
 	import * as Tooltip from '../tooltip/index.js';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'children'> {
@@ -39,6 +43,8 @@
 		selected?: boolean;
 		/** Whether \`label\` shows as a tooltip. Defaults to true. */
 		tooltip?: boolean;
+		/** Whether the action of the button is running, shown by a spinner while clicks are ignored. */
+		busy?: boolean;
 		/** The button element. */
 		ref?: HTMLButtonElement | null;
 		/** Custom content instead of `icon`. */
@@ -51,6 +57,7 @@
 		label,
 		selected,
 		tooltip = true,
+		busy = false,
 		ref = $bindable(null),
 		disabled = false,
 		type = 'button',
@@ -60,6 +67,16 @@
 	}: Props = $props();
 
 	let Icon = $derived(selected && selectedIcon ? selectedIcon : icon);
+
+	const locale = useLocale();
+	const id = $props.id();
+
+	/** Cancels a click, and so key activation, while busy, before any other click handler runs. */
+	function guard(event: MouseEvent) {
+		if (!busy) return;
+		event.preventDefault();
+		event.stopImmediatePropagation();
+	}
 </script>
 
 <Tooltip.Root disabled={!tooltip}>
@@ -72,14 +89,32 @@
 				aria-label={label}
 				aria-pressed={selected}
 				class={['oito2-icon-button', className]}
+				data-oito2-touch-target=""
 				data-state={selected === undefined ? undefined : selected ? 'on' : 'off'}
 				data-disabled={disabled ? '' : undefined}
-				{...mergeProps(rest, props)}
+				data-busy={busy ? '' : undefined}
+				{...mergeProps(
+					{
+						'aria-busy': busy || undefined,
+						'aria-describedby': busy ? `${id}-busy` : undefined,
+						onclickcapture: guard
+					},
+					mergeProps(rest, props)
+				)}
 			>
 				{#if children}
 					{@render children()}
 				{:else if Icon}
 					<Icon size={20} aria-hidden="true" class="oito2-icon-button-icon" />
+				{/if}
+				{#if busy}
+					<CircularProgress
+						class="oito2-icon-button-spinner"
+						size={16}
+						strokeWidth={2}
+						aria-hidden="true"
+					/>
+					<span id="{id}-busy" hidden>{locale.strings.loading}</span>
 				{/if}
 			</button>
 		{/snippet}
@@ -144,6 +179,26 @@
 		.oito2-icon-button :global(.oito2-icon-button-icon) {
 			width: var(--oito2-icon-size);
 			height: var(--oito2-icon-size);
+		}
+
+		/* While busy, the icon stays laid out but hidden and the spinner shows in its place. */
+		.oito2-icon-button[data-busy] {
+			cursor: progress;
+		}
+
+		.oito2-icon-button[data-busy] > :global(:not(.oito2-icon-button-spinner)) {
+			opacity: 0;
+		}
+
+		.oito2-icon-button :global(.oito2-icon-button-spinner) {
+			position: absolute;
+			inset: 0;
+			margin: auto;
+		}
+
+		/* The spinner turns in the icon color of the button. */
+		.oito2-icon-button :global(.oito2-icon-button-spinner .arc) {
+			stroke: currentColor;
 		}
 	}
 </style>

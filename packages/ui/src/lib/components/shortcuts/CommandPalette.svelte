@@ -276,5 +276,11 @@
 				animation: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-command-palette-overlay,
+		:global([data-oito2-reduce-motion]) .oito2-command-palette-overlay[data-state='closed'] {
+			animation: none;
+		}
 	}
 </style>

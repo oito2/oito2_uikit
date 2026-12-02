@@ -22,7 +22,8 @@ import {
 	surfacesOfTheme,
 	type ColorTheme
 } from './color-theme.js';
-import { Contrast } from '../foundation/contrast.js';
+import { Contrast, minContrastRatio } from '../foundation/contrast.js';
+import { highlightedLineOf } from './syntax-palette.js';
 import type { Brightness } from './color-roles.js';
 
 // The JSON fixture as a plain object, for comparison with a ColorTheme.
@@ -43,6 +44,29 @@ describe('base schemes match oito2_ui', () => {
 			highContrast: entry.highContrast
 		});
 		expect(plain(theme)).toEqual(entry.theme);
+	});
+});
+
+describe('base schemes', () => {
+	it.each(
+		parity.base.map((entry) => [
+			`${entry.brightness} ${entry.accent}${entry.highContrast ? ' HC' : ''}`,
+			entry
+		])
+	)('%s: syntax roles reach the text target on a highlighted line', (_, entry) => {
+		const theme = createColorTheme({
+			brightness: entry.brightness as Brightness,
+			accent: entry.accent as AccentColor,
+			highContrast: entry.highContrast
+		});
+		const line = highlightedLineOf(
+			theme.colorScheme.primary,
+			theme.colorScheme.surfaceContainer
+		);
+		const target = entry.highContrast ? Contrast.textAAA : Contrast.textAA;
+		for (const [role, color] of Object.entries(theme.syntax)) {
+			expect(minContrastRatio(color, [line]), role).toBeGreaterThanOrEqual(target - 0.0001);
+		}
 	});
 });
 

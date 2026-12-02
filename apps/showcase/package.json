@@ -18,6 +18,7 @@
 	"dependencies": {
 		"@lucide/svelte": "catalog:",
 		"@oito2/ui": "workspace:*",
+		"@oito2/ui-code-editor": "workspace:*",
 		"@oito2/ui-extras": "workspace:*",
 		"@oito2/ui-files": "workspace:*",
 		"@oito2/ui-settings": "workspace:*",

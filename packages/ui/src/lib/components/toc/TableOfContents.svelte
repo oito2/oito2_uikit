@@ -25,6 +25,7 @@
   end. The view is `scrollContainer`, or the page when it isn't given.
 -->
 <script lang="ts">
+	import { prefersReducedMotion } from '../../internal/motion.svelte.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { tocActiveIndex, type TocEntry } from './toc-active.js';
 
@@ -103,7 +104,7 @@
 		const entry = entries[index];
 		const heading = entry ? document.getElementById(entry.id) : null;
 		if (!entry || !heading) return;
-		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const reduced = prefersReducedMotion(heading);
 		heading.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
 		if (heading.tabIndex < 0 && !heading.hasAttribute('tabindex'))
 			heading.setAttribute('tabindex', '-1');

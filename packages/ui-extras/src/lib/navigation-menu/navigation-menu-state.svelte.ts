@@ -44,6 +44,8 @@ export class NavigationMenuState {
 	#own: string | null = $state(null);
 	/** Whether the open panel was opened from the keyboard or a click, which moves the focus into it. */
 	keyboard = $state(false);
+	/** Counts the requests to move the focus into the open panel. */
+	focusRequests = $state(0);
 	/** The element of each item, by value. */
 	readonly items = new SvelteMap<string, HTMLElement>();
 	#timer: ReturnType<typeof setTimeout> | undefined;
@@ -76,6 +78,18 @@ export class NavigationMenuState {
 		this.keyboard = keyboard;
 		this.#own = value;
 		this.#options.onValueChange(value);
+	}
+
+	/**
+	 * Opens the panel of `value` and moves the focus into it; when the pointer already opened
+	 * it, only moves the focus.
+	 */
+	focus(value: string): void {
+		if (value === this.open) {
+			this.cancel();
+			this.keyboard = true;
+			this.focusRequests++;
+		} else this.show(value, true);
 	}
 
 	/** Switches to the panel of `value` at once when one is open, or opens it after the hover delay. */

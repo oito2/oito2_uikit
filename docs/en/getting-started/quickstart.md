@@ -172,6 +172,7 @@ The showcase adds two platform files next to it. Each repeats the window, becaus
 		"core:window:allow-minimize",
 		"core:window:allow-toggle-maximize",
 		"core:window:allow-close",
+		"core:window:allow-destroy",
 		"core:window:allow-start-dragging",
 		"core:window:allow-start-resize-dragging",
 		"oito2-window:default",

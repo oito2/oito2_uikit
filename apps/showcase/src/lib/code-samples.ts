@@ -26,6 +26,8 @@ export const codeSamples: Readonly<Record<string, string>> = {
 	diff: 'diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -1,3 +1,3 @@\n unchanged\n-removed line\n+added line\n',
 	dockerfile:
 		'# Build stage\nFROM node:24-alpine AS build\nWORKDIR /app\nCOPY package.json ./\nRUN npm ci && npm run build\nENV NODE_ENV=production\nEXPOSE 8080\nCMD ["node", "dist/index.js"]\n',
+	gitignore:
+		'# Build output\n/build/\n*.log\n!important.log\n**/temp?/[a-z]*.tmp\n\\#not-a-comment\nfile\\ with\\ spaces\ntrailing  \n',
 	go: 'package main\n\nimport "fmt"\n\n// Point is a position.\ntype Point struct{ X, Y int }\n\nfunc (p *Point) Move(dx int) error {\n\tp.X += dx\n\tfmt.Println("moved", true, nil, 3.14)\n\treturn nil\n}\n',
 	html: '<!DOCTYPE html>\n<html lang="en">\n<!-- A page -->\n<head><style>body { color: red; }</style></head>\n<body class="main" data-id=\'7\'>\n  <p>Hello &amp; welcome</p>\n  <script>const x = 1;</script>\n</body>\n</html>\n',
 	ini: '; Settings\n[server]\nhost = "localhost"\nport = 8080\nenabled = true\npath = /var/www\n',

@@ -37,7 +37,11 @@ export const fixtureTargets: Readonly<Record<string, string>> = {
 	l10n: 'packages/ui',
 	format: 'packages/ui',
 	syntax: 'packages/ui-syntax',
-	qr: 'packages/ui-extras'
+	qr: 'packages/ui-extras',
+	password_strength: 'packages/ui',
+	mime_icons: 'packages/ui',
+	widgets: 'packages/ui',
+	gitignore: 'packages/ui-syntax'
 };
 
 /** The folder of oito2_ui that holds the fixtures, relative to its root. */

@@ -43,6 +43,7 @@ const templateOf: Record<string, string> = {
 const scopes: { dir: string; extensions?: string[] }[] = [
 	{ dir: 'packages/ui/src' },
 	{ dir: 'packages/ui-syntax/src' },
+	{ dir: 'packages/ui-code-editor/src' },
 	{ dir: 'packages/ui-extras/src' },
 	{ dir: 'packages/ui-files/src' },
 	{ dir: 'packages/ui-window/src' },

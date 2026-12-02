@@ -20,7 +20,8 @@
   A pane of a `Splitter.Root`, with a divider after it unless it is the last one. Its
   size starts at `initialFraction` of the space (the panes without one share the rest)
   and stays between `minSize` and `maxSize`. A `collapsible` pane collapses to
-  `collapsedSize` from the divider next to it.
+  `collapsedSize` from the divider next to it; collapsed to 0, it stays in the document,
+  hidden, so its content keeps its state.
 -->
 <script lang="ts">
 	import { onDestroy, untrack, type Snippet } from 'svelte';
@@ -101,8 +102,10 @@
 	data-collapsed={splitter.collapsed(index) ? '' : undefined}
 	style:flex="0 0 {size ?? 0}px"
 	{...rest}
+	hidden={hidden || undefined}
 >
-	{#if !hidden}{@render children?.()}{/if}
+	<!-- A pane collapsed to nothing stays in the document, hidden, so its content keeps its state. -->
+	{@render children?.()}
 </div>
 {#if !last}
 	<div class="oito2-splitter-divider" data-orientation={splitter.orientation} bind:this={divider}>

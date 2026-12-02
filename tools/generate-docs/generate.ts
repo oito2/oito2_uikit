@@ -33,6 +33,7 @@ const output = join(root, 'apps/showcase/src/lib/api/api.json');
 const packages: [string, string][] = [
 	['@oito2/ui', 'packages/ui'],
 	['@oito2/ui-syntax', 'packages/ui-syntax'],
+	['@oito2/ui-code-editor', 'packages/ui-code-editor'],
 	['@oito2/ui-extras', 'packages/ui-extras'],
 	['@oito2/ui-files', 'packages/ui-files'],
 	['@oito2/ui-window', 'packages/ui-window'],

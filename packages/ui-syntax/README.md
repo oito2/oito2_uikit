@@ -23,7 +23,7 @@ import '@oito2/ui-syntax/fonts.css';
 
 ## Usage
 
-`CodeBlock` renders read-only highlighted code with optional line numbers and a copy button:
+`CodeBlock` renders read-only highlighted code with optional line numbers, highlighted lines and a copy button:
 
 ```svelte
 <script lang="ts">
@@ -32,8 +32,10 @@ import '@oito2/ui-syntax/fonts.css';
 	const code = "const greeting = 'Hello'; // say hi";
 </script>
 
-<CodeBlock {code} language="ts" showLineNumbers label="greeting.ts" />
+<CodeBlock {code} language="ts" showLineNumbers highlightedLines={[1]} label="greeting.ts" />
 ```
+
+Long code is highlighted off the UI thread: up to `backgroundHighlightLength` (5 000 UTF-16 code units) right away; up to `maxHighlightLength` (20 000) as plain text with an "Applying syntax highlighting…" notice while a Web Worker tokenizes it; longer code stays plain text. The worker serves `Highlighter.instance`; another highlighter tokenizes on the UI thread after the plain text paints. Vite bundles the worker on `vite build`; in `vite dev`, add `@oito2/ui-syntax` to `optimizeDeps.exclude` so the worker file is served (otherwise the block falls back to the UI thread).
 
 `Highlighter` splits code into runs with a syntax role each, for custom rendering:
 
@@ -58,13 +60,17 @@ const highlighter = new Highlighter({ ...defaultLanguages, lua });
 
 ## What's inside
 
-| Export                                          | Purpose                                                                                                                                                                                                           |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CodeBlock`                                     | Highlighted code block: `code`, `language`, `autoDetect`, `showLineNumbers`, `showCopyButton`, `label`, `highlighter`                                                                                             |
-| `Highlighter`                                   | highlight.js wrapper; `Highlighter.instance` is shared, `highlight()` returns `{ language, runs }`                                                                                                                |
-| `defaultLanguages`                              | The 27 default grammars: bash, c, cpp, csharp, css, dart, diff, dockerfile, go, html, ini, java, javascript, json, kotlin, markdown, php, plaintext, python, rust, scss, shell, sql, swift, typescript, xml, yaml |
-| `HighlighterTheme`, `roleOfScope`, `scopeRoles` | Mapping from highlight.js scopes to oito2 syntax roles                                                                                                                                                            |
-| `SyntaxPalette`, `SyntaxRole` (types)           | Re-exported from `@oito2/ui/theme`                                                                                                                                                                                |
+| Export                                                          | Purpose                                                                                                                                                                                                                      |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CodeBlock`                                                     | Highlighted code block: `code`, `language`, `autoDetect`, `showLineNumbers`, `highlightedLines`, `showCopyButton`, `maxHighlightLength`, `backgroundHighlightLength`, `label`, `highlighter`                                 |
+| `Highlighter`                                                   | highlight.js wrapper; `Highlighter.instance` is shared, `highlight()` returns `{ language, runs }`, `tokenize()` returns uncolored `HighlightTokens`, `modeOf()` returns a grammar                                           |
+| `highlightedCodeOf`                                             | Colors `HighlightTokens` the way `highlight()` does                                                                                                                                                                          |
+| `defaultLanguages`                                              | The 28 default grammars: bash, c, cpp, csharp, css, dart, diff, dockerfile, gitignore, go, html, ini, java, javascript, json, kotlin, markdown, php, plaintext, python, rust, scss, shell, sql, swift, typescript, xml, yaml |
+| `gitignoreLanguage`                                             | The gitignore grammar of this package (aliases `ignore`, `dockerignore`; never auto-detected)                                                                                                                                |
+| `tokenizeInBackground`                                          | Tokenizes code off the UI thread (a Web Worker for `Highlighter.instance`), resolving to its `HighlightTokens` or `null`                                                                                                     |
+| `defaultMaxHighlightLength`, `defaultBackgroundHighlightLength` | The `CodeBlock` limits: 20 000 and 5 000                                                                                                                                                                                     |
+| `HighlighterTheme`, `roleOfScope`, `scopeRoles`                 | Mapping from highlight.js scopes to oito2 syntax roles                                                                                                                                                                       |
+| `SyntaxPalette`, `SyntaxRole` (types)                           | Re-exported from `@oito2/ui/theme`                                                                                                                                                                                           |
 
 Language aliases such as `ts`, `js` or `yml` are accepted wherever a language name is.
 

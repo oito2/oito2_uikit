@@ -102,17 +102,17 @@
 		--oito2-chrome-mainbar: #f4f0d9;
 		--oito2-chrome-title-bar: #faf4e0;
 		--oito2-chrome-dialog: #fdf6e3;
-		--oito2-syntax-foreground: #5c6a72;
-		--oito2-syntax-comment: #616d5f;
-		--oito2-syntax-keyword: #d40c09;
-		--oito2-syntax-string: #267758;
-		--oito2-syntax-number: #bc288e;
+		--oito2-syntax-foreground: #5b6971;
+		--oito2-syntax-comment: #5f6b5d;
+		--oito2-syntax-keyword: #cf0c08;
+		--oito2-syntax-string: #247355;
+		--oito2-syntax-number: #b8278b;
 		--oito2-syntax-function: #616e01;
-		--oito2-syntax-type: #886200;
-		--oito2-syntax-tag: #ad4d08;
-		--oito2-syntax-attribute: #2c7096;
-		--oito2-syntax-constant: #bc288e;
-		--oito2-syntax-invalid: #d40c09;
+		--oito2-syntax-type: #866000;
+		--oito2-syntax-tag: #a84b08;
+		--oito2-syntax-attribute: #2b6e92;
+		--oito2-syntax-constant: #b8278b;
+		--oito2-syntax-invalid: #cf0c08;
 		color-scheme: light;
 	}
 
@@ -200,17 +200,17 @@
 		--oito2-chrome-mainbar: #f4f0d9;
 		--oito2-chrome-title-bar: #faf4e0;
 		--oito2-chrome-dialog: #fdf6e3;
-		--oito2-syntax-foreground: #444e54;
-		--oito2-syntax-comment: #474f45;
-		--oito2-syntax-keyword: #9e0906;
-		--oito2-syntax-string: #1b5640;
-		--oito2-syntax-number: #8a1d68;
-		--oito2-syntax-function: #485201;
-		--oito2-syntax-type: #654800;
-		--oito2-syntax-tag: #7f3906;
-		--oito2-syntax-attribute: #20516c;
-		--oito2-syntax-constant: #8a1d68;
-		--oito2-syntax-invalid: #9e0906;
+		--oito2-syntax-foreground: #424c52;
+		--oito2-syntax-comment: #444d43;
+		--oito2-syntax-keyword: #990906;
+		--oito2-syntax-string: #1b543e;
+		--oito2-syntax-number: #861d65;
+		--oito2-syntax-function: #465000;
+		--oito2-syntax-type: #624600;
+		--oito2-syntax-tag: #7a3606;
+		--oito2-syntax-attribute: #1f4e68;
+		--oito2-syntax-constant: #861d65;
+		--oito2-syntax-invalid: #990906;
 		color-scheme: light;
 	}
 
@@ -299,16 +299,16 @@
 		--oito2-chrome-title-bar: #2f383e;
 		--oito2-chrome-dialog: #323c41;
 		--oito2-syntax-foreground: #d3c6aa;
-		--oito2-syntax-comment: #a0aaa3;
-		--oito2-syntax-keyword: #e98f91;
-		--oito2-syntax-string: #83c092;
-		--oito2-syntax-number: #d699b6;
+		--oito2-syntax-comment: #b1bab4;
+		--oito2-syntax-keyword: #eea7a8;
+		--oito2-syntax-string: #8dc59b;
+		--oito2-syntax-number: #dda9c2;
 		--oito2-syntax-function: #a7c080;
 		--oito2-syntax-type: #dbbc7f;
-		--oito2-syntax-tag: #e69875;
-		--oito2-syntax-attribute: #7fbbb3;
-		--oito2-syntax-constant: #d699b6;
-		--oito2-syntax-invalid: #e98f91;
+		--oito2-syntax-tag: #eaa88b;
+		--oito2-syntax-attribute: #8cc2bb;
+		--oito2-syntax-constant: #dda9c2;
+		--oito2-syntax-invalid: #eea7a8;
 		color-scheme: dark;
 	}
 
@@ -396,17 +396,17 @@
 		--oito2-chrome-mainbar: #343f44;
 		--oito2-chrome-title-bar: #2f383e;
 		--oito2-chrome-dialog: #323c41;
-		--oito2-syntax-foreground: #dacfb7;
-		--oito2-syntax-comment: #ccd2ce;
-		--oito2-syntax-keyword: #f4c7c7;
-		--oito2-syntax-string: #b4d9bd;
-		--oito2-syntax-number: #e9c8d8;
-		--oito2-syntax-function: #c6d6ac;
-		--oito2-syntax-type: #e5cea1;
-		--oito2-syntax-tag: #f2c8b6;
-		--oito2-syntax-attribute: #b4d7d3;
-		--oito2-syntax-constant: #e9c8d8;
-		--oito2-syntax-invalid: #f4c7c7;
+		--oito2-syntax-foreground: #e9e2d4;
+		--oito2-syntax-comment: #e1e4e2;
+		--oito2-syntax-keyword: #f9dedf;
+		--oito2-syntax-string: #d4e9d9;
+		--oito2-syntax-number: #f2dee7;
+		--oito2-syntax-function: #dde7ce;
+		--oito2-syntax-type: #efe2c7;
+		--oito2-syntax-tag: #f7dfd4;
+		--oito2-syntax-attribute: #d2e7e4;
+		--oito2-syntax-constant: #f2dee7;
+		--oito2-syntax-invalid: #f9dedf;
 		color-scheme: dark;
 	}
 
@@ -495,8 +495,8 @@
 		--oito2-chrome-title-bar: #211f32;
 		--oito2-chrome-dialog: #242136;
 		--oito2-syntax-foreground: #e0def4;
-		--oito2-syntax-comment: #8d89a2;
-		--oito2-syntax-keyword: #3f96b9;
+		--oito2-syntax-comment: #928fa6;
+		--oito2-syntax-keyword: #459cbf;
 		--oito2-syntax-string: #f6c177;
 		--oito2-syntax-number: #f6c177;
 		--oito2-syntax-function: #ebbcba;
@@ -593,16 +593,16 @@
 		--oito2-chrome-title-bar: #211f32;
 		--oito2-chrome-dialog: #242136;
 		--oito2-syntax-foreground: #e0def4;
-		--oito2-syntax-comment: #b2afc0;
-		--oito2-syntax-keyword: #7bb9d2;
+		--oito2-syntax-comment: #b7b5c5;
+		--oito2-syntax-keyword: #86bfd6;
 		--oito2-syntax-string: #f6c177;
 		--oito2-syntax-number: #f6c177;
 		--oito2-syntax-function: #ebbcba;
 		--oito2-syntax-type: #9ccfd8;
 		--oito2-syntax-tag: #9ccfd8;
-		--oito2-syntax-attribute: #c4a7e7;
+		--oito2-syntax-attribute: #c8ade9;
 		--oito2-syntax-constant: #f6c177;
-		--oito2-syntax-invalid: #f197b1;
+		--oito2-syntax-invalid: #f2a0b7;
 		color-scheme: dark;
 	}
 
@@ -691,8 +691,8 @@
 		--oito2-chrome-title-bar: #2f2c45;
 		--oito2-chrome-dialog: #34304c;
 		--oito2-syntax-foreground: #e0def4;
-		--oito2-syntax-comment: #a3a0b4;
-		--oito2-syntax-keyword: #63abc8;
+		--oito2-syntax-comment: #a5a3b6;
+		--oito2-syntax-keyword: #67adc9;
 		--oito2-syntax-string: #f6c177;
 		--oito2-syntax-number: #f6c177;
 		--oito2-syntax-function: #ea9a97;
@@ -700,7 +700,7 @@
 		--oito2-syntax-tag: #9ccfd8;
 		--oito2-syntax-attribute: #c4a7e7;
 		--oito2-syntax-constant: #f6c177;
-		--oito2-syntax-invalid: #ed7f9e;
+		--oito2-syntax-invalid: #ee83a1;
 		color-scheme: dark;
 	}
 
@@ -789,16 +789,16 @@
 		--oito2-chrome-title-bar: #2f2c45;
 		--oito2-chrome-dialog: #34304c;
 		--oito2-syntax-foreground: #e0def4;
-		--oito2-syntax-comment: #c9c8d3;
-		--oito2-syntax-keyword: #a7cfe0;
-		--oito2-syntax-string: #f6c177;
-		--oito2-syntax-number: #f6c177;
-		--oito2-syntax-function: #f1bdbb;
-		--oito2-syntax-type: #a1d2da;
-		--oito2-syntax-tag: #a1d2da;
-		--oito2-syntax-attribute: #d5c1ee;
-		--oito2-syntax-constant: #f6c177;
-		--oito2-syntax-invalid: #f5b9ca;
+		--oito2-syntax-comment: #cdccd7;
+		--oito2-syntax-keyword: #abd2e1;
+		--oito2-syntax-string: #f6c37c;
+		--oito2-syntax-number: #f6c37c;
+		--oito2-syntax-function: #f2c1bf;
+		--oito2-syntax-type: #a7d4dc;
+		--oito2-syntax-tag: #a7d4dc;
+		--oito2-syntax-attribute: #d8c5ef;
+		--oito2-syntax-constant: #f6c37c;
+		--oito2-syntax-invalid: #f6bdcd;
 		color-scheme: dark;
 	}
 
@@ -887,16 +887,16 @@
 		--oito2-chrome-title-bar: #fbf4ed;
 		--oito2-chrome-dialog: #fffaf3;
 		--oito2-syntax-foreground: #464261;
-		--oito2-syntax-comment: #6c667b;
+		--oito2-syntax-comment: #666174;
 		--oito2-syntax-keyword: #286983;
-		--oito2-syntax-string: #975d10;
-		--oito2-syntax-number: #975d10;
-		--oito2-syntax-function: #ba403a;
-		--oito2-syntax-type: #417179;
-		--oito2-syntax-tag: #417179;
-		--oito2-syntax-attribute: #785f93;
-		--oito2-syntax-constant: #975d10;
-		--oito2-syntax-invalid: #a44f67;
+		--oito2-syntax-string: #8b560e;
+		--oito2-syntax-number: #8b560e;
+		--oito2-syntax-function: #af3c36;
+		--oito2-syntax-type: #3e6a72;
+		--oito2-syntax-tag: #3e6a72;
+		--oito2-syntax-attribute: #70598a;
+		--oito2-syntax-constant: #8b560e;
+		--oito2-syntax-invalid: #9a4a61;
 		color-scheme: light;
 	}
 
@@ -985,16 +985,16 @@
 		--oito2-chrome-title-bar: #fbf4ed;
 		--oito2-chrome-dialog: #fffaf3;
 		--oito2-syntax-foreground: #464261;
-		--oito2-syntax-comment: #4f4b5a;
-		--oito2-syntax-keyword: #205368;
-		--oito2-syntax-string: #6d440b;
-		--oito2-syntax-number: #6d440b;
-		--oito2-syntax-function: #882e2a;
-		--oito2-syntax-type: #305258;
-		--oito2-syntax-tag: #305258;
-		--oito2-syntax-attribute: #57456b;
-		--oito2-syntax-constant: #6d440b;
-		--oito2-syntax-invalid: #78394b;
+		--oito2-syntax-comment: #494553;
+		--oito2-syntax-keyword: #1d4b5e;
+		--oito2-syntax-string: #643e0a;
+		--oito2-syntax-number: #643e0a;
+		--oito2-syntax-function: #7e2b27;
+		--oito2-syntax-type: #2c4c51;
+		--oito2-syntax-tag: #2c4c51;
+		--oito2-syntax-attribute: #514063;
+		--oito2-syntax-constant: #643e0a;
+		--oito2-syntax-invalid: #6d3545;
 		color-scheme: light;
 	}
 
@@ -1083,16 +1083,16 @@
 		--oito2-chrome-title-bar: #3e4556;
 		--oito2-chrome-dialog: #40495a;
 		--oito2-syntax-foreground: #d8dee9;
-		--oito2-syntax-comment: #b5bcca;
-		--oito2-syntax-keyword: #a8bed4;
-		--oito2-syntax-string: #abc496;
-		--oito2-syntax-number: #cdb4c9;
-		--oito2-syntax-function: #8fc4d3;
-		--oito2-syntax-type: #9ac3c2;
-		--oito2-syntax-tag: #a8bed4;
-		--oito2-syntax-attribute: #9ac3c2;
-		--oito2-syntax-constant: #e0b1a2;
-		--oito2-syntax-invalid: #dfb1b5;
+		--oito2-syntax-comment: #c4cad5;
+		--oito2-syntax-keyword: #bbccde;
+		--oito2-syntax-string: #bdd0ad;
+		--oito2-syntax-number: #d8c4d4;
+		--oito2-syntax-function: #a7d0dc;
+		--oito2-syntax-type: #b1d0cf;
+		--oito2-syntax-tag: #bbccde;
+		--oito2-syntax-attribute: #b1d0cf;
+		--oito2-syntax-constant: #e7c1b5;
+		--oito2-syntax-invalid: #e6c1c5;
 		color-scheme: dark;
 	}
 
@@ -1180,17 +1180,17 @@
 		--oito2-chrome-mainbar: #434c5e;
 		--oito2-chrome-title-bar: #3e4556;
 		--oito2-chrome-dialog: #40495a;
-		--oito2-syntax-foreground: #e3e8ef;
-		--oito2-syntax-comment: #e6e9ed;
-		--oito2-syntax-keyword: #e2eaf1;
-		--oito2-syntax-string: #e3ebdc;
-		--oito2-syntax-number: #eee5ec;
-		--oito2-syntax-function: #d8ebf0;
-		--oito2-syntax-type: #ddebea;
-		--oito2-syntax-tag: #e2eaf1;
-		--oito2-syntax-attribute: #ddebea;
-		--oito2-syntax-constant: #f5e4df;
-		--oito2-syntax-invalid: #f4e4e5;
+		--oito2-syntax-foreground: #f7f8fa;
+		--oito2-syntax-comment: #f8f9fa;
+		--oito2-syntax-keyword: #f7f9fb;
+		--oito2-syntax-string: #f6f9f4;
+		--oito2-syntax-number: #faf8fa;
+		--oito2-syntax-function: #f4f9fb;
+		--oito2-syntax-type: #f5f9f9;
+		--oito2-syntax-tag: #f7f9fb;
+		--oito2-syntax-attribute: #f5f9f9;
+		--oito2-syntax-constant: #fcf8f6;
+		--oito2-syntax-invalid: #fcf8f8;
 		color-scheme: dark;
 	}
 
@@ -1280,15 +1280,15 @@
 		--oito2-chrome-dialog: #e5e9f0;
 		--oito2-syntax-foreground: #2e3440;
 		--oito2-syntax-comment: #4c566a;
-		--oito2-syntax-keyword: #476489;
-		--oito2-syntax-string: #50693b;
-		--oito2-syntax-number: #7e5476;
-		--oito2-syntax-function: #306878;
-		--oito2-syntax-type: #3f6968;
-		--oito2-syntax-tag: #476489;
-		--oito2-syntax-attribute: #3f6968;
-		--oito2-syntax-constant: #994b32;
-		--oito2-syntax-invalid: #a3424b;
+		--oito2-syntax-keyword: #435f82;
+		--oito2-syntax-string: #4d6439;
+		--oito2-syntax-number: #785071;
+		--oito2-syntax-function: #2d6473;
+		--oito2-syntax-type: #3c6463;
+		--oito2-syntax-tag: #435f82;
+		--oito2-syntax-attribute: #3c6463;
+		--oito2-syntax-constant: #934830;
+		--oito2-syntax-invalid: #9c3f48;
 		color-scheme: light;
 	}
 
@@ -1377,16 +1377,16 @@
 		--oito2-chrome-title-bar: #e1e5ee;
 		--oito2-chrome-dialog: #e5e9f0;
 		--oito2-syntax-foreground: #2e3440;
-		--oito2-syntax-comment: #3e4657;
-		--oito2-syntax-keyword: #324760;
-		--oito2-syntax-string: #394a2a;
-		--oito2-syntax-number: #593b54;
-		--oito2-syntax-function: #224a56;
-		--oito2-syntax-type: #2d4b4a;
-		--oito2-syntax-tag: #324760;
-		--oito2-syntax-attribute: #2d4b4a;
-		--oito2-syntax-constant: #6e3624;
-		--oito2-syntax-invalid: #742f36;
+		--oito2-syntax-comment: #39404f;
+		--oito2-syntax-keyword: #2e425a;
+		--oito2-syntax-string: #354527;
+		--oito2-syntax-number: #55384f;
+		--oito2-syntax-function: #204550;
+		--oito2-syntax-type: #2a4645;
+		--oito2-syntax-tag: #2e425a;
+		--oito2-syntax-attribute: #2a4645;
+		--oito2-syntax-constant: #673222;
+		--oito2-syntax-invalid: #6d2c32;
 		color-scheme: light;
 	}
 
@@ -1671,16 +1671,16 @@
 		--oito2-chrome-title-bar: #fbf7e7;
 		--oito2-chrome-dialog: #fffbeb;
 		--oito2-syntax-foreground: #1f1f1f;
-		--oito2-syntax-comment: #6c664b;
+		--oito2-syntax-comment: #696349;
 		--oito2-syntax-keyword: #a3144d;
-		--oito2-syntax-string: #806a14;
+		--oito2-syntax-string: #756113;
 		--oito2-syntax-number: #644ac9;
 		--oito2-syntax-function: #14710a;
 		--oito2-syntax-type: #036a96;
 		--oito2-syntax-tag: #a3144d;
 		--oito2-syntax-attribute: #14710a;
 		--oito2-syntax-constant: #644ac9;
-		--oito2-syntax-invalid: #c53829;
+		--oito2-syntax-invalid: #b63426;
 		color-scheme: light;
 	}
 
@@ -1769,16 +1769,16 @@
 		--oito2-chrome-title-bar: #fbf7e7;
 		--oito2-chrome-dialog: #fffbeb;
 		--oito2-syntax-foreground: #1f1f1f;
-		--oito2-syntax-comment: #544f3a;
-		--oito2-syntax-keyword: #9a1349;
-		--oito2-syntax-string: #5c4d0f;
-		--oito2-syntax-number: #5136b6;
-		--oito2-syntax-function: #105c08;
-		--oito2-syntax-type: #025578;
-		--oito2-syntax-tag: #9a1349;
-		--oito2-syntax-attribute: #105c08;
-		--oito2-syntax-constant: #5136b6;
-		--oito2-syntax-invalid: #922a1e;
+		--oito2-syntax-comment: #4b4734;
+		--oito2-syntax-keyword: #8c1142;
+		--oito2-syntax-string: #54460d;
+		--oito2-syntax-number: #4931a5;
+		--oito2-syntax-function: #0f5307;
+		--oito2-syntax-type: #024c6b;
+		--oito2-syntax-tag: #8c1142;
+		--oito2-syntax-attribute: #0f5307;
+		--oito2-syntax-constant: #4931a5;
+		--oito2-syntax-invalid: #83251b;
 		color-scheme: light;
 	}
 
@@ -2063,16 +2063,16 @@
 		--oito2-chrome-title-bar: #363a4c;
 		--oito2-chrome-dialog: #3b3f53;
 		--oito2-syntax-foreground: #c6d0f5;
-		--oito2-syntax-comment: #adb3cb;
-		--oito2-syntax-keyword: #cda4e8;
+		--oito2-syntax-comment: #b3b9cf;
+		--oito2-syntax-keyword: #d2acea;
 		--oito2-syntax-string: #a6d189;
-		--oito2-syntax-number: #efa178;
-		--oito2-syntax-function: #99b4f0;
+		--oito2-syntax-number: #f1aa86;
+		--oito2-syntax-function: #a2baf1;
 		--oito2-syntax-type: #e5c890;
-		--oito2-syntax-tag: #99b4f0;
+		--oito2-syntax-tag: #a2baf1;
 		--oito2-syntax-attribute: #e5c890;
-		--oito2-syntax-constant: #efa178;
-		--oito2-syntax-invalid: #eda0a1;
+		--oito2-syntax-constant: #f1aa86;
+		--oito2-syntax-invalid: #eea9aa;
 		color-scheme: dark;
 	}
 
@@ -2160,17 +2160,17 @@
 		--oito2-chrome-mainbar: #414559;
 		--oito2-chrome-title-bar: #363a4c;
 		--oito2-chrome-dialog: #3b3f53;
-		--oito2-syntax-foreground: #d7def8;
-		--oito2-syntax-comment: #dcdee9;
-		--oito2-syntax-keyword: #ead9f5;
-		--oito2-syntax-string: #cee6be;
-		--oito2-syntax-number: #f9d9c8;
-		--oito2-syntax-function: #d3dff9;
-		--oito2-syntax-type: #efdcb9;
-		--oito2-syntax-tag: #d3dff9;
-		--oito2-syntax-attribute: #efdcb9;
-		--oito2-syntax-constant: #f9d9c8;
-		--oito2-syntax-invalid: #f7d8d8;
+		--oito2-syntax-foreground: #e0e5fa;
+		--oito2-syntax-comment: #e4e6ee;
+		--oito2-syntax-keyword: #efe1f7;
+		--oito2-syntax-string: #dbeccf;
+		--oito2-syntax-number: #fae1d4;
+		--oito2-syntax-function: #dee7fa;
+		--oito2-syntax-type: #f3e5ca;
+		--oito2-syntax-tag: #dee7fa;
+		--oito2-syntax-attribute: #f3e5ca;
+		--oito2-syntax-constant: #fae1d4;
+		--oito2-syntax-invalid: #f9e0e1;
 		color-scheme: dark;
 	}
 
@@ -2259,7 +2259,7 @@
 		--oito2-chrome-title-bar: #2a2d41;
 		--oito2-chrome-dialog: #303448;
 		--oito2-syntax-foreground: #cad3f5;
-		--oito2-syntax-comment: #9ea4be;
+		--oito2-syntax-comment: #a5abc3;
 		--oito2-syntax-keyword: #c6a0f6;
 		--oito2-syntax-string: #a6da95;
 		--oito2-syntax-number: #f5a97f;
@@ -2268,7 +2268,7 @@
 		--oito2-syntax-tag: #8aadf4;
 		--oito2-syntax-attribute: #eed49f;
 		--oito2-syntax-constant: #f5a97f;
-		--oito2-syntax-invalid: #ed8796;
+		--oito2-syntax-invalid: #ef92a0;
 		color-scheme: dark;
 	}
 
@@ -2356,17 +2356,17 @@
 		--oito2-chrome-mainbar: #363a4f;
 		--oito2-chrome-title-bar: #2a2d41;
 		--oito2-chrome-dialog: #303448;
-		--oito2-syntax-foreground: #cad3f5;
-		--oito2-syntax-comment: #c9ccdb;
-		--oito2-syntax-keyword: #dbc3f9;
-		--oito2-syntax-string: #a8db97;
-		--oito2-syntax-number: #f8c1a2;
-		--oito2-syntax-function: #b9cef8;
+		--oito2-syntax-foreground: #ccd5f5;
+		--oito2-syntax-comment: #d2d5e1;
+		--oito2-syntax-keyword: #e2cffa;
+		--oito2-syntax-string: #b6e1a8;
+		--oito2-syntax-number: #f9ccb3;
+		--oito2-syntax-function: #c4d6f9;
 		--oito2-syntax-type: #eed49f;
-		--oito2-syntax-tag: #b9cef8;
+		--oito2-syntax-tag: #c4d6f9;
 		--oito2-syntax-attribute: #eed49f;
-		--oito2-syntax-constant: #f8c1a2;
-		--oito2-syntax-invalid: #f6c1c8;
+		--oito2-syntax-constant: #f9ccb3;
+		--oito2-syntax-invalid: #f7cad0;
 		color-scheme: dark;
 	}
 
@@ -2455,7 +2455,7 @@
 		--oito2-chrome-title-bar: #242535;
 		--oito2-chrome-dialog: #2b2b3d;
 		--oito2-syntax-foreground: #cdd6f4;
-		--oito2-syntax-comment: #949ab3;
+		--oito2-syntax-comment: #9da3b9;
 		--oito2-syntax-keyword: #cba6f7;
 		--oito2-syntax-string: #a6e3a1;
 		--oito2-syntax-number: #fab387;
@@ -2553,16 +2553,16 @@
 		--oito2-chrome-title-bar: #242535;
 		--oito2-chrome-dialog: #2b2b3d;
 		--oito2-syntax-foreground: #cdd6f4;
-		--oito2-syntax-comment: #bec2d1;
-		--oito2-syntax-keyword: #d5b6f8;
+		--oito2-syntax-comment: #c9ccd8;
+		--oito2-syntax-keyword: #dbc2fa;
 		--oito2-syntax-string: #a6e3a1;
-		--oito2-syntax-number: #fab387;
-		--oito2-syntax-function: #a1c4fb;
+		--oito2-syntax-number: #fbbf9b;
+		--oito2-syntax-function: #b0cdfc;
 		--oito2-syntax-type: #f9e2af;
-		--oito2-syntax-tag: #a1c4fb;
+		--oito2-syntax-tag: #b0cdfc;
 		--oito2-syntax-attribute: #f9e2af;
-		--oito2-syntax-constant: #fab387;
-		--oito2-syntax-invalid: #f7aec2;
+		--oito2-syntax-constant: #fbbf9b;
+		--oito2-syntax-invalid: #f8bccc;
 		color-scheme: dark;
 	}
 }

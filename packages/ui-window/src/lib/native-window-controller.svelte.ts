@@ -13,7 +13,12 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import type { WindowController, WindowState } from '@oito2/ui';
+import type {
+	WindowCloseGuard,
+	WindowCloseHandler,
+	WindowController,
+	WindowState
+} from '@oito2/ui';
 import type { Window } from '@tauri-apps/api/window';
 import { showWindowMenu, type DecorationMode } from './commands.js';
 
@@ -48,8 +53,14 @@ const pointerEvents = ['pointerdown', 'pointermove'] as const;
  * Controls a Tauri window: minimize, maximize and restore, close, drag, resize and the
  * window menu, with a reactive `state` kept up to date from the window's resize, focus
  * and full-screen changes.
+ *
+ * It is a `WindowCloseGuard`: while close handlers are added, such as by an
+ * `UnsavedChangesGuard` with unsaved changes, a request to close the window waits for
+ * them, the last added first, and the window closes only when every one allows it; a
+ * handler that throws keeps the window open. Closing then goes through `destroy()`, so the
+ * window's capability needs `core:window:allow-destroy` as well as `core:window:allow-close`.
  */
-export class NativeWindowController implements WindowController {
+export class NativeWindowController implements WindowController, WindowCloseGuard {
 	/** The current window state. */
 	state: WindowState = $state({
 		isMaximized: false,
@@ -69,6 +80,10 @@ export class NativeWindowController implements WindowController {
 	#disposed = false;
 	/** Where the pointer was last pressed or moved, for `showMenu()` without a position. */
 	#pointer: Point | null = null;
+	/** The handlers asked before the window closes, in the order they were added. */
+	#closeHandlers: WindowCloseHandler[] = [];
+	/** Stops listening to close requests, while handlers are added. */
+	#stopCloseRequests: (() => void) | null = null;
 
 	private constructor(window: Window, options: NativeWindowControllerOptions) {
 		this.#window = window;
@@ -181,6 +196,70 @@ export class NativeWindowController implements WindowController {
 		return this.#window.close();
 	}
 
+	/** Closes the window at once, without asking the close handlers. */
+	destroy(): Promise<void> {
+		return this.#window.destroy();
+	}
+
+	/**
+	 * Adds `handler`, asked before the window closes; returns a function that removes it.
+	 * The first handler starts listening to the close requests of the window, and the
+	 * last one removed stops it.
+	 */
+	addCloseHandler(handler: WindowCloseHandler): () => void {
+		this.#closeHandlers.push(handler);
+		if (this.#closeHandlers.length === 1) this.#listenToCloseRequests();
+		return () => {
+			const index = this.#closeHandlers.indexOf(handler);
+			if (index < 0) return;
+			this.#closeHandlers.splice(index, 1);
+			if (this.#closeHandlers.length === 0) {
+				this.#stopCloseRequests?.();
+				this.#stopCloseRequests = null;
+			}
+		};
+	}
+
+	/**
+	 * Keeps the window open on a close request until every handler, the last added first,
+	 * allows closing; a refusal or an error keeps it open.
+	 */
+	#listenToCloseRequests(): void {
+		let stopped = false;
+		this.#stopCloseRequests = () => {
+			stopped = true;
+		};
+		this.#window
+			.onCloseRequested(async (event) => {
+				for (const handler of [...this.#closeHandlers].reverse()) {
+					let allowed = false;
+					try {
+						allowed = await handler();
+					} catch (error) {
+						console.error(
+							'oito2: a close handler failed; keeping the window open',
+							error
+						);
+					}
+					if (!allowed) {
+						event.preventDefault();
+						return;
+					}
+				}
+			})
+			.then(
+				(unlisten) => {
+					if (stopped) unlisten();
+					else
+						this.#stopCloseRequests = () => {
+							stopped = true;
+							unlisten();
+						};
+				},
+				(error) => console.warn('oito2: could not follow the window close requests', error)
+			);
+	}
+
 	startDrag(): Promise<void> {
 		return this.#window.startDragging();
 	}
@@ -210,6 +289,9 @@ export class NativeWindowController implements WindowController {
 		this.#disposed = true;
 		for (const stop of this.#unlisten) stop();
 		this.#unlisten = [];
+		this.#stopCloseRequests?.();
+		this.#stopCloseRequests = null;
+		this.#closeHandlers = [];
 		this.#listenToPointer(false);
 		this.#clearReflectedState();
 		this.#onDispose?.();

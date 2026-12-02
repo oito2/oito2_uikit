@@ -30,8 +30,7 @@ const ownStrings = [
 	'code',
 	'zoom',
 	'pauseRotation',
-	'startRotation',
-	'fileUnreadable'
+	'startRotation'
 ];
 
 describe.each([

@@ -13,6 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import { prefersReducedMotion } from '../internal/motion.svelte.js';
 import type { TransitionConfig } from 'svelte/transition';
 
 /** The parameters of `pageTransition`. */
@@ -43,8 +44,7 @@ function easeOutCubic(t: number): number {
  * ```
  */
 export function pageTransition(node: Element, params: PageTransitionParams = {}): TransitionConfig {
-	const reduced =
-		typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const reduced = prefersReducedMotion(node);
 	const sign = getComputedStyle(node).direction === 'rtl' ? -1 : 1;
 	const distance = (params.distance ?? 0.04) * 100 * sign;
 	return {

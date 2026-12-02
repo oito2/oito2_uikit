@@ -42,6 +42,7 @@
 	const documents = new FileUploadController({
 		accept: [{ label: 'Documents', extensions: ['pdf', 'txt', 'md'] }]
 	});
+	const folders = new FileUploadController({ acceptDirectories: true, maxFiles: 10 });
 	let enabled = $state(true);
 
 	let dropped: PickedFile[] = $state([]);
@@ -58,6 +59,7 @@
 		images.dispose();
 		single.dispose();
 		documents.dispose();
+		folders.dispose();
 	});
 </script>
 
@@ -109,6 +111,19 @@
 		<h2 id="file-upload-single">A single file, without previews</h2>
 		<div class="file-upload-box">
 			<FileUpload controller={single} showPreviews={false} zoneMinHeight={120} />
+		</div>
+	</section>
+
+	<section aria-labelledby="file-upload-folders">
+		<h2 id="file-upload-folders">Files and folders</h2>
+		<p>
+			With <code>acceptDirectories</code>, dropped folders are listed with a folder icon and
+			their path (or "Folder" on the web, where the path isn't known). They skip the type and
+			size checks but count toward <code>maxFiles</code>. The file chooser still picks files
+			only.
+		</p>
+		<div class="file-upload-box">
+			<FileUpload controller={folders} zoneMinHeight={120} />
 		</div>
 	</section>
 

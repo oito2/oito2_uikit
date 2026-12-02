@@ -14,11 +14,13 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { flavors } from '@catppuccin/palette';
+import { Contrast, highlightedLineOf, lerpColor, minContrastRatio } from '@oito2/ui/theme';
 import { describe, expect, it } from 'vitest';
 import parity from '../../../ui/src/fixtures/parity/schemes.json';
 import { draculaPalettes, everforestPalettes, nordPalette, rosePinePalettes } from './palettes.js';
 import {
 	presetColorTheme,
+	presetRoles,
 	presetSchemeName,
 	themePresetNames,
 	themePresets,
@@ -59,6 +61,23 @@ describe('presets match oito2_ui', () => {
 			highContrast: entry.highContrast
 		});
 		expect(JSON.parse(JSON.stringify(theme))).toEqual(entry.theme);
+	});
+
+	it.each(
+		parity.presets.map((entry) => [`${entry.preset}${entry.highContrast ? ' HC' : ''}`, entry])
+	)('%s: syntax roles reach 4.5:1 on a highlighted code line', (_, entry) => {
+		const theme = presetColorTheme(entry.preset as ThemePreset, {
+			highContrast: entry.highContrast
+		});
+		// The unrounded primary and surface container the theme derives the line from.
+		const roles = presetRoles(entry.preset as ThemePreset);
+		const container = lerpColor(roles.card, roles.secondary, 1 / 3);
+		const line = highlightedLineOf(roles.primary, container);
+		for (const [role, color] of Object.entries(theme.syntax)) {
+			expect(minContrastRatio(color, [line]), role).toBeGreaterThanOrEqual(
+				Contrast.textAA - 0.0001
+			);
+		}
 	});
 });
 

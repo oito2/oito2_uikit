@@ -35,14 +35,23 @@ export interface FileUploadControllerOptions {
 	maxFiles?: number | null;
 	/** The largest file size in bytes; no limit when left out. */
 	maxFileSize?: number | null;
+	/**
+	 * Whether directories are accepted as items, without the type and size checks, instead
+	 * of refused. Defaults to false.
+	 */
+	acceptDirectories?: boolean;
 	/** The files held at first, unchecked. */
 	files?: Iterable<PickedFile>;
 }
 
 /**
  * The files of a file upload, checked against the `accept`ed types, `maxFileSize` and
- * `maxFiles` as they are added; directories and files whose size can't be read are always
- * refused.
+ * `maxFiles` as they are added. With `maxFileSize`, a file whose size can't be read is
+ * refused as `unreadable`.
+ *
+ * Directories are refused unless `acceptDirectories` is on; accepted directories skip the
+ * type and size checks but count toward `maxFiles`, and `PickedFile.isDirectory` tells them
+ * from files.
  *
  * Its state is reactive. `add` keeps the files that pass the checks and lists the others in
  * `rejected`, which holds the refusals of the last `add` only.
@@ -54,6 +63,8 @@ export class FileUploadController {
 	readonly maxFiles: number | null;
 	/** The largest file size in bytes, or `null` for no limit. */
 	readonly maxFileSize: number | null;
+	/** Whether directories are accepted as items instead of refused. */
+	readonly acceptDirectories: boolean;
 
 	#files: readonly PickedFile[] = $state.raw([]);
 	#rejected: readonly RejectedFile[] = $state.raw([]);
@@ -70,6 +81,7 @@ export class FileUploadController {
 		this.accept = Object.freeze([...(options.accept ?? [])]);
 		this.maxFiles = maxFiles;
 		this.maxFileSize = maxFileSize;
+		this.acceptDirectories = options.acceptDirectories ?? false;
 		this.#files = Object.freeze([...(options.files ?? [])]);
 	}
 
@@ -106,10 +118,13 @@ export class FileUploadController {
 		const rejected: RejectedFile[] = [];
 		for (const file of incoming) {
 			let reason: FileRejection | null = null;
-			if (file.isDirectory) reason = 'directory';
-			else if (!fileMatchesTypes(file, this.accept)) reason = 'type';
-			else if (this.maxFiles !== null && this.#files.length + added.length >= this.maxFiles)
-				reason = 'count';
+			const full =
+				this.maxFiles !== null && this.#files.length + added.length >= this.maxFiles;
+			if (file.isDirectory) {
+				if (!this.acceptDirectories) reason = 'directory';
+				else if (full) reason = 'count';
+			} else if (!fileMatchesTypes(file, this.accept)) reason = 'type';
+			else if (full) reason = 'count';
 			else if (this.maxFileSize !== null) {
 				// The size is read last, so files refused by the checks above cost no read.
 				try {

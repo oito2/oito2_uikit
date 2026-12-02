@@ -24,6 +24,7 @@
 	let confirm = $state('');
 	let tooShort = $derived(next.length > 0 && next.length < 8);
 	let mismatch = $derived(confirm.length > 0 && confirm !== next);
+	let rated = $state('');
 </script>
 
 <main class="showcase-page">
@@ -71,6 +72,31 @@
 				<Field.Error>The passwords don't match.</Field.Error>
 			</Field.Root>
 		</div>
+	</section>
+
+	<section aria-labelledby="password-field-strength">
+		<h2 id="password-field-strength">Strength meter</h2>
+		<p>
+			With <code>showStrength</code>, a meter below the field rates the password while it
+			isn't empty: four segments tinted from the danger to the success tone, the level name
+			and the first suggestion that would make it stronger.
+			<code>estimatePasswordStrength</code>
+			rates it on the device; <code>strengthEstimator</code> replaces it and
+			<code>strengthUserInputs</code> lists words that are easy to guess, such as the user's name
+			and email. Assistive technologies hear the level when it changes, not on every key.
+		</p>
+		<div class="fields">
+			<Field.Root>
+				<Field.Label>New password</Field.Label>
+				<PasswordField
+					bind:value={rated}
+					autocomplete="new-password"
+					showStrength
+					strengthUserInputs={['ana', 'ana@example.com']}
+				/>
+			</Field.Root>
+		</div>
+		<p class="note">Try "password", "ana2024" or a long phrase.</p>
 	</section>
 
 	<section aria-labelledby="password-field-options">

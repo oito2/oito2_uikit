@@ -66,6 +66,7 @@
 	class={['oito2-interactive-surface', className]}
 	data-kind={kind}
 	data-interactive={interactive ? '' : undefined}
+	data-oito2-touch-target={interactive ? '' : undefined}
 	data-selected={selected ? '' : undefined}
 	data-disabled={disabled ? '' : undefined}
 	{onclick}
@@ -154,6 +155,11 @@
 			.oito2-interactive-surface {
 				transition: none;
 			}
+		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-interactive-surface {
+			transition: none;
 		}
 	}
 </style>

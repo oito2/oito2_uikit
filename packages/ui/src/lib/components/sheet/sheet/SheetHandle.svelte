@@ -105,6 +105,7 @@
 		type="button"
 		aria-label={locale.strings.resizeSheet}
 		class={['oito2-sheet-handle', className]}
+		data-oito2-touch-target
 		data-side={sheet.side}
 		onpointerdown={down}
 		onpointermove={move}
@@ -153,6 +154,11 @@
 			padding: var(--oito2-space-sm);
 			cursor: grab;
 			touch-action: none;
+		}
+
+		/* The snap handle is a button: a click moves to the next snap point. */
+		button.oito2-sheet-handle {
+			cursor: pointer;
 		}
 
 		.oito2-sheet-handle:focus-visible {

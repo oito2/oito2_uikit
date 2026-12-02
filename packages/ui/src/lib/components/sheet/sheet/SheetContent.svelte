@@ -230,5 +230,13 @@
 				transition: none;
 			}
 		}
+
+		/* The same, inside a theme whose system settings ask for reduced motion. */
+		:global([data-oito2-reduce-motion]) .oito2-sheet,
+		:global([data-oito2-reduce-motion]) .oito2-sheet-overlay,
+		:global([data-oito2-reduce-motion]) [data-state='closed'] {
+			animation: none;
+			transition: none;
+		}
 	}
 </style>

@@ -146,15 +146,20 @@
 				"source": "packages/ui/src/lib/foundation/window-button-layout.ts",
 				"doc": "The visual family of the window control buttons: round GNOME buttons, KDE Breeze\nglyphs, compact Xfwm glyphs, round COSMIC buttons, rectangular Windows buttons, the\nnative macOS traffic lights, or `none` when the browser or the system owns the window."
 			},
+			"appliedTextScale": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/foundation/system-settings.ts",
+				"doc": "Returns the text scale a `ThemeProvider` applies for `settings`, or `null` to leave the\ntext as the webview sizes it: the known `textScaleFactor` on KDE Plasma, Xfce, Cinnamon,\nMATE, COSMIC and LXQt, whose text scale the webview doesn't read. On the GNOME family\n(GNOME, Budgie, Pantheon, Unity and unknown desktops) and on other platforms the webview\nalready follows the system text scale, so nothing is applied. The factor replaces the\nscale instead of multiplying it."
+			},
 			"fallbackSystemSettings": {
 				"kind": "function",
 				"source": "packages/ui/src/lib/foundation/system-settings.ts",
-				"doc": "Returns settings derived from `platform` only. On native Linux the desktop environment\ndefaults to `unknown`; elsewhere it is `null`. The control style and button layout follow\n`resolveWindowControlStyle` and `WindowButtonLayout.defaultFor`; there is no accent color\nnor color scheme preference, and high contrast is off."
+				"doc": "Returns settings derived from `platform` only. On native Linux the desktop environment\ndefaults to `unknown`; elsewhere it is `null`. The control style and button layout follow\n`resolveWindowControlStyle` and `WindowButtonLayout.defaultFor`; there is no accent color\nnor color scheme preference, high contrast is off, and reduced motion, the text scale and\nthe cursor size are unknown."
 			},
 			"SystemSettings": {
 				"kind": "interface",
 				"source": "packages/ui/src/lib/foundation/system-settings.ts",
-				"doc": "The operating system preferences that shape an oito2 app: platform, desktop\nenvironment, window controls, accent color, light or dark preference and contrast.\n`fallbackSystemSettings` derives them from the platform alone; `@oito2/ui-settings`\nreads the real ones."
+				"doc": "The operating system preferences that shape an oito2 app: platform, desktop\nenvironment, window controls, accent color, light or dark preference, contrast, reduced\nmotion, text scale and cursor size.\n`fallbackSystemSettings` derives them from the platform alone; `@oito2/ui-settings`\nreads the real ones."
 			},
 			"setSystemSettings": {
 				"kind": "function",
@@ -182,6 +187,14 @@
 						"type": "SystemSettings",
 						"optional": false,
 						"doc": "The settings provided to the components inside."
+					},
+					{
+						"name": "applyTextScale",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether a `ThemeProvider` inside scales its text by `settings.textScaleFactor` on\nthe desktops whose text scale the webview doesn't follow (see `appliedTextScale`).\nDefaults to false.",
+						"default": "false"
 					},
 					{
 						"name": "children",
@@ -461,6 +474,16 @@
 				"source": "packages/ui/src/lib/theme/syntax-palette.ts",
 				"doc": "Returns a copy of `palette` where every role reaches `target` contrast against every\ncolor in `backgrounds`, adjusting only the lightness of the roles that don't."
 			},
+			"highlightedLineOf": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/theme/syntax-palette.ts",
+				"doc": "Returns the color of a highlighted code line: `primary` at `highlightedLineOpacity`\nover `background`."
+			},
+			"highlightedLineOpacity": {
+				"kind": "constant",
+				"source": "packages/ui/src/lib/theme/syntax-palette.ts",
+				"doc": "The opacity of the primary-color tint across a highlighted code line. Themes keep every\nsyntax role readable on a code background with this tint over it, as well as on the\nplain background."
+			},
 			"syntaxRoles": {
 				"kind": "constant",
 				"source": "packages/ui/src/lib/theme/syntax-palette.ts",
@@ -514,7 +537,7 @@
 			"ThemeProvider": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/theme/ThemeProvider.svelte",
-				"doc": "Applies an oito2 color theme to its content: renders a `div` carrying the theme's CSS\ncustom properties, its page background and text color, and provides the theme to\n`useTheme()`. By default it follows the system: light or dark from\n`prefers-color-scheme`, the accent and high contrast from the closest `SystemScope`\n(and `prefers-contrast: more`). Overlays opened inside it (popovers, menus, dialogs) are\nrendered at the end of that `div`, so they keep the theme.",
+				"doc": "Applies an oito2 color theme to its content: renders a `div` carrying the theme's CSS\ncustom properties, its page background and text color, and provides the theme to\n`useTheme()`. By default it follows the system: light or dark from\n`prefers-color-scheme`, the accent and high contrast from the closest `SystemScope`\n(and `prefers-contrast: more`). Overlays opened inside it (popovers, menus, dialogs) are\nrendered at the end of that `div`, so they keep the theme.\n\nWhen the system settings ask for reduced motion, the `div` carries\n`data-oito2-reduce-motion`, which turns animations off as `prefers-reduced-motion` does.\nWhen the closest `SystemScope` has `applyTextScale`, the `div` scales the type styles by\n`appliedTextScale` through `--oito2-text-scale`.",
 				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 				"props": [
 					{
@@ -666,7 +689,7 @@
 			"availableCommands": {
 				"kind": "function",
 				"source": "packages/ui/src/lib/shortcuts/commands.ts",
-				"doc": "Returns the enabled commands of `scope` and its parents, inner ones first; an enabled\ninner command replaces the outer ones with its id."
+				"doc": "Returns the enabled commands of `scope` and its parents, inner ones first; an enabled\ninner command replaces the outer ones with its id. With `includeDisabled`, disabled\ncommands are listed too, where no enabled command of their id comes first."
 			},
 			"isCommandEnabled": {
 				"kind": "function",
@@ -677,6 +700,26 @@
 				"kind": "function",
 				"source": "packages/ui/src/lib/shortcuts/commands.ts",
 				"doc": "Returns the pairs of `commands` whose shortcuts clash on `os`: the same shortcut, or\none that is a prefix of another (the longer one could never run)."
+			},
+			"shortcutsHelpAlternateShortcut": {
+				"kind": "constant",
+				"source": "packages/ui/src/lib/shortcuts/commands.ts",
+				"doc": "The alternate shortcut of the shortcuts help: the primary modifier with Shift and the\n`/` key, read from the physical key, which reads as Ctrl+? or ⌘? on layouts that type `?`\nwith Shift and `/`."
+			},
+			"shortcutsHelpCommand": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/shortcuts/commands.ts",
+				"doc": "Returns the command that opens the keyboard shortcuts help, bound to F1 and to the\nprimary modifier with Shift and `/`. Nothing is bound until the app adds it to a\n`Commands` scope; `onInvoke` usually calls `openShortcutsHelp()`, and `label` is usually\nthe localized \"Keyboard shortcuts\". Its id defaults to `oito2.shortcuts-help`."
+			},
+			"shortcutsHelpShortcut": {
+				"kind": "constant",
+				"source": "packages/ui/src/lib/shortcuts/commands.ts",
+				"doc": "The shortcut of the shortcuts help: F1."
+			},
+			"shortcutsOf": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/shortcuts/commands.ts",
+				"doc": "Returns every shortcut of `command`: its `shortcut`, then its `alternateShortcuts`."
 			},
 			"useCommands": {
 				"kind": "function",
@@ -696,7 +739,7 @@
 			"Commands": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/shortcuts/Commands.svelte",
-				"doc": "A command scope: runs its commands when their keyboard shortcuts are pressed while the\nfocus is inside it (or anywhere in the window with `global`), and offers them to\n`useCommands()` and the command palette. Enabled commands of inner scopes override outer\ncommands with the same id; a disabled one leaves the outer command in place. Shortcuts\nwithout Control, Alt or Meta are ignored while typing in a text field, and the chords of\na sequence must follow each other within `sequenceTimeout`.",
+				"doc": "A command scope: runs its commands when their keyboard shortcuts are pressed while the\nfocus is inside it (or anywhere in the window with `global`), and offers them to\n`useCommands()`, the command palette and the shortcuts help. Enabled commands of inner\nscopes override outer commands with the same id; a disabled one leaves the outer command\nin place.\n\nOnly the innermost scope around the focus matches a key, against the commands of every\nscope around it, so an inner `G H` doesn't hide an outer `G` or `G J`. Shortcuts without\nControl, Alt or Meta are ignored while typing in a text field, except those of function\nkeys (F1 to F24); the chords of a sequence must follow each other within\n`sequenceTimeout`.",
 				"props": [
 					{
 						"name": "commands",
@@ -760,7 +803,7 @@
 			"draggable": {
 				"kind": "function",
 				"source": "packages/ui/src/lib/attachments/draggable.ts",
-				"doc": "Lets the user move an element inside its positioned container, with the pointer or, once\nfocused, with the arrow keys. The element is placed with `position: absolute` at\n`left`/`top` from the container's top-left corner and joins the tab order.\n\nGive the element an accessible name, and a description such as the localized\n`moveWithArrowKeys` string, which tells assistive technologies how to move it.\n\n```svelte\n<div style=\"position: relative\">\n  <div aria-label=\"Note\" {@attach draggable({ initialPosition: { x: 16, y: 16 } })}>…</div>\n</div>\n```"
+				"doc": "Lets the user move an element inside its positioned container, with the pointer or, once\nfocused, with the arrow keys; moves stop at the edges of the container unless\n`boundedByParent` is false. The element is placed with `position: absolute` at\n`left`/`top` from the container's top-left corner and joins the tab order.\n\nGive the element an accessible name, and a description such as the localized\n`moveWithArrowKeys` string, which tells assistive technologies how to move it.\n\n```svelte\n<div style=\"position: relative\">\n  <div aria-label=\"Note\" {@attach draggable({ initialPosition: { x: 16, y: 16 } })}>…</div>\n</div>\n```"
 			},
 			"DraggableOptions": {
 				"kind": "interface",
@@ -805,7 +848,7 @@
 			"Button": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/components/button/Button.svelte",
-				"doc": "A button with the five Material 3 emphasis levels: `filled` (the default, for the main\naction), `tonal`, `outlined`, `text` and `elevated`. It is 34 pixels high with a pointer\nand 40 with touch, with an optional leading `icon` and `trailing` content. With `href` it\nrenders a link that looks like a button.",
+				"doc": "A button with the five Material 3 emphasis levels: `filled` (the default, for the main\naction), `tonal`, `outlined`, `text` and `elevated`. It is 34 pixels high with a pointer\nand 40 with touch, with an optional leading `icon` and `trailing` content. With `href` it\nrenders a link that looks like a button. While `busy`, a spinner takes the place of the\nicon, or of the label without one, at the same width; the button keeps its look and focus,\nignores clicks and key activation, reports `aria-busy` and is described as \"Loading\".",
 				"extends": "Omit<HTMLButtonAttributes, 'children'>",
 				"props": [
 					{
@@ -853,6 +896,14 @@
 						"default": "target === '_blank' ? 'noopener' : undefined"
 					},
 					{
+						"name": "busy",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the action of the button is running, shown by a spinner while clicks are ignored.",
+						"default": "false"
+					},
+					{
 						"name": "ref",
 						"kind": "prop",
 						"type": "HTMLElement | null",
@@ -873,7 +924,7 @@
 			"IconButton": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/components/button/IconButton.svelte",
-				"doc": "A square button that shows only an icon, as large as a button is high. `label` names it\nfor screen readers and shows as its tooltip. With `selected` it is a toggle: selected, it\nfills with the secondary container color and reports `aria-pressed`.",
+				"doc": "A square button that shows only an icon, as large as a button is high. `label` names it\nfor screen readers and shows as its tooltip. With `selected` it is a toggle: selected, it\nfills with the secondary container color and reports `aria-pressed`. While `busy`, a\nspinner takes the place of the icon; the button keeps its look and focus, ignores clicks\nand key activation, reports `aria-busy` and is described as \"Loading\".",
 				"extends": "Omit<HTMLButtonAttributes, 'children'>",
 				"props": [
 					{
@@ -911,6 +962,14 @@
 						"optional": true,
 						"doc": "Whether `label` shows as a tooltip. Defaults to true.",
 						"default": "true"
+					},
+					{
+						"name": "busy",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the action of the button is running, shown by a spinner while clicks are ignored.",
+						"default": "false"
 					},
 					{
 						"name": "ref",
@@ -2110,7 +2169,7 @@
 					"Root": {
 						"kind": "component",
 						"source": "packages/ui/src/lib/components/field/field/FieldRoot.svelte",
-						"doc": "A form field: ties a `Field.Label`, a control (`TextField`, `TextArea` or any control\nrendered by `Field.Control`), a `Field.Helper` and a `Field.Error` together with ids, so\nthe label names the control and the messages describe it. `invalid` shows the error\nlook and the error message.",
+						"doc": "A form field: ties a `Field.Label`, a control (`TextField`, `TextArea` or any control\nrendered by `Field.Control`), a `Field.Helper` and a `Field.Error` together with ids, so\nthe label names the control and the messages describe it. `invalid` shows the error\nlook and the error message.\n\nWith `required` or `validator`, the field checks the value of its control (a `TextField`,\n`TextArea`, `TagsField`, `PinEntry` or a control built on them): once the control loses\nthe focus, or its `Form` finds errors, an invalid value shows the error look and its\nmessage in `Field.Error` (the localized \"This field is required\" for an empty required\nfield). Inside a `Form` the field registers with the form's controller, invalid or not.",
 						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 						"props": [
 							{
@@ -2134,8 +2193,22 @@
 								"kind": "prop",
 								"type": "boolean",
 								"optional": true,
-								"doc": "Whether the field must be filled.",
+								"doc": "Whether the field must be filled; an empty value is then an error.",
 								"default": "false"
+							},
+							{
+								"name": "validator",
+								"kind": "prop",
+								"type": "(value: string) => string | null | undefined",
+								"optional": true,
+								"doc": "Checks the value of the control and returns an error message, or nothing to accept it."
+							},
+							{
+								"name": "label",
+								"kind": "prop",
+								"type": "string",
+								"optional": true,
+								"doc": "The name of the field in a `FormErrorSummary`; the text of its label by default."
 							},
 							{
 								"name": "controlId",
@@ -2200,7 +2273,7 @@
 					"Error": {
 						"kind": "component",
 						"source": "packages/ui/src/lib/components/field/field/FieldError.svelte",
-						"doc": "The error message of a field, under its control in the text-safe error color. It shows\nonly while the field is `invalid`.",
+						"doc": "The error message of a field, under its control in the text-safe error color. It shows\nonly while the field is `invalid`; without children it shows the message of the field's\nfailed `required` or `validator` check.",
 						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 						"props": [
 							{
@@ -2214,10 +2287,171 @@
 					}
 				}
 			},
+			"Form": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/form/Form.svelte",
+				"doc": "A form whose fields register with `controller`, which validates them, tracks whether they\nchanged and leads the user to the first invalid one: each `Field.Root` inside it with\n`required` or a `validator`, around a `TextField`, `TextArea`, `TagsField`, `PinEntry` or\na control built on them. Submitting the form (Enter in a field or a submit button)\nvalidates it and calls `onSubmit` only when every field is valid. Show the errors at the\ntop with a `FormErrorSummary`.\n\nThe browser's own validation is off (`novalidate`): the fields show the localized errors.",
+				"extends": "Omit<HTMLFormAttributes, 'children' | 'onsubmit'>",
+				"props": [
+					{
+						"name": "controller",
+						"kind": "prop",
+						"type": "FormController",
+						"optional": false,
+						"doc": "The controller the fields register with."
+					},
+					{
+						"name": "onSubmit",
+						"kind": "event",
+						"type": "() => void | Promise<void>",
+						"optional": true,
+						"doc": "Called after a submit when every field is valid; the form waits for it."
+					},
+					{
+						"name": "children",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "The form content."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLFormElement | null",
+						"optional": true,
+						"doc": "The form element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"FormErrorSummary": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/form/FormErrorSummary.svelte",
+				"doc": "The errors of a `Form` in a danger `Alert`, such as \"Fix 2 errors to continue\", with one\nlink per error that scrolls to its field and focuses it. It shows after a validation that\nfound errors and goes away once every error is fixed; as an alert, assistive technologies\nannounce it when it appears.",
+				"props": [
+					{
+						"name": "controller",
+						"kind": "prop",
+						"type": "FormController",
+						"optional": true,
+						"doc": "The form controller; defaults to the one of the enclosing `Form`."
+					},
+					{
+						"name": "title",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The headline; defaults to the localized \"Fix N errors to continue\"."
+					}
+				]
+			},
+			"UnsavedChangesGuard": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/unsaved-changes/UnsavedChangesGuard.svelte",
+				"doc": "Asks before the user leaves its content while it has unsaved changes.\n\nThe changes come from `form`, dirty while any of its fields changed, or from `dirty`.\nWhile there are changes, the guard registers with the closest `UnsavedChangesScope`,\nwhich `MasterDetail.Root`, `NavigationPage.Root` and the app ask before switching pages;\nwith the window controller when it is a `WindowCloseGuard`, so closing the window asks\ntoo; and, in a browser, with `beforeunload`, so reloading or leaving the page asks the\nbrowser's own question.\n\nIt asks in an alert dialog with \"Keep editing\", which has the focus and answers Enter and\nEscape, \"Discard\" and, with `onSave`, \"Save\": the guard calls `onSave` and lets the user\nleave only when it resolves to true, so a save that fails validation keeps the page. While\nthe dialog is open, another request is refused at once, so repeated clicks open one dialog.\nBind the component to call `confirmLeave()` before other switches.",
+				"props": [
+					{
+						"name": "form",
+						"kind": "prop",
+						"type": "FormController",
+						"optional": true,
+						"doc": "The form whose changes are guarded."
+					},
+					{
+						"name": "dirty",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether there are unsaved changes, in place of `form`.",
+						"default": "false"
+					},
+					{
+						"name": "onSave",
+						"kind": "event",
+						"type": "() => boolean | Promise<boolean>",
+						"optional": true,
+						"doc": "Saves the changes and resolves to whether they were saved; the dialog offers \"Save\" only with it."
+					},
+					{
+						"name": "children",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "The guarded content."
+					}
+				]
+			},
+			"UnsavedChangesScope": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/unsaved-changes/UnsavedChangesScope.svelte",
+				"doc": "Provides an `UnsavedChangesController` to the `UnsavedChangesGuard`s and the page\nswitchers (`MasterDetail.Root`, `NavigationPage.Root`) inside it, which then ask the\nguards with unsaved changes before switching. Renders no element of its own.",
+				"props": [
+					{
+						"name": "controller",
+						"kind": "prop",
+						"type": "UnsavedChangesController",
+						"optional": true,
+						"doc": "The controller the guards register with; the scope makes its own when left out."
+					},
+					{
+						"name": "children",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": false,
+						"doc": "The content."
+					}
+				]
+			},
+			"UnsavedChangesController": {
+				"kind": "class",
+				"source": "packages/ui/src/lib/components/unsaved-changes/unsaved-changes.svelte.ts",
+				"doc": "Collects the `UnsavedChangesGuard`s with unsaved changes below an `UnsavedChangesScope`, so\na shell that switches pages can ask them first. `MasterDetail.Root` and\n`NavigationPage.Root` ask the closest scope before they switch to another item; call\n`confirmLeave` before other switches, such as from a command or an address change."
+			},
+			"useUnsavedChanges": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/unsaved-changes/unsaved-changes.svelte.ts",
+				"doc": "Returns the controller of the closest `UnsavedChangesScope`, or `null` outside one."
+			},
+			"LeaveHandler": {
+				"kind": "type",
+				"source": "packages/ui/src/lib/components/unsaved-changes/unsaved-changes.svelte.ts",
+				"doc": "Asked before the user leaves a part of the app; resolves to whether the user may leave."
+			},
+			"FormController": {
+				"kind": "class",
+				"source": "packages/ui/src/lib/components/form/form-controller.svelte.ts",
+				"doc": "The fields of a `Form`: validates them, leads the user to the first invalid one and tells\nwhether any value changed.\n\nThe fields inside a `Form` that uses this controller register themselves: a `Field.Root`\nwith its control. Errors show under a field once it loses focus; after a `validate` that\nfinds errors, `showsErrors` turns true and every field shows its error at once, also while\nit is being fixed. Its state is reactive."
+			},
+			"useForm": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/form/form-controller.svelte.ts",
+				"doc": "Returns the controller of the enclosing `Form`, or `null` outside one."
+			},
+			"FormError": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/form/form-controller.svelte.ts",
+				"doc": "The error of one field of a form."
+			},
+			"FormField": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/form/form-controller.svelte.ts",
+				"doc": "What a field tells the `FormController` it registers with."
+			},
+			"FormValidateOptions": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/form/form-controller.svelte.ts",
+				"doc": "The options of `FormController.validate`."
+			},
+			"FieldControlReport": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/field/field-context.ts",
+				"doc": "What a control tells its `Field.Root` about its value, so the field can check it: read\nthrough functions, so they stay current."
+			},
 			"TextField": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/components/field/TextField.svelte",
-				"doc": "A single-line text input: a filled box with an outline that thickens in the text-safe\nprimary color while focused, as high as a button. `leading` and `trailing` hold icons or\nbuttons inside the box. Inside a `Field.Root` it takes the field's id, description,\ninvalid and disabled states.",
+				"doc": "A single-line text input: a filled box with an outline that thickens in the text-safe\nprimary color while focused, as high as a button. `leading` and `trailing` hold icons or\nbuttons inside the box. Inside a `Field.Root` it takes the field's id, description,\ninvalid and disabled states, and reports its text to the field's `required` and\n`validator` checks.",
 				"extends": "Omit<HTMLInputAttributes, 'children'>",
 				"props": [
 					{
@@ -2248,6 +2482,14 @@
 						"type": "boolean",
 						"optional": true,
 						"doc": "Whether the value is invalid. Defaults to the field's state."
+					},
+					{
+						"name": "trimForRequired",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether a text of only spaces counts as empty for the `required` check of the\nenclosing `Field.Root`. Defaults to true.",
+						"default": "true"
 					},
 					{
 						"name": "ref",
@@ -3598,6 +3840,11 @@
 				"source": "packages/ui/src/lib/window/window-controller.ts",
 				"doc": "The state of a window nothing controls: restored, windowed and active."
 			},
+			"isWindowCloseGuard": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/window/window-controller.ts",
+				"doc": "Whether `controller` also asks handlers before the window closes."
+			},
 			"setWindowController": {
 				"kind": "function",
 				"source": "packages/ui/src/lib/window/window-controller.ts",
@@ -3607,6 +3854,16 @@
 				"kind": "function",
 				"source": "packages/ui/src/lib/window/window-controller.ts",
 				"doc": "Returns the window controller of the closest `WindowScope`, whose `current` is `null`\nwhen there is none. Must be called during component initialization."
+			},
+			"WindowCloseGuard": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/window/window-controller.ts",
+				"doc": "A window controller that asks handlers before the window closes, such as the handler of\nan `UnsavedChangesGuard` with unsaved changes.\n\nWhile at least one handler is added, a request to close the window, from the title bar,\nthe keyboard or the window manager, waits for the handlers, the last added first, and\ncloses the window only when every one of them resolves to true; a handler that throws\nkeeps the window open. Without handlers the window closes as usual."
+			},
+			"WindowCloseHandler": {
+				"kind": "type",
+				"source": "packages/ui/src/lib/window/window-controller.ts",
+				"doc": "Asked before the window closes; resolves to whether the window may close."
 			},
 			"WindowController": {
 				"kind": "interface",
@@ -4453,6 +4710,21 @@
 				"kind": "function",
 				"source": "packages/ui/src/lib/components/info/info-type.ts",
 				"doc": "Returns the localized name of `type` from `strings`, such as \"Warning\"."
+			},
+			"infoTypeSeverity": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/info/info-type.ts",
+				"doc": "Returns how urgent `type` is, from 0 for `success` to 4 for `danger`: `danger`,\n`warning`, `important`, `information`, then `success`."
+			},
+			"arrangeAlerts": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/info/alert-stack.ts",
+				"doc": "Returns which alerts a stack shows, for alerts of `types` given in the order they were\nadded.\n\nThe alerts are sorted by the `infoTypeSeverity` of their type, the most urgent first,\nand then by the order they were added. The first `maxVisible` show, or all of them when\n`expanded`. The alerts at the indexes in `leaving` are shrinking out: one before the\ncut still shows but takes no place, and none counts as hidden."
+			},
+			"AlertArrangement": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/info/alert-stack.ts",
+				"doc": "Which alerts an alert stack shows."
 			},
 			"InfoBox": {
 				"kind": "component",
@@ -6361,7 +6633,7 @@
 					"Pane": {
 						"kind": "component",
 						"source": "packages/ui/src/lib/components/split/splitter/SplitterPane.svelte",
-						"doc": "A pane of a `Splitter.Root`, with a divider after it unless it is the last one. Its\nsize starts at `initialFraction` of the space (the panes without one share the rest)\nand stays between `minSize` and `maxSize`. A `collapsible` pane collapses to\n`collapsedSize` from the divider next to it.",
+						"doc": "A pane of a `Splitter.Root`, with a divider after it unless it is the last one. Its\nsize starts at `initialFraction` of the space (the panes without one share the rest)\nand stays between `minSize` and `maxSize`. A `collapsible` pane collapses to\n`collapsedSize` from the divider next to it; collapsed to 0, it stays in the document,\nhidden, so its content keeps its state.",
 						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 						"props": [
 							{
@@ -6798,7 +7070,7 @@
 					"Root": {
 						"kind": "component",
 						"source": "packages/ui/src/lib/components/carousel/carousel/CarouselRoot.svelte",
-						"doc": "A row of pages shown one at a time. Pages change by `Carousel.Prev` and `Carousel.Next`,\nthe dots of `Carousel.Indicators`, the Left and Right arrow keys (swapped in\nright-to-left text) while the carousel has focus, or a swipe, also with a mouse. With\n`loop` the buttons and arrows wrap around, jumping straight to the other end. With\n`autoScroll` it moves to the next page every `interval` milliseconds while `playing`,\nno pointer hovers it, nothing inside it has focus, the document is visible and motion\nisn't reduced; `Carousel.PlayPause` turns `playing` off and on. Bind `page`, or set\n`defaultPage` and listen to `onPageChange`; setting `page` scrolls to it.",
+						"doc": "A row of pages shown one at a time. Pages change by `Carousel.Prev` and `Carousel.Next`,\nthe dots of `Carousel.Indicators`, the Left and Right arrow keys (swapped in\nright-to-left text) while the viewport itself has the focus, or a swipe, also with a mouse. With\n`loop` the buttons and arrows wrap around, jumping straight to the other end. With\n`autoScroll` it moves to the next page every `interval` milliseconds while `playing`,\nno pointer hovers it, nothing inside it has focus, the document is visible and motion\nisn't reduced; `Carousel.PlayPause` turns `playing` off and on. Bind `page`, or set\n`defaultPage` and listen to `onPageChange`; setting `page` scrolls to it.",
 						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 						"props": [
 							{
@@ -7660,7 +7932,7 @@
 			"SearchField": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/components/text/SearchField.svelte",
-				"doc": "A search text field with a search icon and a clear button that shows while it has text.\nEscape clears the text; Escape again on the empty field calls `onEscape`. The hint and\nthe clear button label follow the active locale. Bind `value`, or set `defaultValue`\nand listen to `onValueChange`.",
+				"doc": "A search text field with a search icon and a clear button that shows while it has text.\nEscape clears the text; Escape again on the empty field calls `onEscape`, or, without it,\nreaches the ancestors, so a dialog or popover around the field closes. The hint and\nthe clear button label follow the active locale. Bind `value`, or set `defaultValue`\nand listen to `onValueChange`.",
 				"extends": "Omit<HTMLInputAttributes, 'children' | 'value' | 'defaultValue' | 'type'>",
 				"props": [
 					{
@@ -7813,7 +8085,7 @@
 			"PasswordField": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/components/text/PasswordField.svelte",
-				"doc": "A password text field with a button that shows or hides the text and a warning below it\nwhile Caps Lock is on. Password managers fill it through `autocomplete`; use\n`new-password` for a field that sets a new password. Inside a `Field.Root` it takes the\nfield's label, description and error. Bind `value`, or set `defaultValue` and listen\nto `onValueChange`; likewise `visible`, `defaultVisible` and `onVisibleChange`.",
+				"doc": "A password text field with a button that shows or hides the text and a warning below it\nwhile Caps Lock is on. Password managers fill it through `autocomplete`; use\n`new-password` for a field that sets a new password. Inside a `Field.Root` it takes the\nfield's label, description and error. Bind `value`, or set `defaultValue` and listen\nto `onValueChange`; likewise `visible`, `defaultVisible` and `onVisibleChange`.\nWith `showStrength`, a meter below the field rates the password while it isn't empty:\nfour segments tinted from the danger to the success tone, the level name and the first\nsuggestion that would make it stronger. Assistive technologies hear the level when it\nchanges, not on every key.",
 				"extends": "Omit<HTMLInputAttributes, 'children' | 'value' | 'defaultValue' | 'type'>",
 				"props": [
 					{
@@ -7871,6 +8143,30 @@
 						"default": "true"
 					},
 					{
+						"name": "showStrength",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether a strength meter shows below the field while it isn't empty. Defaults to false.",
+						"default": "false"
+					},
+					{
+						"name": "strengthEstimator",
+						"kind": "prop",
+						"type": "( password: string, options: PasswordStrengthOptions ) => PasswordStrength",
+						"optional": true,
+						"doc": "Rates the password for the strength meter, given `strengthUserInputs` as\n`userInputs`. Defaults to `estimatePasswordStrength`.",
+						"default": "estimatePasswordStrength"
+					},
+					{
+						"name": "strengthUserInputs",
+						"kind": "prop",
+						"type": "readonly string[]",
+						"optional": true,
+						"doc": "Words the estimator treats as easy to guess, such as the user's name and email.",
+						"default": "[]"
+					},
+					{
 						"name": "invalid",
 						"kind": "prop",
 						"type": "boolean",
@@ -7887,6 +8183,36 @@
 						"bindable": true
 					}
 				]
+			},
+			"estimatePasswordStrength": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/text/password-strength.ts",
+				"doc": "Rates `password` on the device with a heuristic and returns its level\nfrom 0 to 4 and the hints that would make it stronger.\n\nThe rating adds up the bits an attacker would need for each part of the\npassword: characters drawn from the kinds the password uses (lowercase,\nuppercase, digits, symbols and others) cost the most, while parts an\nattacker tries first cost little: a very common password, a common\nEnglish or Portuguese word, a word of `userInputs` such as the user's\nname or the parts of an email, a year or a date, an alphabetical,\nnumeric or keyboard run, and repeated characters or groups. Words are\nalso found with accents removed and with look-alike digits and symbols\nread as letters, whatever their case.\n\nA common password with at most six digits or symbols before or after it\nis level 0, and a common word with such affixes is at most level 1. A\npassword with a year or a date not next to another digit is at most\nlevel 2. Below 8 characters the level is at most 1.\n\nEach character counts once, also one outside the Basic Multilingual\nPlane, such as an emoji. Returns level 0 without hints for an empty\npassword."
+			},
+			"passwordHints": {
+				"kind": "constant",
+				"source": "packages/ui/src/lib/components/text/password-strength.ts",
+				"doc": "Every suggestion that makes a password stronger, in the order\n`estimatePasswordStrength` reports them:\n\n- `avoidCommon`: the password is one of the most common passwords or contains one.\n- `avoidPersonalInfo`: the password contains the user's name, email or another given input.\n- `avoidWords`: the password is a common English or Portuguese word or contains one.\n- `avoidDates`: the password contains a year or a date.\n- `avoidSequences`: the password contains a run such as \"abcd\", \"4321\" or \"qwerty\".\n- `avoidRepeats`: the password repeats a character or a group, such as \"aaaa\" or \"abab\".\n- `addLength`: the password is short.\n- `mixCharacters`: the password uses only one or two kinds of characters."
+			},
+			"PasswordHint": {
+				"kind": "type",
+				"source": "packages/ui/src/lib/components/text/password-strength.ts",
+				"doc": "A suggestion that makes a password stronger."
+			},
+			"PasswordLevel": {
+				"kind": "type",
+				"source": "packages/ui/src/lib/components/text/password-strength.ts",
+				"doc": "The rating of a password: 0 very weak, 1 weak, 2 fair, 3 good and 4 strong."
+			},
+			"PasswordStrength": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/text/password-strength.ts",
+				"doc": "How hard a password is to guess: a `level` from 0 (very weak) to 4\n(strong) and the `hints` that would make it stronger, most useful first;\n`hints` is empty for a strong password."
+			},
+			"PasswordStrengthOptions": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/text/password-strength.ts",
+				"doc": "The options of `estimatePasswordStrength`."
 			},
 			"CopyButton": {
 				"kind": "component",
@@ -8177,7 +8503,7 @@
 			"TagsField": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/components/text/TagsField.svelte",
-				"doc": "A field of tags shown as chips, with a text input after them. Enter or a `delimiters`\ncharacter adds the typed text, trimmed, as a tag; a pasted list is split on the\ndelimiters. A tag is refused when it is empty, repeated (unless `allowDuplicates`), past\n`maxTags` or rejected by `validator`: a typed tag that is refused stays in the input to\nbe fixed, the refused tags of a pasted list are dropped. Backspace in the empty input,\nor the start arrow at the start of the input, moves to the last tag; the arrows move\nbetween tags, and Backspace or Delete removes the focused one. With `suggestions`,\nmatching items not yet added show below the input. With `clearable`, a button at the\nend removes every tag. Bind `value`, or set `defaultValue` and listen to `onValueChange`.",
+				"doc": "A field of tags shown as chips, with a text input after them. Enter or a `delimiters`\ncharacter adds the typed text, trimmed, as a tag; a pasted list is split on the\ndelimiters. A tag is refused when it is empty, repeated (unless `allowDuplicates`), past\n`maxTags` or rejected by `tagValidator`: a typed tag or a picked suggestion that is refused stays in the input to\nbe fixed, the refused tags of a pasted list are dropped. Backspace in the empty input,\nor the start arrow at the start of the input, moves to the last tag; the arrows move\nbetween tags, and Backspace or Delete removes the focused one. With `suggestions`,\nmatching items not yet added show below the input. With `clearable`, a button at the\nend removes every tag. Bind `value`, or set `defaultValue` and listen to `onValueChange`.",
 				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'defaultValue'>",
 				"props": [
 					{
@@ -8219,7 +8545,7 @@
 						"doc": "The largest number of tags; the input turns read-only once reached."
 					},
 					{
-						"name": "validator",
+						"name": "tagValidator",
 						"kind": "prop",
 						"type": "(tag: string) => boolean",
 						"optional": true,
@@ -8771,7 +9097,7 @@
 			"formatCompactDate": {
 				"kind": "function",
 				"source": "packages/ui/src/lib/components/entries/date-time.ts",
-				"doc": "Formats `date` in the compact numeric form of `locale`, such as `2/3/2026` or `03/02/2026`."
+				"doc": "Formats `date` in the compact numeric form of `locale`, such as `02/03/2026` for `en`."
 			},
 			"formatTime": {
 				"kind": "function",
@@ -8781,7 +9107,12 @@
 			"parseCompactDate": {
 				"kind": "function",
 				"source": "packages/ui/src/lib/components/entries/date-time.ts",
-				"doc": "Parses `text` written in the compact numeric date form of `locale` (the day, month and\nyear in the locale's order, separated as the locale separates them, with or without\nleading zeros, in the locale's digits or Latin ones) and returns the local date at\nmidnight, or `null` when it isn't a real date in that form."
+				"doc": "Parses `text` written in the compact numeric date form of `locale` (the day, month and\nyear in the locale's order, separated as the locale separates them, with or without\nleading zeros, in the locale's digits or Latin ones) and returns the local date at\nmidnight, or `null` when it isn't a real date in that form. The year is taken as\nwritten, so `26` is the year 26, and surrounding spaces make the text not parse."
+			},
+			"parseDate": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/entries/date-time.ts",
+				"doc": "Parses `text` in the compact date form of `locale` (see `parseCompactDate`), ignoring\nsurrounding spaces. A year written with one or two digits is taken as the year with\nthose last digits that falls from 80 years before to 19 years after the year of\n`reference` (today by default), so `26` reads as 2026 in 2026 and `99` as 1999; a year\nwritten with three or more digits is used as written. Returns `null` when the text\ndoesn't parse."
 			},
 			"parseTime": {
 				"kind": "function",
@@ -9738,7 +10069,7 @@
 					"Root": {
 						"kind": "component",
 						"source": "packages/ui/src/lib/components/context-menu/context-menu/ContextMenuRoot.svelte",
-						"doc": "A menu that opens over a `ContextMenu.Trigger` on a secondary click, a long press,\nShift+F10 or the menu key. Its `ContextMenu.Content` holds the items of `Menu`\n(`Menu.Item`, `Menu.CheckboxItem`, `Menu.Sub`…). It opens where the pointer is, or over\nthe middle of the trigger from the keyboard, with the first item focused.",
+						"doc": "A menu that opens over a `ContextMenu.Trigger` on a secondary click, a long press,\nShift+F10 or the menu key. Its `ContextMenu.Content` holds the items of `Menu`\n(`Menu.Item`, `Menu.CheckboxItem`, `Menu.Sub`…). It opens where the pointer is, or over\nthe middle of the trigger from the keyboard, with the first item focused. A\n`ContextMenuController` given as `controller` opens it from code, at any point.",
 						"props": [
 							{
 								"name": "open",
@@ -9756,6 +10087,13 @@
 								"doc": "Called when the menu opens or closes."
 							},
 							{
+								"name": "controller",
+								"kind": "prop",
+								"type": "ContextMenuController",
+								"optional": true,
+								"doc": "Opens and closes the menu from code."
+							},
+							{
 								"name": "children",
 								"kind": "snippet",
 								"type": "Snippet",
@@ -9767,7 +10105,7 @@
 					"Trigger": {
 						"kind": "component",
 						"source": "packages/ui/src/lib/components/context-menu/context-menu/ContextMenuTrigger.svelte",
-						"doc": "The area a context menu belongs to. The browser's own menu doesn't open over it unless\n`disabled`.",
+						"doc": "The area a context menu belongs to. The browser's own menu doesn't open over it unless\n`disabled`. In nested areas, the innermost one opens its menu.",
 						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 						"props": [
 							{
@@ -9813,6 +10151,16 @@
 					}
 				}
 			},
+			"ContextMenuController": {
+				"kind": "class",
+				"source": "packages/ui/src/lib/components/context-menu/context-menu-controller.svelte.ts",
+				"doc": "Opens and closes the menu of a `ContextMenu.Root` from code, such as at a point a\n`TreeView`'s `onContextMenu` reports. Pass it to the `controller` prop of the root; it does\nnothing until the root's `ContextMenu.Trigger` is rendered and enabled."
+			},
+			"ContextMenuOpenOptions": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/context-menu/context-menu-controller.svelte.ts",
+				"doc": "The options of `ContextMenuController.open`."
+			},
 			"addDays": {
 				"kind": "function",
 				"source": "packages/ui/src/lib/components/calendar/calendar-math.ts",
@@ -9831,7 +10179,12 @@
 			"firstDayOfWeek": {
 				"kind": "function",
 				"source": "packages/ui/src/lib/components/calendar/calendar-math.ts",
-				"doc": "Returns the first day of the week of `locale`, from 0 (Sunday) to 6 (Saturday): Sunday\nfor English and Portuguese, as Flutter's Material calendar has it, else the engine's\nweek info for the locale when it has one, else Monday."
+				"doc": "Returns the first day of the week of `locale`, from 0 (Sunday) to 6 (Saturday): Sunday\nfor English and Portuguese without a region (and for the United States and Brazil), else\nthe engine's week info for the locale when it has one (Monday for `en-GB`), else Sunday\nfor English and Portuguese and Monday for the other languages."
+			},
+			"formatMonthYear": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/calendar/calendar-math.ts",
+				"doc": "Formats the month of `date` with its year, as a calendar titles it: `January 2026`."
 			},
 			"isoWeekNumber": {
 				"kind": "function",
@@ -9848,10 +10201,25 @@
 				"source": "packages/ui/src/lib/components/calendar/calendar-math.ts",
 				"doc": "Whether `a` and `b` fall on the same day."
 			},
+			"weekdayNames": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/calendar/calendar-math.ts",
+				"doc": "Returns the names of the seven weekdays of `locale` in `width` (`narrow`, such as `S`, or\n`long`, such as `Sunday`), starting on `weekStart` (0 is Sunday)."
+			},
 			"DateRange": {
 				"kind": "interface",
 				"source": "packages/ui/src/lib/components/calendar/calendar-math.ts",
 				"doc": "A range of dates, both days included."
+			},
+			"scheduleDayOfRow": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/schedule/week-schedule.ts",
+				"doc": "Returns the day, Monday 0, shown on `row` of a weekly grid whose first row is\n`firstDayOfWeek`, counted from Sunday 0."
+			},
+			"scheduleIndexOf": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/schedule/week-schedule.ts",
+				"doc": "Returns the index in a schedule of `day` (Monday 0) at `slot`, with `slotsPerDay` slots a day."
 			},
 			"Calendar": {
 				"kind": "component",
@@ -10661,7 +11029,7 @@
 			"Tour": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/components/tour/Tour.svelte",
-				"doc": "A guided tour of an interface, run by a `TourController`: the page dims except for a\nspotlight on the current step's target, and a card next to it shows the step with Back,\nNext (Done on the last step) and a skip button. The spotlight follows the target as the\npage moves, and the target scrolls into view. Escape skips, the arrows go back and\nforth. A step with `waitForTap` moves on when its target is clicked. Focus moves into\nthe card and returns where it was when the tour ends; `onFinish` tells whether it was\ncompleted.",
+				"doc": "A guided tour of an interface, run by a `TourController`: the page dims except for a\nspotlight on the current step's target, and a card next to it shows the step with Back,\nNext (Done on the last step) and a skip button. The spotlight follows the target as the\npage moves, and the target scrolls into view. Escape skips, the arrows go back and\nforth. A step with `waitForTap` also moves on when its target is clicked; it keeps\nNext, with the focus on the skip button, for the keyboard and assistive technologies. Focus moves into\nthe card and returns where it was when the tour ends; `onFinish` tells whether it was\ncompleted.",
 				"props": [
 					{
 						"name": "controller",
@@ -10779,13 +11147,93 @@
 					}
 				]
 			},
+			"openShortcutsHelp": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/shortcuts/shortcuts-help.svelte.ts",
+				"doc": "Opens the app's `ShortcutsHelp`, the one without an `open` prop. It opens nothing while\nthe help is already open, so pressing F1 again doesn't stack a second one."
+			},
+			"ShortcutsHelp": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/shortcuts/ShortcutsHelp.svelte",
+				"doc": "A dialog with the keyboard shortcuts of the app: a title bar with a close button over a\n`ShortcutsHelpView`, whose search field has the focus when it opens. It lists `commands`,\nor the commands available where it is placed, disabled ones included. Escape in the empty\nsearch field or on a row closes it. Bind `open`, or call `openShortcutsHelp()` for the help\nwithout an `open` prop, such as from the `onInvoke` of `shortcutsHelpCommand`.",
+				"props": [
+					{
+						"name": "open",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the help is open. Defaults to the state `openShortcutsHelp()` sets.",
+						"bindable": true
+					},
+					{
+						"name": "onOpenChange",
+						"kind": "event",
+						"type": "(open: boolean) => void",
+						"optional": true,
+						"doc": "Called when the help opens or closes."
+					},
+					{
+						"name": "commands",
+						"kind": "prop",
+						"type": "readonly Command[]",
+						"optional": true,
+						"doc": "The commands to list. Defaults to the ones available where the help is."
+					},
+					{
+						"name": "title",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The title. Defaults to the localized \"Keyboard shortcuts\"."
+					}
+				]
+			},
+			"ShortcutsHelpView": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/shortcuts/ShortcutsHelpView.svelte",
+				"doc": "The keyboard shortcuts of `commands`, grouped by `Command.group` (\"General\" for the\ncommands without one) under a search field, in two columns from 600 pixels wide. Only\ncommands with a shortcut are listed; disabled ones show dimmed.\n\nThe search matches every typed word, ignoring case and accents, against the label,\ndescription, group, keywords and shortcuts, key names included, and highlights the\nmatches. Up and Down move between the search field and the rows, and Tab goes through\nthem too. Escape in the search field clears it, then calls `onEscape`; Escape on a row\ncloses an enclosing dialog. Assistive technologies read each row as its label and\nshortcuts, such as \"Open, shortcut Ctrl+O\", with the description after it.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+				"props": [
+					{
+						"name": "commands",
+						"kind": "prop",
+						"type": "readonly Command[]",
+						"optional": true,
+						"doc": "The commands to list; the commands available where the view is, disabled ones\nincluded, by default. Commands without a shortcut are left out."
+					},
+					{
+						"name": "autofocus",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the search field takes the focus when the view is shown. Defaults to false.",
+						"default": "false"
+					},
+					{
+						"name": "onEscape",
+						"kind": "event",
+						"type": "() => void",
+						"optional": true,
+						"doc": "Called when Escape is pressed in the empty search field."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
 			"ListBox": {
 				"kind": "compound",
 				"parts": {
 					"Root": {
 						"kind": "component",
 						"source": "packages/ui/src/lib/components/list-box/list-box/ListBoxRoot.svelte",
-						"doc": "A list of the items of `collection` that the user selects from, with the selection kept\nin `controller` (or in a controller of its own, made from `mode` and `defaultValues`).\n\nThe list takes the focus as a whole and marks its active row. The arrow keys, Home and\nEnd move the active row, which a single-selection list also selects. In a\nmultiple-selection list Space toggles the active row, Shift with the arrows extends the\nselection and Control (Command on Apple platforms) with A selects all; clicks follow the\ndesktop conventions of `SelectionController.click`. Typing letters jumps to the next\nmatching label. Enter or a double click calls `onActivate`. Disabled items can't be\nselected or activated.\n\nWithout children it renders every item, under its group heading when grouped, with\n`item` as the content of each row, and `empty` when there are no items. Every row is\nrendered, so it suits lists of up to a few hundred items; use `TreeView` for more.",
+						"doc": "A list of the items of `collection` that the user selects from, with the selection kept\nin `controller` (or in a controller of its own, made from `mode` and `defaultValues`).\n\nThe list takes the focus as a whole and marks its active row. The arrow keys, Home and\nEnd move the active row, which a single-selection list also selects. In a\nmultiple-selection list Space toggles the active row, Shift with the arrows extends the\nselection and Control (Command on Apple platforms) with A selects all; clicks follow the\ndesktop conventions of `SelectionController.click`. Typing letters jumps to the next\nmatching label. Enter or a double click calls `onActivate`. Disabled items can't be\nselected or activated.\n\nWith `onReorder`, the user reorders the items by dragging a row (or its grip, with\n`dragHandle`) or with Alt+Up and Alt+Down on the active row; each move is announced and\ndisabled items don't move. The list doesn't change `collection`: the app moves the item.\n\nWithout children it renders every item, under its group heading when grouped, with\n`item` as the content of each row, and `empty` when there are no items. Every row is\nrendered, so it suits lists of up to a few hundred items; use `TreeView` for more.",
 						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 						"props": [
 							{
@@ -10830,6 +11278,21 @@
 								"type": "(item: T) => void",
 								"optional": true,
 								"doc": "Called on Enter or a double click on an enabled item."
+							},
+							{
+								"name": "onReorder",
+								"kind": "event",
+								"type": "(from: number, to: number) => void",
+								"optional": true,
+								"doc": "Called when the user moves an item, with its index in `collection.items` and the\nindex it ends at once taken out of its place: moving the first of three items to the\nend reports `(0, 2)`. The items can't be reordered when left out."
+							},
+							{
+								"name": "dragHandle",
+								"kind": "prop",
+								"type": "boolean",
+								"optional": true,
+								"doc": "Whether only a grip at the start of each row drags it, with `onReorder`. Defaults to false.",
+								"default": "false"
 							},
 							{
 								"name": "item",
@@ -10946,6 +11409,369 @@
 					}
 				}
 			},
+			"VirtualList": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/virtual-list/VirtualList.svelte",
+				"doc": "A scrolling list of the items of `collection` that renders only the rows in view, for\nlists of thousands of items, with the selection kept in `controller` (or in a controller\nof its own, made from `mode` and `defaultValues`). Give it a height.\n\nIt selects and answers the keyboard as a `ListBox.Root`: the list takes the focus as a\nwhole and marks its active row; the arrow keys, Home, End, Page Up and Page Down move the\nactive row, which a single-selection list also selects. In a multiple-selection list\nSpace toggles the active row, Shift with the movement keys extends the selection and\nControl (Command on Apple platforms) with A selects all; clicks follow the desktop\nconventions of `SelectionController.click`. Typing letters jumps to the next matching\nlabel. Enter or a double click calls `onActivate`. Disabled items can't be selected or\nactivated. Groups aren't shown as headings.\n\nEvery row is `rowHeight` tall, the control height of the density by default, or as tall\nas its content with `variableHeight`. Rows are keyed by their item value.\n\n`onReachEnd` runs when the end of the list comes within `reachEndThreshold` pixels of the\nview, once until the user scrolls away from the end or the number of items changes. With\n`loader`, such as an `AsyncListController`, it also loads the next page, and the list\nends with a loading row while a page loads, or with an error row and a \"Retry\" button\nwhen it failed; the app builds `collection` from the loader's items.\n\nWith `onReorder`, the user reorders the items: by dragging a row (or its grip, with\n`dragHandle`), with a line marking the drop and the list scrolling near its edges, or with\nAlt+Up and Alt+Down on the active row.\n\n`class` and `style` apply to the scrolling frame; the other attributes, such as\n`aria-label`, to the list inside it.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+				"props": [
+					{
+						"name": "collection",
+						"kind": "prop",
+						"type": "ListCollection<T>",
+						"optional": false,
+						"doc": "The items."
+					},
+					{
+						"name": "controller",
+						"kind": "prop",
+						"type": "SelectionController<T>",
+						"optional": true,
+						"doc": "The selection over `collection`; the list keeps its own when left out."
+					},
+					{
+						"name": "mode",
+						"kind": "prop",
+						"type": "SelectionMode",
+						"optional": true,
+						"doc": "How many items the list's own controller selects. Defaults to `single`."
+					},
+					{
+						"name": "defaultValues",
+						"kind": "prop",
+						"type": "Iterable<string>",
+						"optional": true,
+						"doc": "The values the list's own controller selects at first."
+					},
+					{
+						"name": "onValuesChange",
+						"kind": "event",
+						"type": "(values: readonly string[]) => void",
+						"optional": true,
+						"doc": "Called with the selected values, in collection order, whenever they change."
+					},
+					{
+						"name": "onActivate",
+						"kind": "event",
+						"type": "(item: T) => void",
+						"optional": true,
+						"doc": "Called on Enter or a double click on an enabled item."
+					},
+					{
+						"name": "item",
+						"kind": "snippet",
+						"type": "Snippet<[T, boolean]>",
+						"optional": true,
+						"doc": "The content of a row, given the item and whether it is selected; the item label by\ndefault. It renders only for the rows in view, so it must be cheap."
+					},
+					{
+						"name": "rowHeight",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The height of every row in pixels; by default the control height of the density, or\na touch target tall in the touch density. A height set here is kept in both.\nWith `variableHeight`, the estimated height of the rows not rendered yet."
+					},
+					{
+						"name": "variableHeight",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether each row is as tall as its content, at least 32 pixels, instead of\n`rowHeight`. Moving the active row to one far away scrolls to an estimated\nposition first."
+					},
+					{
+						"name": "overscan",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The rows rendered beyond each edge of the view. Defaults to 8."
+					},
+					{
+						"name": "onReachEnd",
+						"kind": "event",
+						"type": "() => void",
+						"optional": true,
+						"doc": "Called when the end of the list comes within `reachEndThreshold` of the view."
+					},
+					{
+						"name": "reachEndThreshold",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "How close to the end of the list, in pixels, `onReachEnd` runs. Defaults to 200."
+					},
+					{
+						"name": "loader",
+						"kind": "prop",
+						"type": "VirtualListLoader",
+						"optional": true,
+						"doc": "The controller the items load through, such as an `AsyncListController`: the list\nloads its next page when the end comes near and shows its loading and error states\nafter the last row."
+					},
+					{
+						"name": "header",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "Shown above the first row, scrolling with the rows."
+					},
+					{
+						"name": "footer",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "Shown after the last row, scrolling with the rows."
+					},
+					{
+						"name": "empty",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "Shown when there are no items and nothing is loading; a \"No items\" text by default."
+					},
+					{
+						"name": "showCheckmarks",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the rows of a multiple-selection list show a check mark when selected. Defaults to true."
+					},
+					{
+						"name": "onReorder",
+						"kind": "event",
+						"type": "(from: number, to: number) => void",
+						"optional": true,
+						"doc": "Called when the user moves an item, with its index in `collection.items` and the\nindex it ends at once taken out of its place: moving the first of three items to the\nend reports `(0, 2)`. The items can be dragged, moved one place with Alt+Up and\nAlt+Down, and each move is announced; disabled items don't move. The list doesn't\nchange `collection`: the app moves the item. The items can't be reordered when left out."
+					},
+					{
+						"name": "dragHandle",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether only a grip at the start of each row drags it, instead of the whole row,\nwith `onReorder`. Defaults to false: a mouse drags a row once it moves a few pixels,\na touch after a long press."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The scrolling frame.",
+						"default": "null",
+						"bindable": true
+					},
+					{
+						"name": "listRef",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The focusable list inside the frame.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"VirtualListLoader": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/virtual-list/virtual-list.ts",
+				"doc": "What a `VirtualList` or `DataTable` reads of the controller its items load through, such\nas an `AsyncListController`: whether a page is loading, the error of the last load, and\nhow to load the next page or start again."
+			},
+			"DataTable": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/data-table/DataTable.svelte",
+				"doc": "A table of the items of `collection` in `columns`, built on a `VirtualList`: only the\nrows in view are rendered, and it selects and answers the keyboard as the list does, with\nthe selection kept in `controller` (or in a controller of its own). Give it a height.\n\nA header row with the column labels stays above the rows. A resizable column has a\nhandle at the end of its header, and `onColumnResize` reports its width when a resize\nends; the table keeps the new width meanwhile. A click, Enter or Space on the header of a\nsortable column calls `onSortChange` with the next sort: ascending, then descending, then\nnone. The header of the `sort` column shows an arrow. The table doesn't sort: the app\nsorts the items, or an `AsyncListController` reloads them, and passes them back with the\nnew `sort`.\n\nColumns wider in total than the table scroll sideways, with the header; the first\n`pinnedColumns` stay in place, with a divider after them once the table has scrolled.\n\nThe user chooses the columns when the app handles the changes: with\n`onHiddenColumnsChange`, a secondary click or a long press on the header, or the Menu key\nor Shift+F10 on a focused header, opens a menu that shows or hides each column (one always\nshows, and a column whose `hideable` is false stays); with `onColumnsReorder`, the user\nmoves a column by dragging its header with a mouse, with Alt and Left or Right on its\nfocused header, or with \"Move column left\" and \"Move column right\" in the menu (pinned\ncolumns move only among themselves, and the others only after them); with\n`onResetColumns`, the menu has \"Reset columns\". The table doesn't change `hiddenColumns`\nor `columnOrder`: the app keeps the values it is called with and passes them back.\n\nAssistive\ntechnologies read it as a grid: the header labels as column headers, with the sort state\nof sortable ones, and each row with its cells.\n\n`class` and `style` apply to the scrolling frame; the other attributes, such as\n`aria-label`, to the grid inside it.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+				"props": [
+					{
+						"name": "collection",
+						"kind": "prop",
+						"type": "ListCollection<T>",
+						"optional": false,
+						"doc": "The rows."
+					},
+					{
+						"name": "columns",
+						"kind": "prop",
+						"type": "readonly TableColumn<T>[]",
+						"optional": false,
+						"doc": "The columns. The first column shows the item label when it has neither `cell` nor\n`text`; other columns without them show empty cells."
+					},
+					{
+						"name": "controller",
+						"kind": "prop",
+						"type": "SelectionController<T>",
+						"optional": true,
+						"doc": "The selection over `collection`; the table keeps its own when left out."
+					},
+					{
+						"name": "mode",
+						"kind": "prop",
+						"type": "SelectionMode",
+						"optional": true,
+						"doc": "How many rows the table's own controller selects. Defaults to `single`."
+					},
+					{
+						"name": "defaultValues",
+						"kind": "prop",
+						"type": "Iterable<string>",
+						"optional": true,
+						"doc": "The values the table's own controller selects at first."
+					},
+					{
+						"name": "onValuesChange",
+						"kind": "event",
+						"type": "(values: readonly string[]) => void",
+						"optional": true,
+						"doc": "Called with the selected values, in collection order, whenever they change."
+					},
+					{
+						"name": "sort",
+						"kind": "prop",
+						"type": "SortDescriptor | null",
+						"optional": true,
+						"doc": "The current sort, by column id, or `null`.",
+						"default": "null"
+					},
+					{
+						"name": "onSortChange",
+						"kind": "event",
+						"type": "(sort: SortDescriptor | null) => void",
+						"optional": true,
+						"doc": "Called with the next sort when the header of a sortable column is activated:\nascending for a column the table isn't sorted by, descending for an ascending one\nand `null` for a descending one. The headers don't sort when left out."
+					},
+					{
+						"name": "onColumnResize",
+						"kind": "event",
+						"type": "(id: string, width: number) => void",
+						"optional": true,
+						"doc": "Called with a column id and its new width when a resize of that column ends; the app\ncan keep the width and pass it back as a `ColumnWidth.fixed` width."
+					},
+					{
+						"name": "onActivate",
+						"kind": "event",
+						"type": "(item: T) => void",
+						"optional": true,
+						"doc": "Called on Enter or a double click on an enabled row."
+					},
+					{
+						"name": "rowHeight",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The height of the rows and the header in pixels. By default the header is the control\nheight of the density and the rows too, or a touch target tall in the touch density."
+					},
+					{
+						"name": "overscan",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The rows rendered beyond each edge of the view. Defaults to 8."
+					},
+					{
+						"name": "onReachEnd",
+						"kind": "event",
+						"type": "() => void",
+						"optional": true,
+						"doc": "Called when the last rows come near the view, as `VirtualList.onReachEnd`."
+					},
+					{
+						"name": "reachEndThreshold",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "How close to the end, in pixels, `onReachEnd` runs. Defaults to 200."
+					},
+					{
+						"name": "loader",
+						"kind": "prop",
+						"type": "VirtualListLoader",
+						"optional": true,
+						"doc": "The controller the rows load through, as `VirtualList.loader`."
+					},
+					{
+						"name": "showHeader",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the header row shows. Defaults to true.",
+						"default": "true"
+					},
+					{
+						"name": "hiddenColumns",
+						"kind": "prop",
+						"type": "Iterable<string>",
+						"optional": true,
+						"doc": "The ids of the columns the table doesn't show; when every column is hidden, the first one in order shows.",
+						"default": "[]"
+					},
+					{
+						"name": "onHiddenColumnsChange",
+						"kind": "event",
+						"type": "(hidden: Set<string>) => void",
+						"optional": true,
+						"doc": "Called with the ids of the columns to hide when the user shows or hides one; the columns can't be hidden when left out."
+					},
+					{
+						"name": "columnOrder",
+						"kind": "prop",
+						"type": "readonly string[] | null",
+						"optional": true,
+						"doc": "The order of the columns, by id; the columns it doesn't list follow in declared order.",
+						"default": "null"
+					},
+					{
+						"name": "onColumnsReorder",
+						"kind": "event",
+						"type": "(order: string[]) => void",
+						"optional": true,
+						"doc": "Called with the ids of all the columns, hidden ones included, in their new order when the user moves one; they can't move when left out."
+					},
+					{
+						"name": "onResetColumns",
+						"kind": "event",
+						"type": "() => void",
+						"optional": true,
+						"doc": "Called when the user picks \"Reset columns\" in the header menu, which shows the item only when this is set."
+					},
+					{
+						"name": "pinnedColumns",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "How many of the shown columns, from the start, stay in place while the others scroll sideways; at most all but the last. Defaults to 0.",
+						"default": "0"
+					},
+					{
+						"name": "onReorder",
+						"kind": "event",
+						"type": "(from: number, to: number) => void",
+						"optional": true,
+						"doc": "Called when the user moves an item, with its index in `collection.items` and the\nindex it ends at once taken out of its place: moving the first of three items to the\nend reports `(0, 2)`. Whole rows can be dragged, moved one place with Alt+Up and\nAlt+Down, and each move is announced; disabled items don't move. The table doesn't\nchange `collection`: the app moves the row, and usually clears `sort`, as the new order no longer follows it. The items can't be reordered when left out."
+					},
+					{
+						"name": "empty",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "Shown when there are no rows and nothing is loading; a \"No items\" text by default."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The scrolling frame.",
+						"default": "null",
+						"bindable": true
+					},
+					{
+						"name": "listRef",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The grid inside the frame, which takes the focus.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
 			"ListBoxState": {
 				"kind": "class",
 				"source": "packages/ui/src/lib/components/list-box/list-box-state.svelte.ts",
@@ -10974,7 +11800,7 @@
 			"TreeView": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/components/tree/TreeView.svelte",
-				"doc": "A tree of the nodes of `collection`, with the open, selected and checked nodes kept in\n`controller`.\n\nOnly the rows in view are rendered, so it handles large trees; give it a height. The tree\ntakes the focus as a whole and marks its active row:\n\n- Up, Down, Home and End move the active row; a single-selection tree selects it, and\n  Shift extends a multiple selection.\n- Right opens a branch or moves to its first child; Left closes it or moves to the parent\n  (swapped in right-to-left layouts). `*` opens every branch at the level of the active row.\n- Space toggles the check box of a `checkable` tree, or else the selection of a\n  multiple-selection one; Control+A (Command+A) selects every shown, enabled node of a\n  multiple-selection tree.\n- Enter, or a double click, calls `onActivate`, or opens or closes a branch when it is\n  not set.\n- F2 starts an inline rename of the active node when `onRename` is set; Enter or leaving\n  the field confirms it and Escape cancels it.\n- Typing letters jumps to the next shown label that starts with them.\n\nA branch with no children yet and an `onLoadChildren` shows a spinner while its children\nload the first time it opens. A non-empty `query` shows only the matching nodes and their\nancestors, all open, with the match highlighted; branches can't be opened or closed while\nfiltering.",
+				"doc": "A tree of the nodes of `collection`, with the open, selected and checked nodes kept in\n`controller`.\n\nOnly the rows in view are rendered, so it handles large trees; give it a height. The tree\ntakes the focus as a whole and marks its active row:\n\n- Up, Down, Home and End move the active row; a single-selection tree selects it, and\n  Shift extends a multiple selection.\n- Right opens a branch or moves to its first child; Left closes it or moves to the parent\n  (swapped in right-to-left layouts). `*` opens every branch at the level of the active row.\n- Space toggles the check box of a `checkable` tree, or else the selection of a\n  multiple-selection one; Control+A (Command+A) selects every shown, enabled node of a\n  multiple-selection tree.\n- Enter, or a double click, calls `onActivate`, or opens or closes a branch when it is\n  not set.\n- F2 starts an inline rename of the active node when `onRename` is set; Enter or leaving\n  the field confirms it and Escape cancels it.\n- Typing letters jumps to the next shown label that starts with them.\n\nA branch with no children yet and an `onLoadChildren` shows a spinner while its children\nload the first time it opens, or is opened from code; `TreeController.reloadChildren`\nmakes it load again. A non-empty `query` shows only the matching nodes and their\nancestors, all open, with the match highlighted; branches can't be opened or closed while\nfiltering.\n\nWith `onContextMenu`, a secondary click or a long press on a row, or the Menu key or\nShift+F10 on the active row, makes the row active, selects it and reports it with a\npoint, so a `ContextMenuController` can open a menu there; the browser's own menu doesn't\nopen over the rows.\n\nWith `onMove`, the user moves nodes: by dragging a row (or its grip, with `dragHandle`),\nwhich takes the selection when the row is part of it, or with Alt and the arrows on the\nactive row: up and down among its siblings, into the branch before it (indent) and out of\nits parent (outdent). A line between the rows, at the depth the nodes will have, or a frame\naround the target branch shows the drop; a closed branch held under the pointer for 700\nmilliseconds opens; the tree scrolls near its top and bottom edges; Escape cancels. A drop\ninto a dragged node or a descendant, or one `canDrop` refuses, shows a \"no drop\" cursor and\ncalls nothing. Each move is announced. The tree doesn't change `collection`: the app moves\nthe nodes, such as with `TreeCollection.move`. Rows can't move while filtering or renaming.\n\nWith `columns`, the tree is a tree grid: the first column holds the tree's row content,\nthe others the cells of each node, under a header row that stays at the top, as in a\n`DataTable`. Columns wider in total than the tree scroll sideways.",
 				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 				"props": [
 					{
@@ -11040,6 +11866,132 @@
 						"optional": true,
 						"doc": "Whether the rows have tristate check boxes, tracked in `controller.checked`.",
 						"default": "false"
+					},
+					{
+						"name": "checkState",
+						"kind": "prop",
+						"type": "(node: TreeNode<T>) => boolean | 'mixed'",
+						"optional": true,
+						"doc": "Returns the check state of a node of a `checkable` tree: true, false or `mixed`.\nWhen set, it replaces the states derived from `controller.checked`, which the tree\nthen leaves untouched. It is called only for the rows in view, so it must be cheap."
+					},
+					{
+						"name": "onCheckChange",
+						"kind": "event",
+						"type": "(node: TreeNode<T>, checked: boolean) => void",
+						"optional": true,
+						"doc": "Called with a node and its next check state when its check box is clicked or Space\nis pressed on it, while `checkState` is set: true when it is unchecked or mixed,\nfalse when it is checked. Nothing else changes; the app updates what `checkState`\nreturns."
+					},
+					{
+						"name": "isPending",
+						"kind": "prop",
+						"type": "(node: TreeNode<T>) => boolean",
+						"optional": true,
+						"doc": "Whether a node has a change not applied yet; such rows show a small dot after the\nlabel and a \"Pending change\" description to assistive technologies."
+					},
+					{
+						"name": "onContextMenu",
+						"kind": "event",
+						"type": "( node: TreeNode<T>, at: { x: number; y: number }, byKeyboard: boolean ) => void",
+						"optional": true,
+						"doc": "Called with a node, a point in viewport coordinates and whether the keyboard asked\nfor the menu: on a secondary click or a long press on its row, with the pointer\nposition, and on the Menu key or Shift+F10 for the active row, with the bottom-start\ncorner of that row. The row becomes active first and is selected: alone in a single\nselection, and in a multiple selection unless it is already part of it. Disabled\nrows don't call it. The events it handles don't reach the elements around the tree."
+					},
+					{
+						"name": "columns",
+						"kind": "prop",
+						"type": "readonly TableColumn<TreeNode<T>>[]",
+						"optional": true,
+						"doc": "The columns of a tree grid; left out or empty shows the plain tree. The first column\nshows the tree's own row content, or its `cell` or `text` in place of the label when\n`item` isn't set.",
+						"default": "[]"
+					},
+					{
+						"name": "onColumnResize",
+						"kind": "event",
+						"type": "(id: string, width: number) => void",
+						"optional": true,
+						"doc": "Called with a column id and its new width when a resize of that column ends; the app\ncan keep the width and pass it back as a `ColumnWidth.fixed` width."
+					},
+					{
+						"name": "showHeader",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether a tree with `columns` shows the header row. Defaults to true.",
+						"default": "true"
+					},
+					{
+						"name": "hiddenColumns",
+						"kind": "prop",
+						"type": "Iterable<string>",
+						"optional": true,
+						"doc": "The ids of the `columns` the tree doesn't show; the first column always shows.",
+						"default": "[]"
+					},
+					{
+						"name": "onHiddenColumnsChange",
+						"kind": "event",
+						"type": "(hidden: Set<string>) => void",
+						"optional": true,
+						"doc": "Called with the ids of the columns to hide when the user shows or hides one through\nthe header menu, as `DataTable.onHiddenColumnsChange`; the first column can't be\nhidden. The columns can't be hidden when left out."
+					},
+					{
+						"name": "columnOrder",
+						"kind": "prop",
+						"type": "readonly string[] | null",
+						"optional": true,
+						"doc": "The order of the `columns`, by id, as `DataTable.columnOrder`; the first column always comes first.",
+						"default": "null"
+					},
+					{
+						"name": "onColumnsReorder",
+						"kind": "event",
+						"type": "(order: string[]) => void",
+						"optional": true,
+						"doc": "Called with the ids of all the columns in their new order when the user moves one, as\n`DataTable.onColumnsReorder`; the first column can't move, and none moves before it."
+					},
+					{
+						"name": "onResetColumns",
+						"kind": "event",
+						"type": "() => void",
+						"optional": true,
+						"doc": "Called when the user picks \"Reset columns\" in the header menu, which shows the item only when this is set."
+					},
+					{
+						"name": "pinnedColumns",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "How many shown `columns`, from the start, stay in place while the others scroll sideways; at most all but the last.",
+						"default": "0"
+					},
+					{
+						"name": "onMove",
+						"kind": "event",
+						"type": "(nodes: TreeNode<T>[], parent: string | null, index: number) => void",
+						"optional": true,
+						"doc": "Called when nodes are dragged to a new place, or the active node is moved with\nAlt and the arrows, with the moved nodes in tree order, the value of their new\nparent (`null` for the top level) and their index among its children counted after\nthe moved nodes are taken out, as `TreeCollection.move` takes it. Only the topmost\ndragged nodes are given: a node brings its descendants along. Drops that leave the\ntree unchanged call nothing. Rows can't be moved when left out."
+					},
+					{
+						"name": "canDrop",
+						"kind": "prop",
+						"type": "(nodes: TreeNode<T>[], parent: string | null, index: number) => boolean",
+						"optional": true,
+						"doc": "Whether `nodes` may go into `parent` at `index`; every place but a dragged node and its\ndescendants is allowed when left out. It is called as the pointer moves, so it must be\ncheap."
+					},
+					{
+						"name": "dragHandle",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether only a grip at the end of each row's label drags the row, instead of the whole\nrow, with `onMove`. Defaults to false: a mouse drags a row once it moves a few pixels,\na touch after a long press.",
+						"default": "false"
+					},
+					{
+						"name": "dropHighlight",
+						"kind": "prop",
+						"type": "string | null",
+						"optional": true,
+						"doc": "The value of a node to mark as the target of a drop from outside the tree, such as\nfiles dragged from the desktop, with the frame of a drop into a branch. Each row\ncarries its node value in `data-oito2-tree-value`, to find the row under a point.",
+						"default": "null"
 					},
 					{
 						"name": "query",
@@ -11317,7 +12269,7 @@
 			"Marquee": {
 				"kind": "component",
 				"source": "packages/ui/src/lib/components/marquee/Marquee.svelte",
-				"doc": "Scrolls its content continuously when it is longer than the space it has, such as a news\nticker or a long song title.\n\nThe content moves toward the reading start (up when vertical), or the other way with\n`reverse`, at `speed` pixels per second, followed by a copy after `gap`. It stops while\n`paused`, which an app can turn on and off with a button of its own, and while the\npointer or the focus is on it, and stays still at its start when the user prefers\nreduced motion. `fadeEdges` fades the content at both ends. Content that fits doesn't\nmove. Assistive technologies read the content once; the copy is hidden and inert, so\nplain content, such as text or icons, fits best. A vertical marquee needs a height.",
+				"doc": "Scrolls its content continuously when it is longer than the space it has, such as a news\nticker or a long song title.\n\nThe content moves toward the reading start (up when vertical), or the other way with\n`reverse`, at `speed` pixels per second, followed by a copy after `gap`. It stops while\n`paused`, which an app can turn on and off with a button of its own, and while the\npointer or the focus is on it, and stays still at its start when the user prefers\nreduced motion. While it scrolls, it takes the keyboard focus, and a click, Enter or\nSpace pauses it and resumes it. `fadeEdges` fades the content at both ends. Content that fits doesn't\nmove. Assistive technologies read the content once; the copy is hidden and inert, so\nplain content, such as text or icons, fits best. A vertical marquee needs a height.",
 				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 				"props": [
 					{
@@ -11612,13 +12564,1187 @@
 						"bindable": true
 					}
 				]
+			},
+			"nextSort": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/table/sort.ts",
+				"doc": "Returns the sort after activating the header of the column `id` in a table sorted by\n`current`: ascending, then descending, then none."
+			},
+			"ColumnWidth": {
+				"kind": "constant",
+				"source": "packages/ui/src/lib/components/table/table-column.ts",
+				"doc": "Builds the column widths."
+			},
+			"columnResizeMin": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/table/table-column.ts",
+				"doc": "Returns the narrowest a resize can make a column of `width`: its minimum when flexible, and never less than `minColumnResizeWidth`."
+			},
+			"minColumnResizeWidth": {
+				"kind": "constant",
+				"source": "packages/ui/src/lib/components/table/table-column.ts",
+				"doc": "The narrowest a resize makes any column, in pixels."
+			},
+			"resolveColumnWidths": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/table/table-column.ts",
+				"doc": "Returns the width of each of `columns` that fits in `available` pixels: fixed columns\nkeep their width, or the one in `overrides` by column id, and flexible ones share what is\nleft, each at least its minimum."
+			},
+			"FixedColumnWidth": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/table/table-column.ts",
+				"doc": "A column that keeps `width` pixels."
+			},
+			"FlexColumnWidth": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/table/table-column.ts",
+				"doc": "A column that shares the free width with the other flexible columns."
+			},
+			"SizedColumn": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/table/table-column.ts",
+				"doc": "What `resolveColumnWidths` reads of a column: its id and its width (one flex share by default)."
+			},
+			"TableColumn": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/table/table-column.ts",
+				"doc": "A column of a `DataTable`, or of a `TreeView` shown as a tree grid, over rows of type `R`."
+			},
+			"usageFraction": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/progress/usage-bar.ts",
+				"doc": "Returns the used fraction of `total`, 0 when `total` isn't positive; above 1 when over quota."
+			},
+			"usageTone": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/progress/usage-bar.ts",
+				"doc": "Returns the tone of a used `fraction`: `danger` from `dangerAt` or over quota,\n`warning` from `warningAt`, and `null` below."
+			},
+			"breadcrumbButtonWidth": {
+				"kind": "constant",
+				"source": "packages/ui/src/lib/components/breadcrumb/breadcrumb-collapse.ts",
+				"doc": "The width of the \"…\" and edit buttons of a breadcrumb, before any touch target padding."
+			},
+			"breadcrumbSeparatorWidth": {
+				"kind": "constant",
+				"source": "packages/ui/src/lib/components/breadcrumb/breadcrumb-collapse.ts",
+				"doc": "The width of the chevron between two breadcrumb segments."
+			},
+			"collapseBreadcrumb": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/breadcrumb/breadcrumb-collapse.ts",
+				"doc": "Returns which segments a breadcrumb collapses into its \"…\" button when its segments,\n`widths` wide from the root to the current location, are laid out in `maxWidth`.\n\nEvery segment but the last is at least `minSegmentWidth` wide, the segments are\n`separatorWidth` apart, the \"…\" button is `buttonWidth` wide and `editWidth` is kept free\nat the end for the edit button and its gap. When every segment fits, none collapses.\nOtherwise the segments after the first collapse, from the second on and as few as needed,\nso the last ones stay; when even the first and the last don't fit with the button, every\nsegment but the last collapses."
+			},
+			"BreadcrumbCollapse": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/breadcrumb/breadcrumb-collapse.ts",
+				"doc": "Which segments a breadcrumb collapses into its \"…\" button."
+			},
+			"defaultTrendThreshold": {
+				"kind": "constant",
+				"source": "packages/ui/src/lib/components/sparkline/sparkline-stats.ts",
+				"doc": "The default trend threshold: a tenth of the range of the values."
+			},
+			"describeSparkline": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/sparkline/sparkline-stats.ts",
+				"doc": "Returns the text summary of a series in `strings`: \"No data\" without `stats`, \"Value 5\"\nfor one value, otherwise the minimum, maximum, last value and trend, such as \"Minimum 3,\nmaximum 12, last 8, rising\". Without `format`, values are decimal numbers of the locale\nof `strings`, with up to three fraction digits."
+			},
+			"sparklineStats": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/sparkline/sparkline-stats.ts",
+				"doc": "Returns the statistics of the finite `values`, or `null` when none is finite. Values that\naren't finite (NaN and the infinities) are skipped; the indexes are positions in `values`."
+			},
+			"sparklineTrend": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/sparkline/sparkline-stats.ts",
+				"doc": "Returns the trend of a series from its `first` to its `last` value, measured against its\nrange from `min` to `max`: `rising` when the last value exceeds the first by more than\n`threshold` times the range, `falling` when it is below the first by more than that, and\n`steady` otherwise, which includes a range of zero."
+			},
+			"SparklineStats": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/sparkline/sparkline-stats.ts",
+				"doc": "The statistics of the finite values of a series."
+			},
+			"SparklineTrend": {
+				"kind": "type",
+				"source": "packages/ui/src/lib/components/sparkline/sparkline-stats.ts",
+				"doc": "The direction of a series from its first to its last value."
+			},
+			"Alert": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/info/Alert.svelte",
+				"doc": "An inline message about the state of a page or a task, tinted by its `type`, with an\nicon, a `title`, a `message`, `actions` and a dismiss button when `onDismiss` is set.\nThe icon carries the localized name of the type for assistive technologies. A `danger`\nalert is announced at once (`role=\"alert\"`) and a `warning` alert politely\n(`role=\"status\"`) when they appear or change; the other types are not announced.\n`compact` puts everything on one row, for narrow toolbars and panes.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'>",
+				"props": [
+					{
+						"name": "type",
+						"kind": "prop",
+						"type": "InfoType",
+						"optional": false,
+						"doc": "The kind of message, which picks the icon, the tint and how it is announced."
+					},
+					{
+						"name": "title",
+						"kind": "snippet",
+						"type": "string | Snippet",
+						"optional": true,
+						"doc": "The headline, in the type color."
+					},
+					{
+						"name": "message",
+						"kind": "snippet",
+						"type": "string | Snippet",
+						"optional": true,
+						"doc": "The message text."
+					},
+					{
+						"name": "icon",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "Replaces the type icon; unlike it, it carries no name for assistive technologies."
+					},
+					{
+						"name": "actions",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "Buttons that act on the message, usually text `Button`s, which take the type color.\nThey show below the message with their labels lined up with it, or before the\ndismiss button when `compact`."
+					},
+					{
+						"name": "onDismiss",
+						"kind": "event",
+						"type": "() => void",
+						"optional": true,
+						"doc": "Called when the dismiss button is pressed; the button shows only when this is set."
+					},
+					{
+						"name": "compact",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the alert shows on one row with less padding. Defaults to false.",
+						"default": "false"
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The alert element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"AlertStack": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/info/AlertStack.svelte",
+				"doc": "A column of alerts ordered by urgency: `danger`, `warning`, `important`, `information`,\nthen `success`, and within a type in the order of `alerts`. At most `maxVisible` show; a\nbutton below them shows the others, and hides them again. Alerts added to or removed\nfrom `alerts` grow in and shrink out, at once when motion is reduced. Remove an alert\nfrom `alerts` in `onDismiss` to dismiss it. The `alert` snippet renders an item in place\nof the default `Alert`.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+				"props": [
+					{
+						"name": "alerts",
+						"kind": "prop",
+						"type": "readonly AlertStackItem[]",
+						"optional": false,
+						"doc": "The alerts, in the order they were added."
+					},
+					{
+						"name": "maxVisible",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "How many alerts show before the rest hide behind the \"show more\" button. Defaults to 3.",
+						"default": "3"
+					},
+					{
+						"name": "onDismiss",
+						"kind": "event",
+						"type": "(id: AlertStackItem['id']) => void",
+						"optional": true,
+						"doc": "Called with the `id` of an alert whose dismiss button is pressed; without it, no alert shows one."
+					},
+					{
+						"name": "alert",
+						"kind": "snippet",
+						"type": "Snippet<[item: AlertStackItem]>",
+						"optional": true,
+						"doc": "Renders an alert in place of the default `Alert`."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The stack element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"AlertStackItem": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/info/AlertStack.svelte",
+				"doc": "An alert of an `AlertStack`."
+			},
+			"AlertStackAction": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/info/AlertStack.svelte",
+				"doc": "An action button of an alert in an `AlertStack`."
+			},
+			"PropertyList": {
+				"kind": "compound",
+				"parts": {
+					"Root": {
+						"kind": "component",
+						"source": "packages/ui/src/lib/components/property-list/PropertyListRoot.svelte",
+						"doc": "Labels and values in two aligned columns, such as the details of a file or an account:\n`PropertyList.Group`s, each with an optional heading, of `PropertyList.Item`s. Labels\nare muted and aligned by `labelAlign`; their column is as wide as the widest label of\nevery group, up to 40% of the width. Values can be selected. Narrower than\n`stackedBelow` pixels, each label sits above its value.",
+						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+						"props": [
+							{
+								"name": "labelAlign",
+								"kind": "prop",
+								"type": "'start' | 'end'",
+								"optional": true,
+								"doc": "How labels align in their column. Defaults to `start`.",
+								"default": "'start'"
+							},
+							{
+								"name": "stackedBelow",
+								"kind": "prop",
+								"type": "number",
+								"optional": true,
+								"doc": "The width, in pixels, below which labels stack above their values. Defaults to 360.",
+								"default": "360"
+							},
+							{
+								"name": "ref",
+								"kind": "prop",
+								"type": "HTMLDivElement | null",
+								"optional": true,
+								"doc": "The list element.",
+								"default": "null",
+								"bindable": true
+							},
+							{
+								"name": "children",
+								"kind": "snippet",
+								"type": "Snippet",
+								"optional": true,
+								"doc": "The `PropertyList.Group`s."
+							}
+						]
+					},
+					"Group": {
+						"kind": "component",
+						"source": "packages/ui/src/lib/components/property-list/PropertyListGroup.svelte",
+						"doc": "A group of `PropertyList.Item`s in a `PropertyList.Root`, under an optional `heading`.\nA list without groups uses one group without a heading. The items form a description\nlist, and the heading is a heading for assistive technologies.",
+						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+						"props": [
+							{
+								"name": "heading",
+								"kind": "prop",
+								"type": "string",
+								"optional": true,
+								"doc": "The group heading, such as \"General\"."
+							},
+							{
+								"name": "headingLevel",
+								"kind": "prop",
+								"type": "1 | 2 | 3 | 4 | 5 | 6",
+								"optional": true,
+								"doc": "The level of the heading for assistive technologies. Defaults to 3.",
+								"default": "3"
+							},
+							{
+								"name": "ref",
+								"kind": "prop",
+								"type": "HTMLDivElement | null",
+								"optional": true,
+								"doc": "The group element.",
+								"default": "null",
+								"bindable": true
+							},
+							{
+								"name": "children",
+								"kind": "snippet",
+								"type": "Snippet",
+								"optional": true,
+								"doc": "The `PropertyList.Item`s."
+							}
+						]
+					},
+					"Item": {
+						"kind": "component",
+						"source": "packages/ui/src/lib/components/property-list/PropertyListItem.svelte",
+						"doc": "A label and its value in a `PropertyList.Group`, such as \"Size\" and \"2.4 MB\": a term\nand its description for assistive technologies. The value is the text `value`, or\n`children` such as a link or a status badge. With `copyable` a copy button copies\n`value`, and with `copyText` it copies that text; it shows while the pointer is over the\nitem or the button has the focus, and always on devices without hover.",
+						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+						"props": [
+							{
+								"name": "label",
+								"kind": "prop",
+								"type": "string",
+								"optional": false,
+								"doc": "The label, such as \"Size\"."
+							},
+							{
+								"name": "value",
+								"kind": "prop",
+								"type": "string",
+								"optional": true,
+								"doc": "The value as text; replaced by `children` when given."
+							},
+							{
+								"name": "copyable",
+								"kind": "prop",
+								"type": "boolean",
+								"optional": true,
+								"doc": "Whether a copy button copies `value`. Defaults to false.",
+								"default": "false"
+							},
+							{
+								"name": "copyText",
+								"kind": "prop",
+								"type": "string",
+								"optional": true,
+								"doc": "The text the copy button copies; setting it shows the button."
+							},
+							{
+								"name": "ref",
+								"kind": "prop",
+								"type": "HTMLDivElement | null",
+								"optional": true,
+								"doc": "The item element.",
+								"default": "null",
+								"bindable": true
+							},
+							{
+								"name": "children",
+								"kind": "snippet",
+								"type": "Snippet",
+								"optional": true,
+								"doc": "Custom value content."
+							}
+						]
+					}
+				}
+			},
+			"StatusPill": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/info/StatusPill.svelte",
+				"doc": "A compact rounded label for the state of an item, such as \"Synced\" or \"Offline\", with a\ndot or an `icon` before the text. `type` tints it with a semantic color; without one it\nis neutral, in the surface tones. With `busy`, a small spinner takes the place of the dot\nor icon; it stands still when the system asks to reduce motion. `tooltip` shows more\ndetail while the pointer rests on the pill or the keyboard focuses it. Assistive\ntechnologies read `label`, or `semanticLabel` when given, followed by \"Loading\" while\nbusy.",
+				"extends": "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>",
+				"props": [
+					{
+						"name": "label",
+						"kind": "prop",
+						"type": "string",
+						"optional": false,
+						"doc": "The status text."
+					},
+					{
+						"name": "type",
+						"kind": "prop",
+						"type": "InfoType",
+						"optional": true,
+						"doc": "The kind of status, which picks the color; neutral when left out."
+					},
+					{
+						"name": "icon",
+						"kind": "prop",
+						"type": "IconComponent",
+						"optional": true,
+						"doc": "An icon shown instead of the dot."
+					},
+					{
+						"name": "busy",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the status is in progress, shown by a spinner.",
+						"default": "false"
+					},
+					{
+						"name": "tooltip",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "A message shown while the pointer rests on the pill, such as the time of the last sync."
+					},
+					{
+						"name": "semanticLabel",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The text read by assistive technologies instead of `label`."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLSpanElement | null",
+						"optional": true,
+						"doc": "The pill element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"Skeleton": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/skeleton/Skeleton.svelte",
+				"doc": "A placeholder shape shown while content loads: `text` lines, a `circle` such as an avatar,\nor a `rect` such as an image. It is filled with the highest surface container tone and\npulses gently; it stands still when the system asks to reduce motion. Text lines and\nrectangles without a `width` fill the available width, and share a row with other\ncontent. It is hidden from assistive technologies: wrap a group of\nskeletons in a `SkeletonSwitcher`, which announces \"Loading\" once for the group.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+				"props": [
+					{
+						"name": "shape",
+						"kind": "prop",
+						"type": "Shape",
+						"optional": true,
+						"doc": "The shape. Defaults to `text`.",
+						"default": "'text'"
+					},
+					{
+						"name": "lines",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The number of `text` lines. Defaults to 1.",
+						"default": "1"
+					},
+					{
+						"name": "lineHeight",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The height of each `text` line in pixels. Defaults to 12.",
+						"default": "12"
+					},
+					{
+						"name": "lastLineWidth",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The fraction of the width the last `text` line takes when there are several. Defaults to 0.6.",
+						"default": "0.6"
+					},
+					{
+						"name": "size",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The diameter of a `circle` in pixels. Defaults to 40.",
+						"default": "40"
+					},
+					{
+						"name": "width",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The width of a `rect` in pixels; it fills the available width when left out."
+					},
+					{
+						"name": "height",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The height of a `rect` in pixels. Defaults to 48.",
+						"default": "48"
+					},
+					{
+						"name": "radius",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The corner radius of a `rect`, as a CSS length. Defaults to the medium radius.",
+						"default": "'var(--oito2-radius-medium)'"
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The skeleton element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"SkeletonSwitcher": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/skeleton/SkeletonSwitcher.svelte",
+				"doc": "Shows `skeleton` while `loading` and `children` once it is not, fading from one to the\nother in 200 milliseconds, or at once when the system asks to reduce motion. While\nloading, the container reports `aria-busy` and assistive technologies read the\nplaceholder once as `label`, the localized \"Loading\" by default, instead of its shapes.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+				"props": [
+					{
+						"name": "loading",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": false,
+						"doc": "Whether the content is still loading."
+					},
+					{
+						"name": "skeleton",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": false,
+						"doc": "The placeholder, usually a layout of `Skeleton`s shaped like the content."
+					},
+					{
+						"name": "label",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The text read instead of the placeholder; defaults to the localized \"Loading\"."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The container element.",
+						"default": "null",
+						"bindable": true
+					},
+					{
+						"name": "children",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "The loaded content."
+					}
+				]
+			},
+			"StatusPage": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/status-page/StatusPage.svelte",
+				"doc": "A centered message for a page or pane without content to show, such as an empty folder,\nno search results or a failed load: a large `icon`, a `title`, a `description`, `actions`\nand extra content. It fills its container and centers its content, which scrolls when it\ndoesn't fit; while it scrolls, the keyboard can focus it, as a region named by the title.\n`compact` uses a smaller icon, title and spacing, for sidebars and small panes.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'>",
+				"props": [
+					{
+						"name": "title",
+						"kind": "snippet",
+						"type": "string | Snippet",
+						"optional": false,
+						"doc": "The headline, read as a heading."
+					},
+					{
+						"name": "level",
+						"kind": "prop",
+						"type": "1 | 2 | 3 | 4 | 5 | 6",
+						"optional": true,
+						"doc": "The heading level of the title, from 1 to 6. Defaults to 2.",
+						"default": "2"
+					},
+					{
+						"name": "icon",
+						"kind": "prop",
+						"type": "IconComponent",
+						"optional": true,
+						"doc": "The large decorative icon above the title."
+					},
+					{
+						"name": "description",
+						"kind": "snippet",
+						"type": "string | Snippet",
+						"optional": true,
+						"doc": "The text below the title that explains the state or what to do."
+					},
+					{
+						"name": "actions",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "Buttons below the description, such as \"Retry\" or \"New file\"."
+					},
+					{
+						"name": "compact",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the page uses a smaller icon, title and spacing.",
+						"default": "false"
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The scrolling element.",
+						"default": "null",
+						"bindable": true
+					},
+					{
+						"name": "children",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "Extra content below the actions."
+					}
+				]
+			},
+			"UsageBar": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/progress/UsageBar.svelte",
+				"doc": "A bar that shows how much of a quota is used, such as the storage of an account, with a\n`title` and an \"X of Y\" text. With the default `total` of 1, `value` is a fraction and\nthe text is a percentage; with `bytes`, the amounts read as sizes such as \"1.2 GB\".\n\nFrom `warningAt` of the total the bar and the text turn to the warning tone, from\n`dangerAt` to the danger tone; over quota the bar stays full in the danger tone. The\n`compact` variant puts a thin bar over one line of small text. Assistive technologies\nread a progress bar named by the title and the text, with the used percentage.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+				"props": [
+					{
+						"name": "value",
+						"kind": "prop",
+						"type": "number",
+						"optional": false,
+						"doc": "The amount used; a fraction when `total` is 1."
+					},
+					{
+						"name": "total",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The quota. Defaults to 1.",
+						"default": "1"
+					},
+					{
+						"name": "title",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The name of what is measured, such as an account or a drive."
+					},
+					{
+						"name": "text",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "Replaces the \"X of Y\" text."
+					},
+					{
+						"name": "formatValue",
+						"kind": "prop",
+						"type": "(amount: number) => string",
+						"optional": true,
+						"doc": "Formats `value` and `total` in the default text; by default a fraction shows as a percentage and other totals as locale numbers."
+					},
+					{
+						"name": "bytes",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether `value` and `total` are byte counts, shown as sizes such as \"1.2 GB\".",
+						"default": "false"
+					},
+					{
+						"name": "byteUnits",
+						"kind": "prop",
+						"type": "ByteUnits",
+						"optional": true,
+						"doc": "The byte units when `bytes` is set: powers of 1000 (`si`) or 1024 (`iec`). Defaults to `si`.",
+						"default": "'si'"
+					},
+					{
+						"name": "warningAt",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The used fraction from which the bar shows the warning tone. Defaults to 0.7.",
+						"default": "0.7"
+					},
+					{
+						"name": "dangerAt",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The used fraction from which the bar shows the danger tone. Defaults to 0.9.",
+						"default": "0.9"
+					},
+					{
+						"name": "compact",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the bar is thin with one line of small text below.",
+						"default": "false"
+					},
+					{
+						"name": "label",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The accessible name; defaults to the title and the text."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"Sparkline": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/sparkline/Sparkline.svelte",
+				"doc": "A small chart of a series without axes, such as a speed over the last minute: a line, a\nline with the area below it filled, or one bar per value. It is drawn in the primary\ncolor, the color of a `tone` or a custom `color`, and dots can mark the lowest, highest\nand last values. Values that aren't finite (NaN and the infinities) are skipped. Right to\nleft, the drawing is mirrored so the newest value sits at the start.\n\nIt is a static image, never focused: assistive technologies read `label` and a summary\nof the minimum, maximum, last value and trend as its name.",
+				"extends": "Omit<HTMLAttributes<HTMLSpanElement>, 'children'>",
+				"props": [
+					{
+						"name": "values",
+						"kind": "prop",
+						"type": "readonly number[]",
+						"optional": false,
+						"doc": "The values, oldest first."
+					},
+					{
+						"name": "type",
+						"kind": "prop",
+						"type": "'line' | 'area' | 'bars'",
+						"optional": true,
+						"doc": "How the values are drawn. Defaults to `line`.",
+						"default": "'line'"
+					},
+					{
+						"name": "tone",
+						"kind": "prop",
+						"type": "InfoType | null",
+						"optional": true,
+						"doc": "The semantic tone of the color; leave it out for the primary color.",
+						"default": "null"
+					},
+					{
+						"name": "color",
+						"kind": "prop",
+						"type": "string | null",
+						"optional": true,
+						"doc": "A CSS color used as is; overrides `tone`.",
+						"default": "null"
+					},
+					{
+						"name": "min",
+						"kind": "prop",
+						"type": "number | null",
+						"optional": true,
+						"doc": "The value drawn at the bottom edge; defaults to the lowest value, or zero for bars when\nlower. A value that isn't finite is reported as an error and ignored.",
+						"default": "null"
+					},
+					{
+						"name": "max",
+						"kind": "prop",
+						"type": "number | null",
+						"optional": true,
+						"doc": "The value drawn at the top edge; defaults to the highest value, or zero for bars when\nhigher. A value that isn't finite is reported as an error and ignored.",
+						"default": "null"
+					},
+					{
+						"name": "showMin",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether a dot marks the first lowest value.",
+						"default": "false"
+					},
+					{
+						"name": "showMax",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether a dot marks the first highest value.",
+						"default": "false"
+					},
+					{
+						"name": "showLast",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether a dot marks the last finite value.",
+						"default": "false"
+					},
+					{
+						"name": "strokeWidth",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The thickness of the line in pixels. Defaults to 2.",
+						"default": "2"
+					},
+					{
+						"name": "width",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The width in pixels; defaults to the width of the container."
+					},
+					{
+						"name": "height",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The height in pixels. Defaults to 32.",
+						"default": "32"
+					},
+					{
+						"name": "formatValue",
+						"kind": "prop",
+						"type": "(value: number) => string",
+						"optional": true,
+						"doc": "Formats each value in the accessible summary, such as \"12 MB/s\"; defaults to locale numbers."
+					},
+					{
+						"name": "label",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "What the values measure, read before the summary, such as \"Download speed\"."
+					},
+					{
+						"name": "trendThreshold",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The trend threshold, as a fraction of the range of the values. Defaults to 0.1.",
+						"default": "defaultTrendThreshold"
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLSpanElement | null",
+						"optional": true,
+						"doc": "The element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"AccountSwitcher": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/account-switcher/AccountSwitcher.svelte",
+				"doc": "The current account of an app with a menu to switch to another one, made for the top of a\nnavigation rail or a side pane.\n\nThe button shows the avatar of `current` with its status, its name, its subtitle and its\npending count. When `compact`, or when it is narrower than 160 pixels, it shows only the\navatar, with the count as a badge and the name as a tooltip.\n\nActivating the button opens a menu that lists `accounts`, with a check mark on the current\none, then an \"Add account\" item when `onAdd` is given, and `actions`. Choosing an account\ncalls `onSelect`; the switcher doesn't change `current` itself.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
+				"props": [
+					{
+						"name": "accounts",
+						"kind": "prop",
+						"type": "readonly Account[]",
+						"optional": false,
+						"doc": "The accounts listed in the menu, in order."
+					},
+					{
+						"name": "current",
+						"kind": "prop",
+						"type": "Account",
+						"optional": false,
+						"doc": "The account in use, matched with `accounts` by `id`."
+					},
+					{
+						"name": "onSelect",
+						"kind": "event",
+						"type": "(account: Account) => void",
+						"optional": true,
+						"doc": "Called with the account chosen in the menu."
+					},
+					{
+						"name": "onAdd",
+						"kind": "event",
+						"type": "() => void",
+						"optional": true,
+						"doc": "Called by the \"Add account\" menu item; leave it out to hide the item."
+					},
+					{
+						"name": "actions",
+						"kind": "snippet",
+						"type": "Snippet",
+						"optional": true,
+						"doc": "More menu items after \"Add account\", usually `Menu.Item`s."
+					},
+					{
+						"name": "compact",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the button shows only the avatar; leave it out to decide by the width available."
+					},
+					{
+						"name": "maxCount",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The largest count shown in full; larger counts show as `99+`. Defaults to 99.",
+						"default": "99"
+					},
+					{
+						"name": "menuWidth",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The smallest width of the menu in pixels. Defaults to 280.",
+						"default": "280"
+					},
+					{
+						"name": "open",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the menu is open.",
+						"default": "false",
+						"bindable": true
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"describeAccount": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/account-switcher/account-switcher.ts",
+				"doc": "Returns the accessible description of `account` in `strings`: its name, status, subtitle\nand pending count, joined by commas."
+			},
+			"Account": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/account-switcher/account-switcher.ts",
+				"doc": "An account of an `AccountSwitcher`."
+			},
+			"Breadcrumb": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/breadcrumb/Breadcrumb.svelte",
+				"doc": "A path bar: the `items` from the root to the current location, with chevrons that point\ntoward the end of the reading direction.\n\nEvery segment but the last is a button that calls `onSelect` with its index; the last one\nis the current location. When the segments don't fit the width, the ones after the first\ncollapse into a \"…\" button, as few as needed, so the last segments stay visible; the\nbutton opens a menu with the hidden segments. When even the first and the last don't fit,\nthe first collapses too and the last one is cut short. Left and Right move the focus\nbetween the buttons.\n\nWith `onSubmit`, the bar turns into a text field through the edit button at its end or a\nclick on its empty area. The field starts with `path`; Enter submits its text to\n`onSubmit`, and Escape or moving the focus away cancels. Bind `value` to follow the text,\nor listen to `onValueChange`.",
+				"extends": "Omit<HTMLAttributes<HTMLElement>, 'children' | 'onSubmit'>",
+				"props": [
+					{
+						"name": "items",
+						"kind": "prop",
+						"type": "readonly BreadcrumbItem[]",
+						"optional": false,
+						"doc": "The segments, from the root to the current location."
+					},
+					{
+						"name": "onSelect",
+						"kind": "event",
+						"type": "(index: number) => void",
+						"optional": true,
+						"doc": "Called with the index of an activated segment; leave it out to make the segments plain text."
+					},
+					{
+						"name": "onSubmit",
+						"kind": "event",
+						"type": "(text: string) => void",
+						"optional": true,
+						"doc": "Called with the text submitted in the edit mode; leave it out to turn the edit mode off."
+					},
+					{
+						"name": "path",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The text the edit field starts with; defaults to the labels joined by `pathSeparator`."
+					},
+					{
+						"name": "pathSeparator",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The separator that joins the labels into the default `path`. Defaults to `/`.",
+						"default": "'/'"
+					},
+					{
+						"name": "value",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The text of the edit field.",
+						"bindable": true
+					},
+					{
+						"name": "defaultValue",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The text of an uncontrolled edit field before the first edit.",
+						"default": "''"
+					},
+					{
+						"name": "onValueChange",
+						"kind": "event",
+						"type": "(value: string) => void",
+						"optional": true,
+						"doc": "Called with each new text of the edit field."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLElement | null",
+						"optional": true,
+						"doc": "The element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"breadcrumbPath": {
+				"kind": "function",
+				"source": "packages/ui/src/lib/components/breadcrumb/breadcrumb.ts",
+				"doc": "Returns the labels of `items` joined by `separator`, the default text of the edit field."
+			},
+			"BreadcrumbItem": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/breadcrumb/breadcrumb.ts",
+				"doc": "A segment of a `Breadcrumb`, such as a folder of a path."
+			},
+			"WeekScheduleGrid": {
+				"kind": "component",
+				"source": "packages/ui/src/lib/components/schedule/WeekScheduleGrid.svelte",
+				"doc": "A week of time slots, one row per day, each holding one of `values`, such as when a sync\nruns at full speed, limited or paused.\n\nThe schedule is a flat array of `7 × slotsPerDay` values, day after day: the value of\n`day` (Monday 0 to Sunday 6) at `slot` is at `scheduleIndexOf(day, slot, slotsPerDay)`.\nThe rows start at the first day of the week of the locale.\n\nThe legend below the grid picks the value painted (the brush). A click paints a cell and\na drag paints the rectangle from the first cell to the current one, previewed while\ndragging. The grid takes the focus as a whole: the arrows move the active cell, Home and\nEnd to the start and end of the day, Shift with them extends a rectangular selection,\nSpace or Enter paints the selection or the active cell, Escape clears the selection, and\nthe digits 1 to 9 pick a value of the legend. A `readonly` grid only shows the schedule.\n\nCells shrink with the width down to `minCellWidth`; below that the grid scrolls sideways.\nHour labels skip slots when they don't fit. Assistive technologies read each cell as its\nday, time range and value, such as \"Monday 14:00–15:00, Limited\". Bind `value`, or set\n`defaultValue` and listen to `onValueChange`; likewise `paintValue`, `defaultPaintValue`\nand `onPaintValueChange`.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'defaultValue'>",
+				"props": [
+					{
+						"name": "values",
+						"kind": "prop",
+						"type": "readonly ScheduleValue<T>[]",
+						"optional": false,
+						"doc": "The values cells can hold, in legend order."
+					},
+					{
+						"name": "value",
+						"kind": "prop",
+						"type": "readonly T[]",
+						"optional": true,
+						"doc": "The value of every cell, `7 × slotsPerDay` values from Monday's first slot to Sunday's last.",
+						"bindable": true
+					},
+					{
+						"name": "defaultValue",
+						"kind": "prop",
+						"type": "readonly T[]",
+						"optional": true,
+						"doc": "The schedule of an uncontrolled grid at first. Defaults to empty cells.",
+						"default": "[]"
+					},
+					{
+						"name": "onValueChange",
+						"kind": "event",
+						"type": "(value: readonly T[]) => void",
+						"optional": true,
+						"doc": "Called with the new schedule after painting."
+					},
+					{
+						"name": "paintValue",
+						"kind": "prop",
+						"type": "T",
+						"optional": true,
+						"doc": "The value painted.",
+						"bindable": true
+					},
+					{
+						"name": "defaultPaintValue",
+						"kind": "prop",
+						"type": "T",
+						"optional": true,
+						"doc": "The value an uncontrolled grid paints at first. Defaults to the first of `values`."
+					},
+					{
+						"name": "onPaintValueChange",
+						"kind": "event",
+						"type": "(value: T) => void",
+						"optional": true,
+						"doc": "Called when the legend or a digit key picks another value to paint."
+					},
+					{
+						"name": "slotsPerDay",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The number of slots in a day. Defaults to 24. When it changes, the active cell moves\nto the last slot of the new day if it is beyond it, and the selection is dropped.",
+						"default": "24"
+					},
+					{
+						"name": "slotLabel",
+						"kind": "prop",
+						"type": "(slot: number) => string | null | undefined",
+						"optional": true,
+						"doc": "Returns the header text of `slot`, or `null` for none; defaults to the start time of\nthe slots that start on the hour, such as \"14\" or \"2 PM\"."
+					},
+					{
+						"name": "use24Hour",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether times use a 24-hour clock. Defaults to the locale's clock."
+					},
+					{
+						"name": "minCellWidth",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The narrowest cell, in pixels, before the grid scrolls sideways. Defaults to 16.",
+						"default": "16"
+					},
+					{
+						"name": "cellHeight",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The height of a day row, in pixels. Defaults to 28.",
+						"default": "28"
+					},
+					{
+						"name": "showLegend",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the legend shows below the grid. Defaults to true.",
+						"default": "true"
+					},
+					{
+						"name": "readonly",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the grid only shows the schedule and can't be painted.",
+						"default": "false"
+					},
+					{
+						"name": "autofocus",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the grid takes the focus when shown.",
+						"default": "false"
+					},
+					{
+						"name": "aria-label",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The accessibility label of the grid. Defaults to the localized \"Weekly schedule\"."
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The root element.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"ScheduleValue": {
+				"kind": "interface",
+				"source": "packages/ui/src/lib/components/schedule/WeekScheduleGrid.svelte",
+				"doc": "A value a `WeekScheduleGrid` can paint, with its legend `label` and its color."
 			}
 		},
 		"@oito2/ui-syntax": {
 			"defaultLanguages": {
 				"kind": "constant",
 				"source": "packages/ui-syntax/src/lib/languages.ts",
-				"doc": "The languages a `Highlighter` registers by default, keyed by name: the same 27 as\noito2_ui. highlight.js ships about 190 more grammars under\n`highlight.js/lib/languages/`; pass them to a `Highlighter` to add them. Only the\ngrammars imported end up in the app."
+				"doc": "The languages a `Highlighter` registers by default, keyed by name: the same 28 as\noito2_ui. All come from highlight.js except `gitignore` (`gitignoreLanguage`), written for\nthis package, which also answers to the `ignore` and `dockerignore` aliases. highlight.js ships about 190 more grammars under\n`highlight.js/lib/languages/`; pass them to a `Highlighter` to add them. Only the\ngrammars imported end up in the app."
 			},
 			"HighlighterTheme": {
 				"kind": "constant",
@@ -11645,10 +13771,20 @@
 				"source": "packages/ui-syntax/src/lib/highlighter.ts",
 				"doc": "Splits source code into runs colored with the roles of a syntax palette, through\nhighlight.js grammars. Tokenizing runs synchronously in JavaScript, with no native code.\n\n```ts\nconst { runs } = Highlighter.instance.highlight('let x = 1', { language: 'ts' });\n```"
 			},
+			"highlightedCodeOf": {
+				"kind": "function",
+				"source": "packages/ui-syntax/src/lib/highlighter.ts",
+				"doc": "Returns the code of `tokens` split into runs colored with the palette roles, as\n`Highlighter.highlight` colors it."
+			},
 			"HighlightOptions": {
 				"kind": "interface",
 				"source": "packages/ui-syntax/src/lib/highlighter.ts",
 				"doc": "The options of `Highlighter.highlight`."
+			},
+			"HighlightTokens": {
+				"kind": "interface",
+				"source": "packages/ui-syntax/src/lib/highlighter.ts",
+				"doc": "Code split into tokens without colors by `Highlighter.tokenize`: contiguous runs, each\nwith the innermost highlight.js scope that holds it, neighbors of the same scope joined.\n\nThe tokens are plain data that a `Worker` can post, and `highlightedCodeOf` colors them\nwith the palette roles the way `Highlighter.highlight` does."
 			},
 			"HighlightedCode": {
 				"kind": "interface",
@@ -11660,10 +13796,35 @@
 				"source": "packages/ui-syntax/src/lib/highlighter.ts",
 				"doc": "A run of highlighted code: text that shares one token scope and role."
 			},
+			"tokenizeInBackground": {
+				"kind": "constant",
+				"source": "packages/ui-syntax/src/lib/background-highlight.ts",
+				"doc": "Tokenizes `code` off the UI thread when it can: the shared `Highlighter.instance` posts\nit to a Web Worker, while another highlighter, or a platform without workers, tokenizes it\non the UI thread once the plain text has painted."
+			},
+			"BackgroundTokenizer": {
+				"kind": "type",
+				"source": "packages/ui-syntax/src/lib/background-highlight.ts",
+				"doc": "Tokenizes code off the UI thread, resolving to its tokens or `null` to keep plain text."
+			},
+			"gitignoreLanguage": {
+				"kind": "constant",
+				"source": "packages/ui-syntax/src/lib/gitignore-language.ts",
+				"doc": "The highlight.js grammar of gitignore files, which highlight.js doesn't ship; it also\nanswers to the `ignore` and `dockerignore` aliases and is never auto-detected.\n\nComments are `comment`; a leading `!`, a leading `/` (after the `!` too) and a trailing\n`/` are `keyword`; escapes such as `\\#` are `symbol`; bracket expressions such as `[a-z]`\nare `regexp`; the wildcards `**`, `*` and `?` are `meta`; and trailing blanks, which git\nignores, are `deletion`."
+			},
+			"defaultBackgroundHighlightLength": {
+				"kind": "constant",
+				"source": "packages/ui-syntax/src/lib/code-block-limits.ts",
+				"doc": "The default `backgroundHighlightLength` of a `CodeBlock`: 5 000 UTF-16 code units. Longer\ncode, up to `maxHighlightLength`, is highlighted off the UI thread."
+			},
+			"defaultMaxHighlightLength": {
+				"kind": "constant",
+				"source": "packages/ui-syntax/src/lib/code-block-limits.ts",
+				"doc": "The default `maxHighlightLength` of a `CodeBlock`: 20 000 UTF-16 code units. Longer code\nshows as plain text, since highlighting takes longer than the length grows."
+			},
 			"CodeBlock": {
 				"kind": "component",
 				"source": "packages/ui-syntax/src/lib/CodeBlock.svelte",
-				"doc": "A read-only block of highlighted code on the container surface, with optional line\nnumbers and a copy button. The text can be selected; long lines scroll horizontally\ninstead of wrapping, and the scrolling area takes the keyboard focus so the arrow keys\nscroll it.\n\nThe colors come from the `--oito2-syntax-*` roles of the enclosing `ThemeProvider`. The\ncode uses JetBrains Mono when the app imports `@oito2/ui-syntax/fonts.css`, and the\nsystem monospace fonts otherwise.",
+				"doc": "A read-only block of highlighted code on the container surface, with optional line\nnumbers, highlighted lines and a copy button. The text can be selected; long lines scroll\nhorizontally instead of wrapping, and the scrolling area takes the keyboard focus so the\narrow keys scroll it.\n\nHighlighting depends on the length of the code, in UTF-16 code units: up to\n`backgroundHighlightLength` (5 000) it is highlighted right away; longer code, up to\n`maxHighlightLength` (20 000), shows first as plain text with an \"Applying syntax\nhighlighting…\" notice, announced once, while a Web Worker tokenizes it; longer code still\nstays plain text. The worker serves the shared `Highlighter.instance`; another highlighter\ntokenizes on the UI thread once the plain text has painted.\n\nThe colors come from the `--oito2-syntax-*` roles of the enclosing `ThemeProvider`, so a\ntheme change recolors the code without tokenizing it again. The code uses JetBrains Mono\nwhen the app imports `@oito2/ui-syntax/fonts.css`, and the system monospace fonts\notherwise.",
 				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 				"props": [
 					{
@@ -11713,12 +13874,36 @@
 						"default": "false"
 					},
 					{
+						"name": "highlightedLines",
+						"kind": "prop",
+						"type": "Iterable<number>",
+						"optional": true,
+						"doc": "The lines drawn on a tint of the primary color with a bar along their leading\nedge, counted from 1; numbers outside the code are ignored. The tint is decoration\nonly, so assistive technologies read the code unchanged.",
+						"default": "[]"
+					},
+					{
 						"name": "showCopyButton",
 						"kind": "prop",
 						"type": "boolean",
 						"optional": true,
 						"doc": "Whether the copy button shows. Defaults to true.",
 						"default": "true"
+					},
+					{
+						"name": "maxHighlightLength",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The longest code, in UTF-16 code units, that is highlighted; longer code shows as\nplain text in the foreground color. Defaults to `defaultMaxHighlightLength` (20 000).",
+						"default": "defaultMaxHighlightLength"
+					},
+					{
+						"name": "backgroundHighlightLength",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The longest code, in UTF-16 code units, that is highlighted on the UI thread;\nlonger code, up to `maxHighlightLength`, shows as plain text with a notice while it\nis highlighted in the background. Defaults to `defaultBackgroundHighlightLength`\n(5 000); a value of `maxHighlightLength` or more highlights everything right away.",
+						"default": "defaultBackgroundHighlightLength"
 					},
 					{
 						"name": "label",
@@ -11737,6 +13922,223 @@
 						"bindable": true
 					}
 				]
+			},
+			"GitignoreMatch": {
+				"kind": "class",
+				"source": "packages/ui-syntax/src/lib/gitignore-matcher.ts",
+				"doc": "The rule that decides whether a path is ignored."
+			},
+			"GitignoreMatcher": {
+				"kind": "class",
+				"source": "packages/ui-syntax/src/lib/gitignore-matcher.ts",
+				"doc": "Tells whether paths are ignored by the rules of a gitignore file.\n\n{@link parse} reads the rules: blank lines and lines starting with `#` are\nskipped; trailing spaces are dropped unless escaped with a backslash; a\nleading `!` negates the rule, and a backslash makes `#` and `!` literal; a\ntrailing `/` matches only directories; a `/` at the start or in the middle\nanchors the rule to the gitignore file's directory, otherwise it matches a\nname at any depth. In a pattern, `*` matches anything but `/`, `?` one\ncharacter but `/`, and `[...]` one character of a class with ranges, `!`\nor `^` negation and POSIX classes such as `[:digit:]`. A leading `**` and\nslash matches in all directories, a trailing slash and `**` everything\ninside, and a middle `**` between slashes zero or more directories; other runs of asterisks act as\n`*`.\n\n{@link match} finds the rule that decides a path: the last matching rule\nwins, and a file inside an ignored directory can't be re-included."
+			},
+			"GitignoreRule": {
+				"kind": "class",
+				"source": "packages/ui-syntax/src/lib/gitignore-matcher.ts",
+				"doc": "One rule of a gitignore file, as parsed by {@link GitignoreMatcher.parse}."
+			},
+			"trimGitignoreTrailingSpaces": {
+				"kind": "function",
+				"source": "packages/ui-syntax/src/lib/gitignore-matcher.ts",
+				"doc": "Returns `line` without its trailing spaces, keeping a space escaped with a\nbackslash and dropping a trailing carriage return."
+			},
+			"GitignoreParseOptions": {
+				"kind": "interface",
+				"source": "packages/ui-syntax/src/lib/gitignore-matcher.ts",
+				"doc": "Options of {@link GitignoreMatcher.parse}."
+			},
+			"GitignorePathOptions": {
+				"kind": "interface",
+				"source": "packages/ui-syntax/src/lib/gitignore-matcher.ts",
+				"doc": "Options of a path asked about."
+			}
+		},
+		"@oito2/ui-code-editor": {
+			"CodeEditor": {
+				"kind": "component",
+				"source": "packages/ui-code-editor/src/lib/CodeEditor.svelte",
+				"doc": "An editable code field built on CodeMirror 6, colored with the `--oito2-syntax-*` roles of\nthe enclosing theme through the highlight.js grammars of `@oito2/ui-syntax`, with line\nnumbers, highlighted lines and line markers. Bind `value`, or set `defaultValue` and\nlisten to `onValueChange`, which is called with the whole text after every edit.\n\nIt brings undo and redo, indentation with Tab and Shift+Tab, moving lines with Alt and the\narrows and the usual cursor and selection keys. Find, replace and save are left to the\napp, so Ctrl+F and Ctrl+S reach the elements around the editor. Since Tab indents,\nCtrl+Tab and Ctrl+Shift+Tab move the focus to the next and previous elements.\n\nThe code is laid out left to right in every locale, at 13px times the text scale, in\nJetBrains Mono when the app imports `@oito2/ui-syntax/fonts.css`; long lines scroll\nhorizontally. With neither `minLines` nor `maxLines`, the editor fills the height of its\nparent; otherwise it is as tall as its lines, from `minLines` to `maxLines`, and scrolls\nbeyond that.\n\nCode up to `backgroundHighlightLength` (5 000) UTF-16 code units is highlighted on every\nedit; longer code, up to `maxHighlightLength` (20 000), is highlighted off the UI thread\nonce the edits pause; longer code still stays plain text. Only the lines near the visible\narea are in the document, so assistive technologies read those, not the whole file.",
+				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'dir'>",
+				"props": [
+					{
+						"name": "value",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The code.",
+						"bindable": true
+					},
+					{
+						"name": "defaultValue",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The code of an uncontrolled editor at first. Defaults to an empty string.",
+						"default": "''"
+					},
+					{
+						"name": "onValueChange",
+						"kind": "event",
+						"type": "(value: string) => void",
+						"optional": true,
+						"doc": "Called with the whole code after every edit; selection changes don't call it."
+					},
+					{
+						"name": "language",
+						"kind": "prop",
+						"type": "string | null",
+						"optional": true,
+						"doc": "The language name or alias, such as `ts` or `gitignore`; missing or unregistered shows plain text.",
+						"default": "null"
+					},
+					{
+						"name": "highlighter",
+						"kind": "prop",
+						"type": "Highlighter",
+						"optional": true,
+						"doc": "The highlighter whose languages `language` is looked up in; defaults to `Highlighter.instance`.",
+						"default": "Highlighter.instance"
+					},
+					{
+						"name": "readOnly",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the code can't be changed; it can still be selected and copied.",
+						"default": "false"
+					},
+					{
+						"name": "showLineNumbers",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether line numbers show in the gutter. Defaults to true.",
+						"default": "true"
+					},
+					{
+						"name": "highlightedLines",
+						"kind": "prop",
+						"type": "Iterable<number>",
+						"optional": true,
+						"doc": "The lines drawn on a tint of the primary color with a bar along their leading edge,\ncounted from 1; numbers outside the code are ignored.",
+						"default": "[]"
+					},
+					{
+						"name": "lineMarkers",
+						"kind": "prop",
+						"type": "LineMarkers",
+						"optional": true,
+						"doc": "The markers shown in the gutter, by line number counted from 1. Each shows its\nmessage as a tooltip, and assistive technologies read them all as the description\nof the editor.",
+						"default": "{}"
+					},
+					{
+						"name": "minLines",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The least number of lines the editor is tall."
+					},
+					{
+						"name": "maxLines",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The most number of lines the editor is tall before it scrolls."
+					},
+					{
+						"name": "autofocus",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the editor takes the focus when it is first shown.",
+						"default": "false"
+					},
+					{
+						"name": "label",
+						"kind": "prop",
+						"type": "string",
+						"optional": true,
+						"doc": "The accessible name, such as the file name. Defaults to the localized \"Code editor\"."
+					},
+					{
+						"name": "maxHighlightLength",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The longest code, in UTF-16 code units, that is highlighted. Defaults to 20 000.",
+						"default": "defaultMaxHighlightLength"
+					},
+					{
+						"name": "backgroundHighlightLength",
+						"kind": "prop",
+						"type": "number",
+						"optional": true,
+						"doc": "The longest code, in UTF-16 code units, that is highlighted on every edit. Defaults to 5 000.",
+						"default": "defaultBackgroundHighlightLength"
+					},
+					{
+						"name": "extensions",
+						"kind": "prop",
+						"type": "Extension",
+						"optional": true,
+						"doc": "More CodeMirror extensions, such as search or autocompletion.",
+						"default": "[]"
+					},
+					{
+						"name": "view",
+						"kind": "prop",
+						"type": "EditorView | null",
+						"optional": true,
+						"doc": "The CodeMirror view, once the editor is shown.",
+						"default": "null",
+						"bindable": true
+					},
+					{
+						"name": "ref",
+						"kind": "prop",
+						"type": "HTMLDivElement | null",
+						"optional": true,
+						"doc": "The element around the editor.",
+						"default": "null",
+						"bindable": true
+					}
+				]
+			},
+			"lineMarkerInfoType": {
+				"kind": "function",
+				"source": "packages/ui-code-editor/src/lib/line-marker.ts",
+				"doc": "Returns the `InfoType` that gives the marker kind `type` its icon, color and name."
+			},
+			"lineMarkerTypes": {
+				"kind": "constant",
+				"source": "packages/ui-code-editor/src/lib/line-marker.ts",
+				"doc": "The kinds of line marker, from the most to the least urgent."
+			},
+			"LineMarker": {
+				"kind": "interface",
+				"source": "packages/ui-code-editor/src/lib/line-marker.ts",
+				"doc": "A mark on a line of a `CodeEditor`: an icon in the gutter with `message` as its tooltip."
+			},
+			"LineMarkerType": {
+				"kind": "type",
+				"source": "packages/ui-code-editor/src/lib/line-marker.ts",
+				"doc": "The kind of a `LineMarker`: an error, a warning or neutral information."
+			},
+			"LineMarkers": {
+				"kind": "type",
+				"source": "packages/ui-code-editor/src/lib/line-marker.ts",
+				"doc": "The markers of a `CodeEditor`, by line number counted from 1."
+			},
+			"syntaxHighlighting": {
+				"kind": "function",
+				"source": "packages/ui-code-editor/src/lib/syntax-highlighting.ts",
+				"doc": "Colors the code of an editor with the `--oito2-syntax-*` roles of the enclosing theme,\nthrough the highlight.js grammars of `options.highlighter`.\n\nCode up to `backgroundHighlightLength` is tokenized on every edit; longer code, up to\n`maxHighlightLength`, is tokenized off the UI thread once the edits pause for `delay`\nmilliseconds (150 by default), keeping the earlier colors moved along with the edits\nmeanwhile; longer code still stays plain."
+			},
+			"SyntaxHighlightingOptions": {
+				"kind": "interface",
+				"source": "packages/ui-code-editor/src/lib/syntax-highlighting.ts",
+				"doc": "The options of `syntaxHighlighting`."
 			}
 		},
 		"@oito2/ui-extras": {
@@ -12273,7 +14675,7 @@
 					"Content": {
 						"kind": "component",
 						"source": "packages/ui-extras/src/lib/navigation-menu/navigation-menu/NavigationMenuContent.svelte",
-						"doc": "The flyout panel of a navigation menu item, below its trigger. It stays open while the\npointer is over it, and takes the focus when it was opened from the keyboard or a click.\nIt is a `group`, part of the page's navigation rather than a dialog.",
+						"doc": "The flyout panel of a navigation menu item, below its trigger. It stays open while the\npointer is over it, and takes the focus when it was opened from the keyboard or a click,\nor when Down is pressed on its trigger after the pointer opened it.\nIt is a `group`, part of the page's navigation rather than a dialog.",
 						"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 						"props": [
 							{
@@ -12325,6 +14727,11 @@
 				"source": "packages/ui-files/src/lib/files.ts",
 				"doc": "Whether `file` is an image a browser shows, by MIME type or extension; SVG files are left out."
 			},
+			"maxPreviewFileSize": {
+				"kind": "constant",
+				"source": "packages/ui-files/src/lib/files.ts",
+				"doc": "The largest image file, in bytes, that a `FileUpload` reads for its thumbnail: 20 MiB."
+			},
 			"mimeTypeOf": {
 				"kind": "function",
 				"source": "packages/ui-files/src/lib/files.ts",
@@ -12348,7 +14755,7 @@
 			"FileUploadController": {
 				"kind": "class",
 				"source": "packages/ui-files/src/lib/upload-controller.svelte.ts",
-				"doc": "The files of a file upload, checked against the `accept`ed types, `maxFileSize` and\n`maxFiles` as they are added; directories and files whose size can't be read are always\nrefused.\n\nIts state is reactive. `add` keeps the files that pass the checks and lists the others in\n`rejected`, which holds the refusals of the last `add` only."
+				"doc": "The files of a file upload, checked against the `accept`ed types, `maxFileSize` and\n`maxFiles` as they are added. With `maxFileSize`, a file whose size can't be read is\nrefused as `unreadable`.\n\nDirectories are refused unless `acceptDirectories` is on; accepted directories skip the\ntype and size checks but count toward `maxFiles`, and `PickedFile.isDirectory` tells them\nfrom files.\n\nIts state is reactive. `add` keeps the files that pass the checks and lists the others in\n`rejected`, which holds the refusals of the last `add` only."
 			},
 			"FileRejection": {
 				"kind": "type",
@@ -12398,7 +14805,7 @@
 			"tauriFilesAdapter": {
 				"kind": "function",
 				"source": "packages/ui-files/src/lib/adapters/tauri.ts",
-				"doc": "Returns the Tauri adapter: the file chooser and \"Save as\" dialogs of the dialog plugin,\nfile sizes and contents read and written through the fs plugin, and files dropped on the\nwindow from the webview's drag and drop events, kept to those over the element.\n\nThe app registers `tauri-plugin-dialog` and `tauri-plugin-fs` and grants\n`dialog:allow-open`, `dialog:allow-save`, `fs:allow-stat`, `fs:allow-read-file` and\n`fs:allow-write-file`; both plugins add the chosen and dropped paths to the fs scope, so\nno wider scope is needed. A dropped folder is added to the fs plugin's runtime scope\nrecursively (its `scopeDroppedPaths` option, on by default) even though\n`FileUploadController` refuses it; an app that never accepts folders can set\n`plugins.fs.scopeDroppedPaths` to `false` and grant an explicit `fs:scope` instead. The\nsuggested save location is the downloads directory."
+				"doc": "Returns the Tauri adapter: the file chooser and \"Save as\" dialogs of the dialog plugin,\nfile sizes and contents read and written through the fs plugin, and files dropped on the\nwindow from the webview's drag and drop events, kept to those over the element.\n\nThe app registers `tauri-plugin-dialog` and `tauri-plugin-fs` and grants\n`dialog:allow-open`, `dialog:allow-save`, `fs:allow-stat`, `fs:allow-read-file` and\n`fs:allow-write-file`; both plugins add the chosen and dropped paths to the fs scope, so\nno wider scope is needed. `fs:allow-stat` also tells dropped folders from files. A dropped\nfolder is added to the fs plugin's runtime scope recursively (its `scopeDroppedPaths`\noption, on by default), which a `FileUploadController` with `acceptDirectories` needs to\nread inside it; an app that never accepts folders can set `plugins.fs.scopeDroppedPaths`\nto `false` and grant an explicit `fs:scope` instead. A drop goes to the topmost element\nunder the pointer. The suggested save location is the downloads directory."
 			},
 			"Downloads": {
 				"kind": "constant",
@@ -12408,7 +14815,7 @@
 			"FileDropZone": {
 				"kind": "component",
 				"source": "packages/ui-files/src/lib/FileDropZone.svelte",
-				"doc": "A dashed box that opens the file chooser when activated and receives files dragged onto\nit from the desktop.\n\nThe chosen or dropped files go to `onFiles` unchecked; a `FileUploadController` checks\nthem against its limits. `accept` filters the file chooser. Drops pass every dropped file\neven when `multiple` is off.",
+				"doc": "A dashed box that opens the file chooser when activated and receives files dragged onto\nit from the desktop.\n\nThe chosen or dropped files go to `onFiles` unchecked; a `FileUploadController` checks\nthem against its limits. `accept` filters the file chooser. Drops pass every dropped file\neven when `multiple` is off, and dropped folders too, marked by `PickedFile.isDirectory`;\n`acceptDirectories` only changes the title to invite them.",
 				"extends": "Omit<HTMLButtonAttributes, 'children'>",
 				"props": [
 					{
@@ -12465,6 +14872,14 @@
 						"default": "160"
 					},
 					{
+						"name": "acceptDirectories",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether the title invites folders too: \"Drop files or folders here\". Defaults to false.",
+						"default": "false"
+					},
+					{
 						"name": "ref",
 						"kind": "prop",
 						"type": "HTMLButtonElement | null",
@@ -12478,7 +14893,7 @@
 			"FileUpload": {
 				"kind": "component",
 				"source": "packages/ui-files/src/lib/FileUpload.svelte",
-				"doc": "A file upload: a `FileDropZone` that adds files to `controller`, the files refused by the\nlast addition with the reasons, and the list of accepted files with their size, a\npreview of images and a remove button.\n\nThe zone hint defaults to the accepted types and the size limit of the controller; the\nzone is disabled once the controller holds its largest number of files.",
+				"doc": "A file upload: a `FileDropZone` that adds files to `controller`, the files refused by the\nlast addition with the reasons, and the list of accepted files with their size, a\npreview of images and a remove button. Directories the controller accepts are listed with\na folder icon and their path, or \"Folder\" on the web, where the path isn't known.\n\nThe zone hint defaults to the accepted types and the size limit of the controller; the\nzone is disabled once the controller holds its largest number of files.",
 				"extends": "Omit<HTMLAttributes<HTMLDivElement>, 'children'>",
 				"props": [
 					{
@@ -12643,7 +15058,7 @@
 			"NativeWindowController": {
 				"kind": "class",
 				"source": "packages/ui-window/src/lib/native-window-controller.svelte.ts",
-				"doc": "Controls a Tauri window: minimize, maximize and restore, close, drag, resize and the\nwindow menu, with a reactive `state` kept up to date from the window's resize, focus\nand full-screen changes."
+				"doc": "Controls a Tauri window: minimize, maximize and restore, close, drag, resize and the\nwindow menu, with a reactive `state` kept up to date from the window's resize, focus\nand full-screen changes.\n\nIt is a `WindowCloseGuard`: while close handlers are added, such as by an\n`UnsavedChangesGuard` with unsaved changes, a request to close the window waits for\nthem, the last added first, and the window closes only when every one allows it; a\nhandler that throws keeps the window open. Closing then goes through `destroy()`, so the\nwindow's capability needs `core:window:allow-destroy` as well as `core:window:allow-close`."
 			},
 			"NativeWindowControllerOptions": {
 				"kind": "interface",
@@ -12668,7 +15083,7 @@
 			"WindowResizeHandles": {
 				"kind": "component",
 				"source": "packages/ui-window/src/lib/WindowResizeHandles.svelte",
-				"doc": "Invisible handles along the edges and corners of an undecorated Linux window, which\nresize it when dragged. They show only while the window has no system frame and isn't\nmaximized or full screen; GTK client-side decorations and the other platforms resize\nthe window themselves.",
+				"doc": "Invisible handles along the edges and corners of an undecorated Linux window, which\nresize it when dragged: bands `thickness` pixels thick on each side, and L-shaped corners\nthat reach 16 pixels along both sides they join, so the content in a corner keeps its\nclicks. They show only while the window has no system frame and isn't\nmaximized or full screen; GTK client-side decorations and the other platforms resize\nthe window themselves.",
 				"props": [
 					{
 						"name": "controller",
@@ -12697,7 +15112,7 @@
 			"isRawSettings": {
 				"kind": "function",
 				"source": "packages/ui-settings/src/lib/raw-settings.ts",
-				"doc": "Whether `value` has the shape of a `RawSettings`: `gsettings` and `config` are objects,\n`systemHighContrast` a boolean, the session variables and `systemAccent` strings or\nnull, and `colorScheme`, when present, `light`, `dark` or null."
+				"doc": "Whether `value` has the shape of a `RawSettings`: `gsettings` and `config` are objects,\n`systemHighContrast` a boolean, the session variables and `systemAccent` strings or\nnull, `colorScheme`, when present, `light`, `dark` or null, and the session type, reduced\nmotion and text scale, when present, a string, a boolean and a number or null."
 			},
 			"ConfigValues": {
 				"kind": "interface",
@@ -12712,12 +15127,12 @@
 			"SettingValue": {
 				"kind": "type",
 				"source": "packages/ui-settings/src/lib/raw-settings.ts",
-				"doc": "A GSettings value: a string or a boolean."
+				"doc": "A GSettings value: a string, a boolean or a number (integer and double keys)."
 			},
 			"composeSystemSettings": {
 				"kind": "function",
 				"source": "packages/ui-settings/src/lib/compose.ts",
-				"doc": "Turns the values read from the platform into the `SystemSettings` of `platform`, with\nthe rules of `oito2_ui_settings`: the desktop environment from the session variables,\nthe button layout of each desktop's own settings (or its default), the accent, the\nhigh-contrast preference and the color scheme (the platform's, else on Linux the\ndesktop's own store). Outside native Linux only the accent, contrast and color scheme\ncount."
+				"doc": "Turns the values read from the platform into the `SystemSettings` of `platform`, with\nthe rules of `oito2_ui_settings`: the desktop environment from the session variables,\nthe button layout of each desktop's own settings (or its default), the accent (the\nportal's, else KDE's or GNOME's own on those desktops), the high-contrast preference,\nthe color scheme (the platform's, else on Linux the desktop's own store), and the reduced\nmotion, text scale and cursor size of each desktop. Outside native Linux only the accent,\ncontrast, color scheme, reduced motion and text scale count; the cursor size is `null`."
 			},
 			"sameSystemSettings": {
 				"kind": "function",
@@ -12762,7 +15177,7 @@
 			"SystemSettingsScope": {
 				"kind": "component",
 				"source": "packages/ui-settings/src/lib/SystemSettingsScope.svelte",
-				"doc": "Provides the real system settings to the components inside it, like `SystemScope`:\nthe desktop environment, the window control style and button layout, the accent color\nand the high-contrast preference. It starts from `initialSettings` (or the platform\ndefaults), reads the settings through `tauri-plugin-oito2-settings` once mounted,\nfollows the changes the plugin reports (Linux) and reads them again whenever the window\nregains focus (after the user changed them in the system settings). In a browser it\nkeeps the defaults.",
+				"doc": "Provides the real system settings to the components inside it, like `SystemScope`:\nthe desktop environment, the window control style and button layout, the accent color\nand the high-contrast preference. It starts from `initialSettings` (or the platform\ndefaults), reads the settings through `tauri-plugin-oito2-settings` once mounted,\nfollows the changes the plugin reports (Linux) and reads them again whenever the window\nregains focus (after the user changed them in the system settings). In a browser it\nkeeps the defaults.\n\nA `ThemeProvider` inside turns animations off when the settings ask for reduced motion.\nWith `applyTextScale`, it also scales its text by the desktop text scale on the desktops\nwhose text scale the webview doesn't follow (KDE Plasma, Xfce, Cinnamon, MATE, COSMIC and\nLXQt); the factor replaces the scale instead of multiplying it.",
 				"props": [
 					{
 						"name": "initialSettings",
@@ -12793,6 +15208,14 @@
 						"type": "(settings: SystemSettings) => void",
 						"optional": true,
 						"doc": "Called with the settings after each change."
+					},
+					{
+						"name": "applyTextScale",
+						"kind": "prop",
+						"type": "boolean",
+						"optional": true,
+						"doc": "Whether a `ThemeProvider` inside scales its text by the desktop text scale where the\nwebview doesn't follow it. Defaults to false.",
+						"default": "false"
 					},
 					{
 						"name": "children",

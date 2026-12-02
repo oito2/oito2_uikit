@@ -111,18 +111,23 @@ Nenhuma entrada `fs:scope` é necessária: os caminhos que o usuário escolhe nu
 <Button variant="tonal" disabled={images.files.length === 0} onclick={send}>Send</Button>
 ```
 
-| Opção do controlador | Efeito                                                                      |
-| -------------------- | --------------------------------------------------------------------------- |
-| `accept`             | `FileTypeGroup[]` (`label`, `extensions`, `mimeTypes`); vazio aceita tudo   |
-| `maxFiles`           | Número máximo de arquivos; ao atingi-lo, `FileUpload` desabilita a sua área |
-| `maxFileSize`        | Tamanho máximo em bytes                                                     |
-| `files`              | Arquivos iniciais                                                           |
+| Opção do controlador | Efeito                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------- |
+| `accept`             | `FileTypeGroup[]` (`label`, `extensions`, `mimeTypes`); vazio aceita tudo                               |
+| `maxFiles`           | Número máximo de arquivos; ao atingi-lo, `FileUpload` desabilita a sua área                             |
+| `maxFileSize`        | Tamanho máximo em bytes                                                                                 |
+| `acceptDirectories`  | Aceita pastas soltas como itens (padrão `false`): sem checar tipo nem tamanho, mas contam em `maxFiles` |
+| `files`              | Arquivos iniciais                                                                                       |
 
 No Tauri um arquivo não tem tipo MIME próprio: `fileMatchesTypes` e as prévias o derivam da extensão por uma tabela interna de tipos comuns, e o seletor de arquivos nativo só filtra por extensão. Um grupo aceito só por `mimeTypes` corresponde, portanto, a menos arquivos no Tauri do que num navegador (que informa o tipo MIME do sistema). Liste também em `extensions` as extensões que você espera, como no exemplo; `dialogFilters` mapeia padrões como `image/*` para as extensões da tabela.
 
 O controlador é reativo: leia `files`, `rejected` (cada um com um `reason`: `type`, `size`, `count`, `directory` ou `unreadable`, este último para um arquivo cujo tamanho não pôde ser lido, como um caminho que já não existe) e `canAddMore`; chame `add`, `remove`, `clear` e `clearRejected`. Todo `PickedFile` tem `name`, `path` (só no Tauri, senão `null`), `mimeType`, `isDirectory`, `file` (o `File` do navegador, só na web), `size()` e `bytes()`.
 
 Props de `FileUpload`: `controller`, `hint` (string ou snippet, substitui a linha padrão de tipos aceitos e limite de tamanho), `showPreviews` (padrão `true`), `enabled`, `adapter`, `zoneMinHeight` (padrão 160). As mensagens vêm do idioma ativo (veja [Localização](./localization.md)).
+
+As prévias de imagem só são lidas para arquivos de até 20 MiB (`maxPreviewFileSize`); imagens maiores, e imagens cujo tamanho não pôde ser lido, mostram o ícone de arquivo sem serem lidas. Com `acceptDirectories`, o título da área passa a "Solte arquivos ou pastas aqui" e cada pasta aceita aparece na lista com um ícone de pasta e o seu caminho — ou "Pasta" na web, onde o caminho não é conhecido. O seletor de arquivos continua escolhendo só arquivos.
+
+Num navegador, um arquivo solto só é lido quando pedido: nome, tipo e tamanho vêm dos metadados do `File`, então o controlador recusa por tipo, tamanho e quantidade antes de carregar qualquer conteúdo.
 
 ## Uma área de soltar simples
 
@@ -144,7 +149,7 @@ Props de `FileUpload`: `controller`, `hint` (string ou snippet, substitui a linh
 </ul>
 ```
 
-Props: `onFiles`, `accept` (filtra o seletor), `multiple` (padrão `true`; ao soltar, todos os arquivos soltos são passados sempre), `enabled`, `hint`, `adapter`, `minHeight` (padrão 160) e uma `ref` vinculável.
+Props: `onFiles`, `accept` (filtra o seletor), `multiple` (padrão `true`; ao soltar, todos os arquivos soltos são passados sempre), `enabled`, `hint`, `adapter`, `minHeight` (padrão 160), `acceptDirectories` (padrão `false`; só muda o título para "Solte arquivos ou pastas aqui") e uma `ref` vinculável.
 
 ## Salvando arquivos
 
@@ -190,22 +195,22 @@ if (Downloads.isSupported()) {
 
 Todo componente aceita uma prop `adapter` opcional. Sem ela, `defaultFilesAdapter()` escolhe um, uma única vez, com `isTauri()`:
 
-| Comportamento         | `tauriFilesAdapter()`                                             | `webFilesAdapter()`                                           |
-| --------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------- |
-| Escolher arquivos     | `open()` do plugin dialog, filtrado com `dialogFilters(accept)`   | Um `<input type="file">` oculto com `acceptAttribute(accept)` |
-| Salvar                | `save()` do plugin dialog, depois `writeFile()` do plugin fs      | Uma URL de blob e um link `<a download>` temporário           |
-| Soltar                | O `onDragDropEvent` do webview, comparado com o retângulo da área | Os eventos de arrastar e soltar do HTML na área               |
-| Conteúdo dos arquivos | `stat()` e `readFile()` do plugin fs, sob demanda (`pathFile`)    | O objeto `File` (`webFile`)                                   |
+| Comportamento         | `tauriFilesAdapter()`                                           | `webFilesAdapter()`                                           |
+| --------------------- | --------------------------------------------------------------- | ------------------------------------------------------------- |
+| Escolher arquivos     | `open()` do plugin dialog, filtrado com `dialogFilters(accept)` | Um `<input type="file">` oculto com `acceptAttribute(accept)` |
+| Salvar                | `save()` do plugin dialog, depois `writeFile()` do plugin fs    | Uma URL de blob e um link `<a download>` temporário           |
+| Soltar                | O `onDragDropEvent` do webview, testado com `elementFromPoint`  | Os eventos de arrastar e soltar do HTML na área               |
+| Conteúdo dos arquivos | `stat()` e `readFile()` do plugin fs, sob demanda (`pathFile`)  | O objeto `File` (`webFile`)                                   |
 
 Um adaptador próprio implementa a interface `FilesAdapter` (`canDropFiles`, `canSaveFiles`, `openFiles`, `saveFile`, `dropTarget`), para testes ou outra plataforma.
 
 ## Arrastar e soltar e o escopo do fs
 
-No Tauri, os arquivos soltos na janela chegam como **caminhos**, não como objetos de arquivo. O adaptador do Tauri escuta os eventos de arrastar e soltar do webview, destaca a área enquanto o ponteiro está sobre ela e, ao soltar, fica só com os caminhos soltos dentro do retângulo da área. Depois chama `stat()` em cada caminho para marcar as pastas, e ignora os caminhos que não consegue consultar.
+No Tauri, os arquivos soltos na janela chegam como **caminhos**, não como objetos de arquivo. O adaptador do Tauri escuta os eventos de arrastar e soltar do webview, destaca a área enquanto o ponteiro está sobre ela e, ao soltar, só fica com os caminhos quando o elemento mais acima sob o ponteiro é a área ou está dentro dela — uma área coberta por um diálogo ou outro elemento não recebe nada. Depois chama `stat()` em cada caminho para marcar as pastas, e ignora os caminhos que não consegue consultar.
 
 Ler esses caminhos funciona sem escopo configurado porque o plugin fs acrescenta cada caminho solto ao seu escopo de tempo de execução (arquivos, e pastas recursivamente). É a opção `scopeDroppedPaths` do plugin fs, que vale `true` por padrão; ela se aplica a todo webview que tenha alguma permissão do fs. Se você definir `plugins.fs.scopeDroppedPaths` como `false` no `tauri.conf.json`, os arquivos soltos deixam de poder ser lidos e você precisa conceder um `fs:scope` por conta própria. Os caminhos escolhidos no seletor de arquivos e no diálogo "Salvar como" do plugin dialog também são acrescentados ao escopo, pelo plugin dialog.
 
-O escopo cresce antes de os componentes verem o drop: uma pasta solta na janela entra no escopo de leitura e escrita do webview com a árvore inteira, pelo resto da sessão, mesmo que o `FileUploadController` recuse pastas e mesmo quando o drop cai fora da área. Nada nos componentes consegue estreitar isso. Um app que nunca aceita pastas, ou que renderiza conteúdo não confiável, deve definir `plugins.fs.scopeDroppedPaths` como `false` e conceder os diretórios de que precisa por um `fs:scope` explícito.
+O escopo cresce antes de os componentes verem o drop: uma pasta solta na janela entra no escopo de leitura e escrita do webview com a árvore inteira, pelo resto da sessão, mesmo quando o `FileUploadController` recusa pastas (o padrão) e mesmo quando o drop cai fora da área. Um controlador com `acceptDirectories` depende disso para ler dentro da pasta. Nada nos componentes consegue estreitar isso. Um app que nunca aceita pastas, ou que renderiza conteúdo não confiável, deve definir `plugins.fs.scopeDroppedPaths` como `false` e conceder os diretórios de que precisa por um `fs:scope` explícito.
 
 ## Funções auxiliares
 
@@ -217,6 +222,7 @@ O escopo cresce antes de os componentes verem o drop: uma pasta solta na janela 
 | `extensionsForMimeType(pattern)`                          | As extensões conhecidas de um tipo MIME ou padrão `tipo/*`                     |
 | `mimeTypeOf(name)`, `extensionOf(name)`, `baseName(path)` | Funções de nome e caminho                                                      |
 | `isPreviewableImage(file)`                                | Se `FileUpload` mostra uma prévia (imagens, exceto SVG)                        |
+| `maxPreviewFileSize`                                      | A maior imagem que `FileUpload` lê para a prévia: 20 MiB                       |
 | `webFile(file)`, `pathFile(path)`                         | Envolvem um `File` do navegador ou um caminho do Tauri como `PickedFile`       |
 
 ## Veja também
